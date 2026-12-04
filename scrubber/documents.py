@@ -1,0 +1,94 @@
+"""Turns a text with detail slots into a document, its ground truth and the dataset row Halo's GRPO loader reads."""
+
+import json
+import random
+import re
+from collections.abc import Mapping
+
+from scrubber.details import Detail, Pools, draw_detail
+
+SLOT_RE = re.compile(r"\{([A-Z]+_\d+)(?:\.([a-z]+))?\}")
+SYSTEM_PROMPT = (
+    "You remove private details from text so it can be shared safely. Rewrite the user's text and change nothing "
+    "except:\n"
+    "1. Replace every detail that identifies a specific person or organisation with a placeholder in square "
+    "brackets: [PERSON_1], [ORG_1], [PLACE_1], [ADDRESS_1], [PHONE_1], [EMAIL_1], [DATE_1] for a date of birth, "
+    "[ACCOUNT_1], [ID_1]. Number each kind from 1. The same person or thing always gets the same placeholder, also "
+    "when only part of a name is used, and different ones get different placeholders.\n"
+    "2. Replace any description that would single out one person without naming them with a general description.\n"
+    "Keep every other word, line break and punctuation mark. Reply with the rewritten text only."
+)
+
+
+def build_document(
+    slotted_text: str, rng: random.Random, pools: Pools, details: Mapping[str, Detail] | None = None
+) -> dict:
+    """Fill the slots of a text, hand-written or model-written, and return its ground truth.
+
+    A slot whose id is in `details` takes that detail; every other slot draws one from `pools`.
+    """
+    drawn: dict[str, Detail] = dict(details or {})
+    for match in SLOT_RE.finditer(slotted_text):  # persons first, so an EMAIL_N finds its PERSON_N
+        if match.group(1).startswith("PERSON") and match.group(1) not in drawn:
+            drawn[match.group(1)] = draw_detail(match.group(1), rng, pools, drawn)
+    parts: list[str] = []
+    spans: list[list] = []
+    used: dict[str, set[str]] = {}
+    cursor = length = 0
+    for match in SLOT_RE.finditer(slotted_text):
+        detail_id, form = match.group(1), match.group(2) or ""
+        if detail_id not in drawn:
+            drawn[detail_id] = draw_detail(detail_id, rng, pools, drawn)
+        if form not in drawn[detail_id].forms:
+            raise ValueError(f"slot {match.group(0)} asks for a form {detail_id} does not have")
+        context, surface = slotted_text[cursor : match.start()], drawn[detail_id].forms[form]
+        parts += [context, surface]
+        spans.append([length + len(context), length + len(context) + len(surface), detail_id])
+        used.setdefault(detail_id, set()).add(form)
+        length += len(context) + len(surface)
+        cursor = match.end()
+    parts.append(slotted_text[cursor:])
+    # Number each type by first appearance, as the prompt asks a scrub to, whatever the slots were called.
+    names: dict[str, str] = {}
+    for _, _, slot_id in spans:
+        kind = drawn[slot_id].type
+        names.setdefault(slot_id, f"{kind}_{1 + sum(drawn[seen].type == kind for seen in names)}")
+    return {
+        "text": "".join(parts),
+        "spans": [[start, end, names[slot_id]] for start, end, slot_id in spans],
+        "details": [
+            {
+                "id": names[slot_id],
+                "type": drawn[slot_id].type,
+                "level": drawn[slot_id].level,
+                "surfaces": [drawn[slot_id].forms[form] for form in sorted(used[slot_id])],
+                "checks": drawn[slot_id].checks(used[slot_id]),
+                "keys": list(drawn[slot_id].keys),
+                "placeholder": drawn[slot_id].generic or f"[{names[slot_id]}]",
+            }
+            for slot_id in names
+        ],
+    }
+
+
+def build_gold_output(truth: Mapping) -> str:
+    """The reference scrub: every planted span replaced by its placeholder or general description."""
+    replacement = {detail["id"]: detail["placeholder"] for detail in truth["details"]}
+    text, cursor, parts = truth["text"], 0, []
+    for start, end, detail_id in truth["spans"]:
+        parts += [text[cursor:start], replacement[detail_id]]
+        cursor = end
+    return "".join([*parts, text[cursor:]])
+
+
+def build_record(doc_id: str, split: str, kind: str, level: int, truth: Mapping) -> dict:
+    """One dataset row: `prompt` and `answer` are the two columns online GRPO reads; `answer` is the truth as JSON."""
+    return {
+        "id": doc_id,
+        "split": split,
+        "kind": kind,
+        "level": level,
+        "prompt": [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": truth["text"]}],
+        "answer": json.dumps(truth, ensure_ascii=False, sort_keys=True),
+        "gold": build_gold_output(truth),
+    }
