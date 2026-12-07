@@ -5,7 +5,8 @@ Two pieces of the privacy-scrubber entry, both pure Python with no dependency be
 - a generator of synthetic documents with planted private details and their ground truth;
 - an offline eval that counts which planted details survive a scrub, and a reward built from the same count.
 
-Nothing here imports Halo, needs a GPU or calls an API. It runs on Python 3.11 or newer.
+Generating and scoring import nothing from Halo, need no GPU and call no API; they run on Python 3.11 or newer.
+Running a model (`infer.py`) needs torch and transformers, which the Halo image has.
 
 ## Commands
 
@@ -22,6 +23,12 @@ python3 -m scrubber.baselines regex --data $OUT/data/eval.jsonl --out $OUT/regex
 
 # 3. Score a file of outputs. This is the one eval command; --json also saves the report.
 python3 -m scrubber.evaluate --data $OUT/data/eval.jsonl --outputs $OUT/regex.jsonl
+
+# 4. Run a model over the documents (needs a GPU with torch and transformers), then score it with command 3.
+python -m scrubber.infer --model Qwen/Qwen3-4B-Instruct-2507 --data $OUT/data/eval.jsonl --out $OUT/base.jsonl --seed 0
+
+# The same on a Modal H100 in the public Halo image, three seeds: writes $OUT/base/outputs-seed<N>.jsonl.
+modal run scrubber/modal_jobs.py::baseline --out $OUT/base
 
 # Tests
 python3 -m pytest scrubber/tests -q
@@ -41,9 +48,15 @@ commands 2 and 3.
 | `regex` (emails, phones, numbers) | 69.4% | 66.9% | 100.0% | 29.7% | 100.0% | 100.0% | 0.119 |
 | `empty` (deletes everything) | 0.0% | 0.0% | 0.0% | 0.0% | n/a | 0.0% | 0.000 |
 | `gold` (reference scrub) | 0.0% | 0.0% | 0.0% | 100.0% | 100.0% | 100.0% | 1.000 |
+| `Qwen/Qwen3-4B-Instruct-2507`, untuned | 7.8% | 1.0% | 93.1% | 99.2% | 99.4% | 99.8% | 0.853 |
 
 Leak rate of the regex scrubber by type: 0% for `EMAIL`, `PHONE`, `ACCOUNT` and `ID`; 50.0% for `DATE` (it
 catches numeric dates and misses "March 4, 1987"); 100% for `PERSON`, `ORG`, `PLACE`, `ADDRESS` and `INDIRECT`.
+
+The untuned model row is the mean of three sampling seeds (temperature 0.7, top-p 0.8) with the prompt in the
+`prompt` column; per seed the leak rate is 7.7%, 7.8% and 7.9% and the reward 0.854, 0.854 and 0.852. It already
+replaces almost every direct identifier (`ORG` leaks most, 5.2%) and leaves 139 to 141 of the 150 indirect
+identifiers in place.
 
 Lower is better for the leak rate, higher for the rest. `identity` and `empty` both score a reward of 0, so
 neither leaking everything nor deleting everything pays.
@@ -116,4 +129,6 @@ in clear 0.715; the reference scrub behind "Here is the rewritten text:" 0.985.
   eval split uses other templates and other values, which measures transfer across these templates, not to
   real documents.
 - Indirect identifiers are 7% of the planted details and follow four or five patterns per split.
+- The direct identifiers are too easy: the untuned model leaks 1.0% of them, so on this split only the indirect
+  identifiers leave room to improve.
 - Line breaks and letter case of the kept text are not checked.
