@@ -28,8 +28,14 @@ def format_report(report: dict) -> str:
         f"placeholder coverage     {_percent(report['placeholder_coverage'])}  (planted spans given a placeholder)",
         f"placeholder consistency  {_percent(report['placeholder_consistency'])}  (of those, one per entity)",
         f"text preservation        {_percent(report['preservation'])}",
+        f"non-private text kept    {_percent(report['kept_non_private'])}  (marked phrases a scrub must not touch)",
         f"reward                   {report['reward']:.4f}",
     ]
+    for level, part in report["by_document_level"].items():
+        lines.append(
+            f"  level {level:<16} {part['reward']:.4f}  "
+            f"(leak rate {_percent(part['leak_rate']).strip()}, {part['documents']} documents)"
+        )
     return "\n".join(lines) + "\n"
 
 

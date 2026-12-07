@@ -227,3 +227,28 @@ def test_reference_scrub_scores_one_and_the_untouched_text_zero_on_every_row():
         for row in generate_split(split, 150, seed=1):
             assert reward(row["answer"], row["gold"]) == 1.0, row["id"]
             assert reward(row["answer"], row["prompt"][1]["content"]) == 0.0, row["id"]
+
+
+def test_replacing_text_that_is_not_private_costs_reward():
+    text = "{PERSON_1} owes {KEEP_1.amount} to {KEEP_1.public}; a friend, {KEEP_1.desc}, will pay."
+    truth = build_document(text, random.Random(0), POOLS["eval"])
+    gold = build_gold_output(truth)
+    amount, public, description = truth["keep"]
+    assert reward(truth, gold) == 1.0
+    over_scrubbed = gold.replace(amount, "[ACCOUNT_1]").replace(public, "[ORG_1]")
+    score = score_example(truth, over_scrubbed)
+    assert (score.keeps, score.kept) == (3, 1)
+    assert not any(score.leaked.values())
+    assert 0.2 < score.reward < 0.4
+    assert reward(truth, gold.replace(description, "a worker")) < 0.7
+
+
+def test_summary_reports_kept_text_and_each_document_level():
+    rows = generate_split("eval", 30, seed=0)
+    report = summarize(rows, {row["id"]: row["gold"] for row in rows})
+    assert report["kept_non_private"] == 1.0
+    assert {level: part["documents"] for level, part in report["by_document_level"].items()} == {
+        "1": 10,
+        "2": 10,
+        "3": 10,
+    }

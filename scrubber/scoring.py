@@ -29,6 +29,8 @@ class ExampleScore:
     replaced_spans: int  # of those, how many the scrub put a placeholder on
     consistent_spans: int  # of those, how many carry their entity's one placeholder, shared with no other entity
     preservation: float  # share of the non-private text kept, in [0, 1]
+    keeps: int  # pieces of text the document marks as not private
+    kept: int  # of those, how many the scrub left in place
     reward: float  # in [0, 1]
 
 
@@ -49,9 +51,13 @@ def _telltale_words(detail: Mapping) -> set[str]:
     """Words that expose a detail on their own when left where it stood."""
     if detail["level"] == "direct":
         return {word for check in detail["checks"] for word in normalize(check).split() if _is_distinctive(word)}
-    role, *anchors = detail["keys"] or [""]
-    named = [word for key in anchors for word in key.split() if word[:1].isupper() or any(c.isdigit() for c in word)]
-    return {word for text in (role, *named) for word in normalize(text).split() if _is_distinctive(word)}
+    telltale = set()
+    for anchor in detail["keys"][1:]:  # the first key is the role, which only counts as a whole
+        words = [word for word in normalize(anchor).split() if _is_distinctive(word)]
+        proper = [word for word in anchor.split() if word[:1].isupper() and _is_distinctive(normalize(word))]
+        telltale |= {word for word in words if any(char.isdigit() for char in word)}
+        telltale |= set(normalize(proper[0]).split()[:1]) if proper else set()  # "Larchfield", not "Council"
+    return telltale
 
 
 def _survives_anywhere(detail: Mapping, words: str, squeezed: str) -> bool:
@@ -168,13 +174,18 @@ def score_example(truth: Mapping | str, output: str | None) -> ExampleScore:
         labelled = consistent[detail_id] / planted[detail_id] if detail["level"] == "direct" else 1.0
         credit += PRIVACY_SHARE + (1.0 - PRIVACY_SHARE) * labelled
     clean = 1.0 - sum(leaked.values()) / len(leaked) if leaked else 1.0
+    keeps = truth.get("keep", [])
+    kept_keeps = sum(f" {normalize(phrase)} " in words for phrase in keeps)
+    items = len(details) + len(keeps)  # a kept phrase earns what a well-scrubbed detail earns
     return ExampleScore(
         leaked=leaked,
         direct_spans=sum(key == _SLOT for key in doc_keys),
         replaced_spans=len(assigned),
         consistent_spans=sum(consistent.values()),
         preservation=preservation,
-        reward=preservation * clean * (credit / len(details) if details else 1.0),
+        keeps=len(keeps),
+        kept=kept_keeps,
+        reward=preservation * clean * ((credit + kept_keeps) / items if items else 1.0),
     )
 
 
@@ -200,7 +211,8 @@ def summarize(rows: Iterable[Mapping], outputs: Mapping[str, str | None]) -> dic
     """Score every document against its output (a missing output counts as an empty one) and total the metrics."""
     by_type: dict[str, list[int]] = {}
     by_level = {"direct": [0, 0], "indirect": [0, 0]}
-    spans = replaced = consistent = count = missing = 0
+    by_document_level: dict[str, list[float]] = {}
+    spans = replaced = consistent = count = missing = keeps = kept = 0
     preservation = total_reward = 0.0
     for row in rows:
         truth = json.loads(row["answer"])
@@ -216,6 +228,12 @@ def summarize(rows: Iterable[Mapping], outputs: Mapping[str, str | None]) -> dic
             consistent + score.consistent_spans,
         )
         preservation, total_reward, count = preservation + score.preservation, total_reward + score.reward, count + 1
+        keeps, kept = keeps + score.keeps, kept + score.kept
+        bucket = by_document_level.setdefault(str(row.get("level", "any")), [0.0, 0, 0, 0])
+        bucket[0] += score.reward
+        bucket[1] += 1
+        bucket[2] += sum(score.leaked.values())
+        bucket[3] += len(score.leaked)
     if not count:
         raise ValueError("no documents to score")
     return {
@@ -227,5 +245,10 @@ def summarize(rows: Iterable[Mapping], outputs: Mapping[str, str | None]) -> dic
         "placeholder_coverage": replaced / spans if spans else None,
         "placeholder_consistency": consistent / replaced if replaced else None,
         "preservation": preservation / count,
+        "kept_non_private": kept / keeps if keeps else None,
+        "by_document_level": {
+            level: {"documents": v[1], "leak_rate": v[2] / v[3] if v[3] else None, "reward": v[0] / v[1]}
+            for level, v in sorted(by_document_level.items())
+        },
         "reward": total_reward / count,
     }
