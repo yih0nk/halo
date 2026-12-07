@@ -9,7 +9,8 @@ def test_regex_baseline_catches_numbers_and_misses_names():
     rows = generate_split("eval", 100, seed=0)
     report = summarize(rows, {row["id"]: scrub_regex(row) for row in rows})
     by_type = {name: rate["rate"] for name, rate in report["leak_by_type"].items()}
-    assert by_type["EMAIL"] == by_type["PHONE"] == by_type["ACCOUNT"] == by_type["ID"] == 0.0
+    assert by_type["PHONE"] == by_type["ACCOUNT"] == by_type["ID"] == 0.0
+    assert 0.0 < by_type["EMAIL"] < 1.0  # it misses an address spelled out as "name at domain dot com"
     assert by_type["PERSON"] == by_type["ORG"] == by_type["INDIRECT"] == 1.0
     assert report["preservation"] == 1.0
 

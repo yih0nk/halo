@@ -6,7 +6,7 @@ import random
 from scrubber.details import POOLS, Detail
 from scrubber.documents import SLOT_RE, build_document, build_gold_output
 from scrubber.generate import generate_split
-from scrubber.templates import FRAGMENTS, KINDS
+from scrubber.templates import FRAGMENTS, HARD_FRAGMENTS, KINDS
 
 
 def test_same_seed_gives_the_same_rows_and_another_seed_does_not():
@@ -33,9 +33,37 @@ def test_levels_and_kinds_are_balanced_and_labelled():
     rows = generate_split("eval", 40, seed=0)
     assert {row["kind"] for row in rows} == set(KINDS)
     for row in rows:
-        levels = [detail["level"] for detail in json.loads(row["answer"])["details"]]
-        assert levels.count("indirect") == (1 if row["level"] == 2 else 0)
+        truth = json.loads(row["answer"])
+        levels = [detail["level"] for detail in truth["details"]]
         assert levels.count("direct") >= 2
+        if row["level"] == 3:
+            assert 2 <= levels.count("indirect") <= 3
+            assert truth["keep"]
+        else:
+            assert levels.count("indirect") == row["level"] - 1
+            assert not truth["keep"]
+
+
+def test_a_hard_document_keeps_its_indirect_details_apart_and_its_non_private_text_in_the_reference():
+    for row in generate_split("eval", 90, seed=1):
+        truth = json.loads(row["answer"])
+        indirect = [detail for detail in truth["details"] if detail["level"] == "indirect"]
+        keys = [key for detail in indirect for key in detail["keys"]]
+        assert len(keys) == len(set(keys))
+        assert len({detail["placeholder"] for detail in indirect}) == len(indirect)
+        for phrase in truth["keep"]:
+            assert phrase in row["gold"]
+            assert not any(key in phrase for key in keys)
+
+
+def test_a_relative_shares_the_last_name_and_gets_another_placeholder():
+    text = "{PERSON_1} lives with {KIN_1}. {KIN_1.first} called about {PERSON_1.upper}."
+    truth = build_document(text, random.Random(0), POOLS["eval"])
+    person, kin = truth["details"]
+    assert (person["id"], kin["id"]) == ("PERSON_1", "PERSON_2")
+    assert person["surfaces"][0].split()[-1] == kin["surfaces"][0].split()[-1]
+    assert person["surfaces"][0].split()[0] != kin["surfaces"][0].split()[0]
+    assert build_gold_output(truth) == "[PERSON_1] lives with [PERSON_2]. [PERSON_2] called about [PERSON_1]."
 
 
 def test_placeholders_are_numbered_by_first_appearance():
@@ -61,15 +89,21 @@ def test_splits_share_no_planted_value():
 
 def test_splits_share_no_pool_entry():
     train, evaluation = POOLS["train"], POOLS["eval"]
-    for name in ("first_names", "last_names", "streets", "cities", "orgs", "email_domains", "area_codes", "roles"):
+    names = ("first_names", "last_names", "streets", "cities", "orgs", "email_domains", "area_codes", "roles")
+    for name in (*names, "common_roles", "keep_patterns", "keep_public", "keep_times"):
         assert not set(getattr(train, name)) & set(getattr(evaluation, name)), name
     assert not set(train.lead_digits) & set(evaluation.lead_digits)
     assert train.year_parity != evaluation.year_parity
     assert not {p[0] for p in train.indirect_patterns} & {p[0] for p in evaluation.indirect_patterns}
+    assert not {p[2] for p in train.indirect_patterns} & {p[2] for p in evaluation.indirect_patterns}
+    shared = set(train.indirect_fillers) & set(evaluation.indirect_fillers)
+    assert not any(set(train.indirect_fillers[name]) & set(evaluation.indirect_fillers[name]) for name in shared)
+    assert not {role for role, _ in train.roles + evaluation.roles} & set(train.common_roles + evaluation.common_roles)
 
 
 def _fragments(split: str) -> set[str]:
-    return {text for kind in FRAGMENTS[split].values() for group in kind.values() for text in group}
+    kinds = [*FRAGMENTS[split].values(), *HARD_FRAGMENTS[split].values()]
+    return {text for kind in kinds for group in kind.values() for text in group}
 
 
 def test_splits_share_no_template_and_no_sentence():

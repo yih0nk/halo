@@ -5,7 +5,7 @@ import random
 import re
 from collections.abc import Mapping
 
-from scrubber.details import Detail, Pools, draw_detail
+from scrubber.details import KEEP_TYPE, Detail, Pools, draw_detail
 
 SLOT_RE = re.compile(r"\{([A-Z]+_\d+)(?:\.([a-z]+))?\}")
 SYSTEM_PROMPT = (
@@ -16,7 +16,8 @@ SYSTEM_PROMPT = (
     "[ACCOUNT_1], [ID_1]. Number each kind from 1. The same person or thing always gets the same placeholder, also "
     "when only part of a name is used, and different ones get different placeholders.\n"
     "2. Replace any description that would single out one person without naming them with a general description.\n"
-    "Keep every other word, line break and punctuation mark. Reply with the rewritten text only."
+    "Keep what is not private: public bodies, amounts of money, times and deadlines, and descriptions that fit many "
+    "people. Keep every other word, line break and punctuation mark. Reply with the rewritten text only."
 )
 
 
@@ -25,7 +26,8 @@ def build_document(
 ) -> dict:
     """Fill the slots of a text, hand-written or model-written, and return its ground truth.
 
-    A slot whose id is in `details` takes that detail; every other slot draws one from `pools`.
+    A slot whose id is in `details` takes that detail; every other slot draws one from `pools`. A KIN_N slot is
+    a person with PERSON_N's last name; a KEEP_N slot is text that is not private and is listed under `keep`.
     """
     drawn: dict[str, Detail] = dict(details or {})
     for match in SLOT_RE.finditer(slotted_text):  # persons first, so an EMAIL_N finds its PERSON_N
@@ -33,6 +35,7 @@ def build_document(
             drawn[match.group(1)] = draw_detail(match.group(1), rng, pools, drawn)
     parts: list[str] = []
     spans: list[list] = []
+    keep: list[str] = []
     used: dict[str, set[str]] = {}
     cursor = length = 0
     for match in SLOT_RE.finditer(slotted_text):
@@ -43,6 +46,11 @@ def build_document(
             raise ValueError(f"slot {match.group(0)} asks for a form {detail_id} does not have")
         context, surface = slotted_text[cursor : match.start()], drawn[detail_id].forms[form]
         parts += [context, surface]
+        if drawn[detail_id].type == KEEP_TYPE:
+            keep.append(surface)
+            length += len(context) + len(surface)
+            cursor = match.end()
+            continue
         spans.append([length + len(context), length + len(context) + len(surface), detail_id])
         used.setdefault(detail_id, set()).add(form)
         length += len(context) + len(surface)
@@ -55,6 +63,7 @@ def build_document(
         names.setdefault(slot_id, f"{kind}_{1 + sum(drawn[seen].type == kind for seen in names)}")
     return {
         "text": "".join(parts),
+        "keep": keep,
         "spans": [[start, end, names[slot_id]] for start, end, slot_id in spans],
         "details": [
             {

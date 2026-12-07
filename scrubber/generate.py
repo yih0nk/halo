@@ -8,16 +8,29 @@ from pathlib import Path
 
 from scrubber.details import POOLS
 from scrubber.documents import build_document, build_record
-from scrubber.templates import FRAGMENTS, KINDS
+from scrubber.templates import FRAGMENTS, HARD_FRAGMENTS, KINDS
 
-LEVELS = (1, 2)  # 1: direct identifiers only; 2: adds one indirect identifier
+LEVELS = (1, 2, 3)  # 1: direct identifiers only; 2: adds one indirect identifier; 3: adds the harder fragments
+
+
+def _hard_middle(split: str, kind: str, rng: random.Random) -> list[str]:
+    """One or two fragments of each harder group, with the indirect and keep slots numbered apart."""
+    groups = HARD_FRAGMENTS[split][kind]
+    picked = [rng.sample(groups[name], rng.choice((1, 2))) for name in ("hard", "other", "keep")]
+    others = [text.replace("_N}", f"_{number}}}") for number, text in enumerate(picked[1], start=2)]
+    keeps = [text.replace("_N.", f"_{number}.") for number, text in enumerate(picked[2], start=1)]
+    return [*picked[0], *others, *keeps]
 
 
 def compose_slotted_text(split: str, kind: str, level: int, rng: random.Random) -> str:
-    """Pick an opening, one or two bodies, the indirect sentence at level 2 and a closing from the split's set."""
+    """Pick an opening, one or two bodies, the indirect sentence from level 2, level 3's extras and a closing."""
     fragments = FRAGMENTS[split][kind]
     bodies = rng.sample(fragments["body"], rng.choice((1, 2)))
-    middle = [bodies[0], *([rng.choice(fragments["indirect"])] if level == 2 else []), *bodies[1:]]
+    middle = [bodies[0], *([rng.choice(fragments["indirect"])] if level >= 2 else []), *bodies[1:]]
+    if level == 3:
+        extras = [*middle[1:], *_hard_middle(split, kind, rng)]
+        rng.shuffle(extras)
+        middle = [middle[0], *extras]
     separator = "\n" if kind == "support_chat" else "\n\n"
     return separator.join([rng.choice(fragments["open"]), *middle, rng.choice(fragments["close"])])
 
