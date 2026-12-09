@@ -118,3 +118,15 @@ def test_human_written_passages_score_at_the_bounds_and_mark_only_text_they_hold
         )
         assert reward(truth, row["gold"]) == 1.0
         assert reward(truth, truth["text"]) == 0.0
+
+
+def test_a_vague_reference_writes_someone_for_indirect_identifiers_and_still_scores_one():
+    specific = {row["id"]: row for row in generate_split("train", 60, seed=0)}
+    rows = [row for row in generate_split("train", 60, seed=0, vague=True) if "INDIRECT" in row["answer"]]
+    assert rows
+    for row in rows:
+        truth, vague = json.loads(row["answer"]), row["gold"]
+        assert vague != specific[row["id"]]["gold"] and "someone" in vague.lower()
+        assert row["answer"] == specific[row["id"]]["answer"]
+        assert all(d["placeholder"] not in vague for d in truth["details"] if d["level"] == "indirect")
+        assert reward(truth, vague) == 1.0

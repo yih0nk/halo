@@ -13,7 +13,7 @@ BASE_MODEL = "Qwen/Qwen3-4B-Instruct-2507"
 PROJECT_DIR = "/root/project"
 DATA_DIR = "/tmp/scrubber/data"  # the path the training configs name
 MODELS_DIR = "/cache/models"
-GRPO_DATA = "/cache/data/grpo/train-grpo.jsonl"  # the path configs/grpo-lora.yaml names
+GRPO_DIR = "/cache/data/grpo"  # the GRPO configs name their dataset here
 
 app = modal.App("halo-scrubber")
 image = (
@@ -116,11 +116,13 @@ def train_model(script: str, config: str, name: str, overrides: list[str], data_
 
 
 @app.function(image=image, gpu="H100", volumes={"/cache": cache}, timeout=3 * 3600)
-def sample_groups(model: str, samples: int, data_seed: int, limit: int, temperature: float, top_p: float) -> str:
+def sample_groups(
+    model: str, samples: int, data_seed: int, limit: int, temperature: float, top_p: float, files: list[str], name: str
+) -> str:
     """Sample several scrubs per training document, score them and write the offline GRPO rows to the volume."""
     _generate_data(data_seed)
-    work = Path(DATA_DIR).parent
-    documents = [f"{DATA_DIR}/train.jsonl", f"{DATA_DIR}/train-written.jsonl"]
+    work, out = Path(DATA_DIR).parent, Path(f"{GRPO_DIR}/{name}.jsonl")
+    documents = [f"{DATA_DIR}/{file}.jsonl" for file in files]
     lines = [line for path in documents for line in Path(path).read_text(encoding="utf-8").splitlines()[:limit]]
     (work / "train-all.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
     (work / "train-repeated.jsonl").write_text("".join(f"{line}\n" * samples for line in lines), encoding="utf-8")
@@ -129,9 +131,9 @@ def sample_groups(model: str, samples: int, data_seed: int, limit: int, temperat
     command += ["--data", str(work / "train-repeated.jsonl"), "--out", str(work / "samples.jsonl")]
     subprocess.run(command, check=True, cwd=PROJECT_DIR)
     build = [sys.executable, "-m", "scrubber.grpo_data", "--data", str(work / "train-all.jsonl")]
-    build += ["--outputs", str(work / "samples.jsonl"), "--out", GRPO_DATA]
+    build += ["--outputs", str(work / "samples.jsonl"), "--out", str(out)]
     summary = subprocess.run(build, check=True, cwd=PROJECT_DIR, capture_output=True, text=True).stdout
-    Path(GRPO_DATA).with_name("samples.jsonl").write_bytes((work / "samples.jsonl").read_bytes())
+    out.with_suffix(".samples.jsonl").write_bytes((work / "samples.jsonl").read_bytes())
     cache.commit()
     return summary
 
@@ -186,9 +188,12 @@ def sample(
     limit: int = 1000,
     temperature: float = 1.0,
     top_p: float = 0.95,
+    files: str = "train,train-written",
+    name: str = "train-grpo",
 ) -> None:
-    """Write the offline GRPO dataset on the volume from `--limit` documents of each training file."""
-    sys.stdout.write(sample_groups.remote(model, samples, data_seed, limit, temperature, top_p))
+    """Write the offline GRPO dataset `--name` on the volume from `--limit` documents of each of `--files`."""
+    summary = sample_groups.remote(model, samples, data_seed, limit, temperature, top_p, files.split(","), name)
+    sys.stdout.write(summary)
 
 
 @app.local_entrypoint()

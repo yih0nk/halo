@@ -99,12 +99,24 @@ def build_written_document(row: Mapping, rng: random.Random, pools: Pools) -> di
     return build_document(row["text"], rng, pools, details)
 
 
-def build_gold_output(truth: Mapping) -> str:
-    """The reference scrub: every planted span replaced by its placeholder or general description."""
-    replacement = {detail["id"]: detail["placeholder"] for detail in truth["details"]}
+VAGUE_DESCRIPTION = "someone"  # what a vague reference writes for every indirect identifier
+
+
+def build_gold_output(truth: Mapping, vague: bool = False) -> str:
+    """The reference scrub: every planted span replaced by its placeholder or general description.
+
+    `vague` writes VAGUE_DESCRIPTION for each indirect identifier, which gives an attacker nothing to match.
+    """
+    replacement = {
+        detail["id"]: VAGUE_DESCRIPTION if vague and detail["level"] == "indirect" else detail["placeholder"]
+        for detail in truth["details"]
+    }
     text, cursor, parts = truth["text"], 0, []
     for start, end, detail_id in truth["spans"]:
-        parts += [text[cursor:start], replacement[detail_id]]
+        written = replacement[detail_id]
+        if written == VAGUE_DESCRIPTION and text[:start].rstrip(" ")[-1:] in ("", "\n", ".", "!", "?", ":"):
+            written = written.capitalize()
+        parts += [text[cursor:start], written]
         cursor = end
     return "".join([*parts, text[cursor:]])
 
@@ -114,7 +126,9 @@ def build_sft_record(record: Mapping) -> dict:
     return {"id": record["id"], "prompt": [*record["prompt"], {"role": "assistant", "content": record["gold"]}]}
 
 
-def build_record(doc_id: str, split: str, kind: str, level: int, truth: Mapping, system: str = SYSTEM_PROMPT) -> dict:
+def build_record(
+    doc_id: str, split: str, kind: str, level: int, truth: Mapping, system: str = SYSTEM_PROMPT, vague: bool = False
+) -> dict:
     """One dataset row: `prompt` and `answer` are the two columns online GRPO reads; `answer` is the truth as JSON."""
     return {
         "id": doc_id,
@@ -123,5 +137,5 @@ def build_record(doc_id: str, split: str, kind: str, level: int, truth: Mapping,
         "level": level,
         "prompt": [{"role": "system", "content": system}, {"role": "user", "content": truth["text"]}],
         "answer": json.dumps(truth, ensure_ascii=False, sort_keys=True),
-        "gold": build_gold_output(truth),
+        "gold": build_gold_output(truth, vague),
     }

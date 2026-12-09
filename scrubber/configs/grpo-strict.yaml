@@ -1,0 +1,60 @@
+# Offline GRPO of the strict SFT model on its sampled scrubs of court passages kept out of SFT. LoRA on one GPU.
+# Data: modal run scrubber/modal_jobs.py::sample --model /cache/models/sft-full --files train-human --limit 1275 --name train-grpo-strict
+# Launch from Halo's root: python scripts/training/grpo/offline.py <this file> --output_dir=<dir>
+
+# --- Model ---
+model_name_or_path: /cache/models/sft-full
+
+# --- Dataset ---
+dataset:
+- /cache/data/grpo/train-grpo-strict.jsonl
+test_size: 0.02
+
+# --- Offline GRPO ---
+loss_type: dapo
+advantage_method: minmax
+kl_beta: 0.05
+initial_min_log_prob: -0.5
+
+# --- LoRA ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+- gate_proj
+- up_proj
+- down_proj
+
+# --- Training ---
+seed: 0
+per_device_train_batch_size: 8
+per_device_eval_batch_size: 8
+gradient_accumulation_steps: 2
+num_train_epochs: 2.0
+learning_rate: 2.0e-05
+lr_scheduler_type: cosine
+warmup_steps: 10
+max_prompt_length: 1280
+max_completion_length: 768
+
+# --- Output ---
+output_dir: checkpoints/scrubber-grpo-strict
+eval_strategy: epoch
+save_strategy: epoch
+save_total_limit: 1
+save_only_model: true
+generate_eval_examples: false
+
+# --- Logging ---
+logging_steps: 10
+logging_first_step: true
+report_to: none
+
+# --- Data ---
+dataloader_num_workers: 2
+remove_unused_columns: false
+dataloader_drop_last: true

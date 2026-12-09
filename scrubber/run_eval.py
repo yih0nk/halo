@@ -22,6 +22,7 @@ def build_eval_splits(data_seed: int) -> dict[str, list[dict]]:
         "eval-transfer": generate_written("transfer", data_seed),
         "eval-human": generate_human(),
         "eval-human-strict": generate_human(strict=True),
+        "dev-human-strict": generate_human(strict=True, dev=True),
     }
 
 
@@ -65,7 +66,7 @@ def main() -> None:
     parser.add_argument(
         "--splits",
         default=",".join(PLANTED_SPLITS),
-        help="splits to score; eval-human and eval-human-strict are the court-case passages",
+        help="splits to score; eval-human, eval-human-strict and dev-human-strict are the court-case passages",
     )
     parser.add_argument("--json", type=Path, help="also write every report as JSON to this path")
     parser.add_argument("--details", action="store_true", help="also print the full report of each split and seed")
