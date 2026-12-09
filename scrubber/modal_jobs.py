@@ -28,6 +28,17 @@ image = (
     )
     .add_local_dir(Path(__file__).parent, f"{PROJECT_DIR}/scrubber", ignore=["__pycache__", "tests"])
 )
+presidio_image = (
+    modal.Image.debian_slim(python_version="3.12")
+    .pip_install(
+        "presidio-analyzer==2.2.358",
+        "spacy==3.8.7",
+        "click==8.1.8",  # spacy imports it and this release does not pull it in
+        "https://github.com/explosion/spacy-models/releases/download/en_core_web_lg-3.8.0/en_core_web_lg-3.8.0-py3-none-any.whl",
+    )
+    .env({"PYTHONPATH": PROJECT_DIR})
+    .add_local_dir(Path(__file__).parent, f"{PROJECT_DIR}/scrubber", ignore=["__pycache__", "tests"])
+)
 cache = modal.Volume.from_name("halo-scrubber-cache", create_if_missing=True, version=2)
 
 
@@ -51,7 +62,34 @@ def run_model(model: str, split: str, seeds: list[int], limit: int | None, data_
     return results
 
 
-@app.function(image=image, gpu="H100", volumes={"/cache": cache}, timeout=3600)
+@app.function(image=presidio_image, timeout=3600)
+def run_presidio(splits: list[str]) -> dict[str, list[dict]]:
+    """Scrub the eval splits with Presidio's default recognisers and return the outputs per split."""
+    _generate_data(0)
+    results = {}
+    for split in splits:
+        out = Path(DATA_DIR).parent / f"presidio-{split}.jsonl"
+        command = [sys.executable, "-m", "scrubber.presidio_baseline", "--data", f"{DATA_DIR}/{split}.jsonl"]
+        subprocess.run([*command, "--out", str(out)], check=True, cwd=PROJECT_DIR)
+        results[split] = [json.loads(line) for line in out.read_text(encoding="utf-8").splitlines()]
+    return results
+
+
+@app.function(image=image, gpu="H100", volumes={"/cache": cache}, timeout=2 * 3600, memory=65536)
+def run_attack_command(model: str, systems: str) -> tuple[str, str]:
+    """Run the re-identification attack over the planted eval splits; `systems` is the JSON of scrubbed texts."""
+    _generate_data(0)
+    work = Path(DATA_DIR).parent
+    (work / "systems.json").write_text(systems, encoding="utf-8")
+    command = [sys.executable, "-m", "scrubber.attack", "--model", model, "--systems", str(work / "systems.json")]
+    command += ["--out", str(work / "attack.json"), "--data"]
+    command += [f"{DATA_DIR}/{split}.jsonl" for split in ("eval", "eval-written", "eval-transfer")]
+    table = subprocess.run(command, check=True, cwd=PROJECT_DIR, capture_output=True, text=True).stdout
+    cache.commit()
+    return table, (work / "attack.json").read_text(encoding="utf-8")
+
+
+@app.function(image=image, gpu="H100", volumes={"/cache": cache}, timeout=2 * 3600, memory=65536)
 def run_eval_command(model: str, arguments: list[str]) -> tuple[str, str]:
     """Run the one-command eval as the judges do, with no token in the environment; returns its table and JSON."""
     report = Path("/tmp/scrubber-eval/report.json")
@@ -119,6 +157,25 @@ def evaluate(model: str = BASE_MODEL, out: str = "", arguments: str = "") -> Non
         Path(out).parent.mkdir(parents=True, exist_ok=True)
         Path(out).write_text(report, encoding="utf-8")
     sys.stdout.write(table)
+
+
+@app.local_entrypoint()
+def attack(systems: str, out: str, model: str = "Qwen/Qwen3-30B-A3B-Instruct-2507") -> None:
+    """Attack the scrubs in the `--systems` JSON file with `--model` and save the accuracies to `--out`."""
+    table, report = run_attack_command.remote(model, Path(systems).read_text(encoding="utf-8"))
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    Path(out).write_text(report, encoding="utf-8")
+    sys.stdout.write(table)
+
+
+@app.local_entrypoint()
+def presidio(out: str, splits: str = "eval,eval-written,eval-transfer,eval-human") -> None:
+    """Write `<out>/<split>.jsonl` with Presidio's scrubs; score each with scrubber.evaluate."""
+    for split, rows in run_presidio.remote(splits.split(",")).items():
+        path = Path(out) / f"{split}.jsonl"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows), encoding="utf-8")
+        sys.stdout.write(f"wrote {len(rows)} outputs to {path}\n")
 
 
 @app.local_entrypoint()
