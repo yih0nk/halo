@@ -16,6 +16,44 @@ from scrubber.scoring import normalize, reward
 
 API_URL = "https://api.tokenfactory.nebius.com/v1/chat/completions"
 API_KEY_VARIABLE = "NEBIUS_API_KEY"
+TRAIN_SCENARIOS = (  # the kinds of document written for training; the eval kinds below are held out
+    "a landlord's notice to a tenant",
+    "a GP surgery's referral note",
+    "a customer complaint email to a utility company",
+    "an internal audit finding",
+    "a care home's incident log entry",
+    "a parent's email to a sports coach",
+    "a debt collection letter",
+    "a private investigator's surveillance note",
+    "a mortgage broker's fact-find summary",
+    "an employment tribunal claim summary",
+    "a chat between a customer and a travel agent",
+    "a probation officer's contact note",
+    "a library's overdue account notice",
+    "a car dealership's finance application note",
+    "a union representative's grievance summary",
+    "a dental practice's recall letter",
+    "an estate agent's viewing feedback note",
+    "a funeral director's arrangement notes",
+    "a coroner's office enquiry email",
+    "a freelance invoice dispute email",
+    "a school nurse's accident form",
+    "an immigration adviser's case note",
+    "a group chat about a shared house bill",
+    "an occupational health assessment summary",
+)
+TRAIN_SETTINGS = (
+    "a commuter town",
+    "a seaside resort",
+    "a river port",
+    "a cathedral city",
+    "a new housing estate",
+    "a forestry district",
+    "an oil town",
+    "a wine-growing valley",
+    "a garrison town",
+    "a railway junction town",
+)
 SCENARIOS = (
     "a police incident report",
     "a school's letter to a parent",
@@ -124,9 +162,11 @@ people and repeats no key>"}},
  "keep": {"KEEP_1": "<the phrase>"}}"""
 
 
-def build_task(index: int, seed: int) -> dict:
+def build_task(index: int, seed: int, split: str = "eval") -> dict:
     """What document number `index` should be: its scenario and the slots it must use."""
-    rng = random.Random(f"{seed}:written:{index}")
+    name = "written" if split == "eval" else f"written-{split}"
+    rng = random.Random(f"{seed}:{name}:{index}")
+    scenarios, settings = (TRAIN_SCENARIOS, TRAIN_SETTINGS) if split == "train" else (SCENARIOS, SETTINGS)
     people = rng.choice((2, 3, 3, 4))
     slots = [f"PERSON_{number}" for number in range(1, people + 1)]
     slots += [f"{kind}_1" for kind in rng.sample(OPTIONAL_TYPES, rng.choice((3, 4, 5)))]
@@ -136,9 +176,9 @@ def build_task(index: int, seed: int) -> dict:
     forms += ["KIN_1"] if rng.random() < 0.4 else []
     forms += [f"{slot}.{SLOT_FORMS[slot[:-2]][1]}" for slot in slots if slot[:-2] in ("PHONE", "EMAIL", "DATE")][:1]
     return {
-        "id": f"written-{index:05d}",
-        "kind": SCENARIOS[index % len(SCENARIOS)],
-        "setting": rng.choice(SETTINGS),
+        "id": f"{name}-{index:05d}",
+        "kind": scenarios[index % len(scenarios)],
+        "setting": rng.choice(settings),
         "slots": [*slots, *forms],
         "words": rng.choice((120, 180, 240, 300)),
     }
@@ -229,10 +269,11 @@ def main() -> None:
     parser.add_argument("--count", type=int, default=200)
     parser.add_argument("--start", type=int, default=0, help="number of the first document")
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--split", choices=("train", "eval"), default="eval", help="which kinds of document to write")
     parser.add_argument("--attempts", type=int, default=3)
     parser.add_argument("--workers", type=int, default=8)
     args = parser.parse_args()
-    tasks = [build_task(index, args.seed) for index in range(args.start, args.start + args.count)]
+    tasks = [build_task(index, args.seed, args.split) for index in range(args.start, args.start + args.count)]
     with ThreadPoolExecutor(args.workers) as pool:
         results = list(pool.map(lambda task: write_one(args.model, task, args.attempts), tasks))
     rows = [row for row, _ in results if row is not None]

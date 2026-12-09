@@ -1,4 +1,4 @@
-"""Writes the train and eval splits and the SFT rows as JSONL: `python -m scrubber.generate --out <dir>`."""
+"""Writes the template and model-written splits and the SFT rows: `python -m scrubber.generate --out <dir>`."""
 
 import argparse
 import json
@@ -11,7 +11,7 @@ from scrubber.details import POOLS
 from scrubber.documents import build_document, build_record, build_sft_record, build_written_document
 from scrubber.templates import FRAGMENTS, HARD_FRAGMENTS, KINDS
 
-WRITTEN_SLOTS = Path(__file__).parent / "data" / "written-eval.jsonl"  # documents a hosted model wrote, with slots
+WRITTEN_SLOTS = Path(__file__).parent / "data"  # written-<split>.jsonl: documents a hosted model wrote, with slots
 WRITTEN_LEVEL = 4
 LEVELS = (1, 2, 3)  # 1: direct identifiers only; 2: adds one indirect identifier; 3: adds the harder fragments
 
@@ -49,12 +49,12 @@ def generate_split(split: str, count: int, seed: int) -> list[dict]:
     return rows
 
 
-def generate_written(seed: int) -> list[dict]:
-    """The model-written eval documents, their slots filled from the eval pools."""
+def generate_written(split: str, seed: int) -> list[dict]:
+    """The model-written documents of a split, their slots filled from that split's pools."""
     rows = []
-    for row in read_jsonl(WRITTEN_SLOTS):
-        truth = build_written_document(row, random.Random(f"{seed}:{row['id']}"), POOLS["eval"])
-        rows.append(build_record(row["id"], "eval-written", row["kind"], WRITTEN_LEVEL, truth))
+    for row in read_jsonl(WRITTEN_SLOTS / f"written-{split}.jsonl"):
+        truth = build_written_document(row, random.Random(f"{seed}:{row['id']}"), POOLS[split])
+        rows.append(build_record(row["id"], f"{split}-written", row["kind"], WRITTEN_LEVEL, truth))
     return rows
 
 
@@ -69,21 +69,19 @@ def main() -> None:
         "--out",
         type=Path,
         required=True,
-        help="directory that receives train.jsonl, train-sft.jsonl, eval.jsonl and eval-written.jsonl",
+        help="directory that receives train.jsonl, eval.jsonl, their -written files and train-sft.jsonl",
     )
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--train", type=int, default=2000, help="number of training documents")
     parser.add_argument("--eval", type=int, default=300, help="number of eval documents")
     args = parser.parse_args()
     for split, count in (("train", args.train), ("eval", args.eval)):
-        rows = generate_split(split, count, args.seed)
-        write_jsonl(args.out / f"{split}.jsonl", rows)
-        sys.stdout.write(f"wrote {count} documents to {args.out / f'{split}.jsonl'}\n")
+        rows, written = generate_split(split, count, args.seed), generate_written(split, args.seed)
+        for name, part in ((split, rows), (f"{split}-written", written)):
+            write_jsonl(args.out / f"{name}.jsonl", part)
+            sys.stdout.write(f"wrote {len(part)} documents to {args.out / f'{name}.jsonl'}\n")
         if split == "train":
-            write_jsonl(args.out / "train-sft.jsonl", [build_sft_record(row) for row in rows])
-    written = generate_written(args.seed)
-    write_jsonl(args.out / "eval-written.jsonl", written)
-    sys.stdout.write(f"wrote {len(written)} documents to {args.out / 'eval-written.jsonl'}\n")
+            write_jsonl(args.out / "train-sft.jsonl", [build_sft_record(row) for row in [*rows, *written]])
 
 
 if __name__ == "__main__":

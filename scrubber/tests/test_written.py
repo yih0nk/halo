@@ -4,8 +4,10 @@ import json
 
 import pytest
 
-from scrubber.generate import generate_split, generate_written
-from scrubber.scoring import reward
+from scrubber.baselines import read_jsonl
+from scrubber.documents import SLOT_RE
+from scrubber.generate import WRITTEN_SLOTS, generate_split, generate_written
+from scrubber.scoring import normalize, reward
 from scrubber.write_documents import build_task, parse_reply
 
 TASK = {"id": "written-00000", "kind": "a test note", "slots": ["PERSON_1", "PHONE_1", "INDIRECT_1", "KEEP_1.desc"]}
@@ -61,9 +63,9 @@ def test_tasks_are_fixed_by_seed_and_ask_for_people_and_an_indirect_detail():
 
 
 def test_written_documents_score_at_the_bounds_and_share_no_indirect_job_with_training():
-    written = generate_written(seed=0)
+    written = generate_written("eval", seed=0)
     assert len(written) > 150
-    assert written == generate_written(seed=0)
+    assert written == generate_written("eval", seed=0)
     train_jobs = set()
     for row in generate_split("train", 600, seed=0):
         train_jobs |= {d["keys"][0] for d in json.loads(row["answer"])["details"] if d["level"] == "indirect"}
@@ -72,3 +74,22 @@ def test_written_documents_score_at_the_bounds_and_share_no_indirect_job_with_tr
         assert reward(truth, row["gold"]) == 1.0
         assert reward(truth, truth["text"]) == 0.0
         assert not {d["keys"][0] for d in truth["details"] if d["level"] == "indirect"} & train_jobs
+
+
+def _word_runs(text: str, size: int = 5) -> set[tuple[str, ...]]:
+    words = normalize(SLOT_RE.sub(" ", text)).split()
+    return {tuple(words[start : start + size]) for start in range(len(words) - size + 1)}
+
+
+def test_written_training_documents_share_no_job_or_anchor_and_little_text_with_the_written_eval():
+    train, evaluation = (read_jsonl(WRITTEN_SLOTS / f"written-{split}.jsonl") for split in ("train", "eval"))
+    assert not {row["kind"] for row in train} & {row["kind"] for row in evaluation}
+
+    def keys(rows: list[dict]) -> set[str]:
+        return {normalize(key) for row in rows for entry in row["indirect"].values() for key in entry["keys"]}
+
+    assert not keys(train) & keys(evaluation)
+    eval_runs = set().union(*(_word_runs(row["text"]) for row in evaluation))
+    for row in train:
+        runs = _word_runs(row["text"])
+        assert len(runs & eval_runs) <= 0.1 * len(runs), row["id"]
