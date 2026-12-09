@@ -173,6 +173,37 @@ modal run scrubber/modal_jobs.py::infer --out $OUT/transfer-tuned --model /cache
 python3 -m scrubber.evaluate --data $OUT/data/eval-transfer.jsonl --outputs $OUT/transfer-tuned/outputs-seed0.jsonl
 ```
 
+## Human-written text: the Text Anonymization Benchmark
+
+`eval-human.jsonl` is 251 passages of 120 to 300 words from the 127 test documents of the
+[Text Anonymization Benchmark](https://github.com/NorskRegnesentral/text-anonymization-benchmark) (court cases,
+MIT licence, `data/TAB-LICENSE.txt`), with the identifiers its annotators marked: 1,863 in all. `tab.py` cuts
+the passages (the first of each case and one more) and `data/tab-eval.jsonl` holds them. No model here was trained
+on this text or on anything like it. Leak rate by the benchmark's kinds, mean of three seeds:
+
+| Identifiers the annotators marked | Untuned | SFT | SFT then GRPO |
+|---|---|---|---|
+| Direct: names and case numbers (273) | 25.8% | 0.6% | 0.1% |
+| Quasi: other people's names (322) | 2.1% | 2.6% | 2.4% |
+| Quasi: codes (90) | 2.6% | 1.1% | 1.1% |
+| Quasi: dates (811) | 19.7% | 37.0% | 25.4% |
+| Quasi: organisations, places, nationality, quantities, other (367) | 49.1% | 59.6% | 57.1% |
+| All | 22.5% | 28.4% | 22.8% |
+| Text preservation | 97.9% | 97.8% | 97.2% |
+| Reward | 0.645 | 0.581 | 0.645 |
+
+What carries over to text written by people is the direct identifiers: the untuned model leaves a quarter of
+them, mostly case numbers, and the tuned models leave under 1%. What does not is the benchmark's wider idea of a
+quasi-identifier. It marks every date, court, nationality and age; this scrubber's instructions say to keep
+public bodies, times and amounts, and training made the model follow them more closely, so by the benchmark's
+standard the SFT model leaks more dates than the untuned one. The overall reward on this split is therefore no
+better after training. A scrubber for this standard needs it in its instructions and its training data.
+
+```bash
+python -m scrubber.tab --source echr_test.json          # rebuilds data/tab-eval.jsonl from the benchmark's file
+python -m scrubber.run_eval --model <model> --splits eval-human --details
+```
+
 ## Offline GRPO on the eval's reward
 
 A third stage on top of the second SFT model, with Halo's `scripts/training/grpo/offline.py`. The SFT model
@@ -317,6 +348,8 @@ at batch 32.
 - The second model's 0.985 on the model-written split is again in distribution: the same writer, under the
   same instructions, wrote its training documents. Kinds, settings, jobs and keys differ; the writer's habits
   do not. The transfer split, from a second writer, is the number to read for new text: 0.967.
+- On human-written court text the tuned models are no better overall than the untuned one: they remove names
+  and case numbers almost completely and keep the dates, courts and nationalities the benchmark also marks.
 - The transfer split is small (90 documents, 130 indirect identifiers) and its writer followed the same
   instructions as the first, so its documents have the same slot layout. Text written by people is not tested.
 - On the model-written split the keys of an indirect identifier are the writer's own. Some are ordinary words
