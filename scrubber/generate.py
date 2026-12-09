@@ -49,12 +49,16 @@ def generate_split(split: str, count: int, seed: int) -> list[dict]:
     return rows
 
 
-def generate_written(split: str, seed: int) -> list[dict]:
-    """The model-written documents of a split, their slots filled from that split's pools."""
+def generate_written(name: str, seed: int) -> list[dict]:
+    """The model-written documents in `written-<name>.jsonl`; only `train` is filled from the training pools."""
+    pools, split = (
+        POOLS["train" if name == "train" else "eval"],
+        "eval-transfer" if name == "transfer" else f"{name}-written",
+    )
     rows = []
-    for row in read_jsonl(WRITTEN_SLOTS / f"written-{split}.jsonl"):
-        truth = build_written_document(row, random.Random(f"{seed}:{row['id']}"), POOLS[split])
-        rows.append(build_record(row["id"], f"{split}-written", row["kind"], WRITTEN_LEVEL, truth))
+    for row in read_jsonl(WRITTEN_SLOTS / f"written-{name}.jsonl"):
+        truth = build_written_document(row, random.Random(f"{seed}:{row['id']}"), pools)
+        rows.append(build_record(row["id"], split, row["kind"], WRITTEN_LEVEL, truth))
     return rows
 
 
@@ -69,7 +73,7 @@ def main() -> None:
         "--out",
         type=Path,
         required=True,
-        help="directory that receives train.jsonl, eval.jsonl, their -written files and train-sft.jsonl",
+        help="directory that receives train.jsonl, eval.jsonl, their -written files, eval-transfer.jsonl and train-sft.jsonl",
     )
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--train", type=int, default=2000, help="number of training documents")
@@ -82,6 +86,9 @@ def main() -> None:
             sys.stdout.write(f"wrote {len(part)} documents to {args.out / f'{name}.jsonl'}\n")
         if split == "train":
             write_jsonl(args.out / "train-sft.jsonl", [build_sft_record(row) for row in [*rows, *written]])
+    transfer = generate_written("transfer", args.seed)
+    write_jsonl(args.out / "eval-transfer.jsonl", transfer)
+    sys.stdout.write(f"wrote {len(transfer)} documents to {args.out / 'eval-transfer.jsonl'}\n")
 
 
 if __name__ == "__main__":

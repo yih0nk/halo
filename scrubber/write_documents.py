@@ -54,6 +54,44 @@ TRAIN_SETTINGS = (
     "a garrison town",
     "a railway junction town",
 )
+TRANSFER_SCENARIOS = (  # kinds kept for a second writer model, in neither other set
+    "a locksmith's call-out record",
+    "a school governors' complaint panel note",
+    "a ferry company's passenger incident report",
+    "an allotment society's dispute letter",
+    "a taxi firm's lost fare complaint log",
+    "a housing association's repair dispute email",
+    "a museum volunteer coordinator's note",
+    "a fertility clinic's appointment letter",
+    "a parish council clerk's correspondence note",
+    "a podcast producer's guest research notes",
+    "a marina office's berth arrears letter",
+    "a food bank referral form",
+    "a driving instructor's incident note",
+    "a childminder's handover message thread",
+    "an auction house's provenance query email",
+    "a ski school's injury report",
+    "a tenant union's case summary",
+    "a wedding planner's supplier dispute note",
+    "a blood donation service's deferral letter",
+    "an amateur theatre group's committee email",
+    "a customs broker's query to a client",
+    "a night shelter's intake record",
+    "a piano teacher's email about unpaid lessons",
+    "a harbour master's log entry",
+)
+TRANSFER_SETTINGS = (
+    "a spa town",
+    "a canal-side district",
+    "a desert highway town",
+    "a lakeside village",
+    "a steel town",
+    "a ferry terminal town",
+    "a hill station",
+    "a city's old quarter",
+    "a fenland parish",
+    "an airport suburb",
+)
 SCENARIOS = (
     "a police incident report",
     "a school's letter to a parent",
@@ -162,11 +200,18 @@ people and repeats no key>"}},
  "keep": {"KEEP_1": "<the phrase>"}}"""
 
 
+SCENARIO_SETS = {
+    "train": (TRAIN_SCENARIOS, TRAIN_SETTINGS),
+    "eval": (SCENARIOS, SETTINGS),
+    "transfer": (TRANSFER_SCENARIOS, TRANSFER_SETTINGS),
+}
+
+
 def build_task(index: int, seed: int, split: str = "eval") -> dict:
     """What document number `index` should be: its scenario and the slots it must use."""
     name = "written" if split == "eval" else f"written-{split}"
     rng = random.Random(f"{seed}:{name}:{index}")
-    scenarios, settings = (TRAIN_SCENARIOS, TRAIN_SETTINGS) if split == "train" else (SCENARIOS, SETTINGS)
+    scenarios, settings = SCENARIO_SETS[split]
     people = rng.choice((2, 3, 3, 4))
     slots = [f"PERSON_{number}" for number in range(1, people + 1)]
     slots += [f"{kind}_1" for kind in rng.sample(OPTIONAL_TYPES, rng.choice((3, 4, 5)))]
@@ -204,9 +249,8 @@ def _ask(model: str, task: dict, temperature: float) -> str:
 
 def parse_reply(task: dict, reply: str) -> dict:
     """The written document as a row of the slots file; raises ValueError naming what is wrong with it."""
-    start, end = reply.find("{"), reply.rfind("}")
     try:
-        written = json.loads(reply[start : end + 1])
+        written, _ = json.JSONDecoder().raw_decode(reply[max(reply.find("{"), 0) :])
         text, indirect, keep = written["text"].strip(), written.get("indirect") or {}, written.get("keep") or {}
     except (ValueError, KeyError, AttributeError) as error:
         raise ValueError(f"the reply is not the JSON object asked for: {error}") from error
@@ -269,7 +313,9 @@ def main() -> None:
     parser.add_argument("--count", type=int, default=200)
     parser.add_argument("--start", type=int, default=0, help="number of the first document")
     parser.add_argument("--seed", type=int, default=0)
-    parser.add_argument("--split", choices=("train", "eval"), default="eval", help="which kinds of document to write")
+    parser.add_argument(
+        "--split", choices=tuple(SCENARIO_SETS), default="eval", help="which kinds of document to write"
+    )
     parser.add_argument("--attempts", type=int, default=3)
     parser.add_argument("--workers", type=int, default=8)
     args = parser.parse_args()

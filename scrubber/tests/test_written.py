@@ -81,8 +81,9 @@ def _word_runs(text: str, size: int = 5) -> set[tuple[str, ...]]:
     return {tuple(words[start : start + size]) for start in range(len(words) - size + 1)}
 
 
-def test_written_training_documents_share_no_job_or_anchor_and_little_text_with_the_written_eval():
-    train, evaluation = (read_jsonl(WRITTEN_SLOTS / f"written-{split}.jsonl") for split in ("train", "eval"))
+@pytest.mark.parametrize("held_out", ["eval", "transfer"])
+def test_written_training_documents_share_no_kind_or_key_and_little_text_with_a_held_out_file(held_out):
+    train, evaluation = (read_jsonl(WRITTEN_SLOTS / f"written-{split}.jsonl") for split in ("train", held_out))
     assert not {row["kind"] for row in train} & {row["kind"] for row in evaluation}
 
     def keys(rows: list[dict]) -> set[str]:
@@ -93,3 +94,12 @@ def test_written_training_documents_share_no_job_or_anchor_and_little_text_with_
     for row in train:
         runs = _word_runs(row["text"])
         assert len(runs & eval_runs) <= 0.1 * len(runs), row["id"]
+
+
+def test_transfer_documents_score_at_the_bounds_from_the_eval_pools():
+    transfer = generate_written("transfer", seed=0)
+    assert len(transfer) >= 90 and {row["split"] for row in transfer} == {"eval-transfer"}
+    for row in transfer:
+        truth = json.loads(row["answer"])
+        assert reward(truth, row["gold"]) == 1.0
+        assert reward(truth, truth["text"]) == 0.0
