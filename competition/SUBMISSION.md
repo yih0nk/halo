@@ -57,8 +57,12 @@ the model-written training and eval documents, MiniMaxAI/MiniMax-M3 the transfer
 
 ## Limits
 
-Every private detail is planted from fixed pools into a template or a model-written text with slots: no split holds
-real personal data or text written by people. The transfer split (90 documents, 130 indirect identifiers) is the
+In the three splits behind the result every private detail is planted from fixed pools into slots. On 251
+human-written court passages (Text Anonymization Benchmark, outside the result) the submitted model leaves 0.1% of
+the direct identifiers the annotators marked, against 25.8% untuned, but 22.8% of all marked identifiers, against
+22.5%: the benchmark also marks dates, courts and nationalities, which this scrubber is told to keep. A 30B model
+given eight candidates still picks the right person from the submitted model's scrub 59.8% of the time (99.1% from
+the original, 61.5% from the reference scrub, chance 12.5%). The transfer split (90 documents, 130 indirect identifiers) is the
 only one from a writer the model never saw, and it follows the same instructions. Offline GRPO found a usable
 reward gap on 52 of 1,454 sampled documents, and its gain on the transfer split is inside the spread between
 seeds. A paraphrase that still identifies someone can pass the matching. English only.
