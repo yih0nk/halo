@@ -1,4 +1,4 @@
-"""Modal jobs on the public Halo image: `modal run scrubber/modal_jobs.py::train` and `::infer --out <dir>`."""
+"""Modal jobs on the public Halo image: `modal run scrubber/modal_jobs.py::train`, `::infer --out <dir>`, `::sample`."""
 
 import json
 import subprocess
@@ -13,6 +13,7 @@ BASE_MODEL = "Qwen/Qwen3-4B-Instruct-2507"
 PROJECT_DIR = "/root/project"
 DATA_DIR = "/tmp/scrubber/data"  # the path the training configs name
 MODELS_DIR = "/cache/models"
+GRPO_DATA = "/cache/data/grpo/train-grpo.jsonl"  # the path configs/grpo-lora.yaml names
 
 app = modal.App("halo-scrubber")
 image = (
@@ -51,11 +52,11 @@ def run_model(model: str, split: str, seeds: list[int], limit: int | None, data_
 
 
 @app.function(image=image, gpu="H100", volumes={"/cache": cache}, timeout=2 * 3600, memory=32768)
-def train_model(config: str, name: str, overrides: list[str], data_seed: int) -> str:
-    """Train with Halo's SFT script, merge the adapter and return the merged model's path on the volume."""
+def train_model(script: str, config: str, name: str, overrides: list[str], data_seed: int) -> str:
+    """Train with a Halo training script, merge the adapter and return the merged model's path on the volume."""
     _generate_data(data_seed)
     run_dir, merged = Path(f"/cache/runs/{name}"), Path(f"{MODELS_DIR}/{name}")
-    command = [sys.executable, "scripts/training/sft.py", f"{PROJECT_DIR}/scrubber/configs/{config}"]
+    command = [sys.executable, f"scripts/training/{script}", f"{PROJECT_DIR}/scrubber/configs/{config}"]
     subprocess.run([*command, f"--output_dir={run_dir}", *overrides], check=True, cwd=HALO_DIR)
     checkpoints = sorted(run_dir.glob("checkpoint-*"), key=lambda path: int(path.name.rsplit("-", 1)[1]))
     merge = [sys.executable, "scripts/after_training/merge_peft_adapters.py"]
@@ -66,11 +67,51 @@ def train_model(config: str, name: str, overrides: list[str], data_seed: int) ->
     return str(merged)
 
 
+@app.function(image=image, gpu="H100", volumes={"/cache": cache}, timeout=3 * 3600)
+def sample_groups(model: str, samples: int, data_seed: int, limit: int, temperature: float, top_p: float) -> str:
+    """Sample several scrubs per training document, score them and write the offline GRPO rows to the volume."""
+    _generate_data(data_seed)
+    work = Path(DATA_DIR).parent
+    documents = [f"{DATA_DIR}/train.jsonl", f"{DATA_DIR}/train-written.jsonl"]
+    lines = [line for path in documents for line in Path(path).read_text(encoding="utf-8").splitlines()[:limit]]
+    (work / "train-all.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (work / "train-repeated.jsonl").write_text("".join(f"{line}\n" * samples for line in lines), encoding="utf-8")
+    command = [sys.executable, "-m", "scrubber.infer", "--model", model, "--batch-size", "128"]
+    command += ["--temperature", str(temperature), "--top-p", str(top_p), "--seed", str(data_seed)]
+    command += ["--data", str(work / "train-repeated.jsonl"), "--out", str(work / "samples.jsonl")]
+    subprocess.run(command, check=True, cwd=PROJECT_DIR)
+    build = [sys.executable, "-m", "scrubber.grpo_data", "--data", str(work / "train-all.jsonl")]
+    build += ["--outputs", str(work / "samples.jsonl"), "--out", GRPO_DATA]
+    summary = subprocess.run(build, check=True, cwd=PROJECT_DIR, capture_output=True, text=True).stdout
+    Path(GRPO_DATA).with_name("samples.jsonl").write_bytes((work / "samples.jsonl").read_bytes())
+    cache.commit()
+    return summary
+
+
 @app.local_entrypoint()
-def train(config: str = "sft-lora.yaml", name: str = "sft-lora", overrides: str = "", data_seed: int = 0) -> None:
+def train(
+    config: str = "sft-lora.yaml",
+    name: str = "sft-lora",
+    script: str = "sft.py",
+    overrides: str = "",
+    data_seed: int = 0,
+) -> None:
     """Train and merge; `--overrides` takes Halo CLI overrides separated by spaces, such as `--max_steps=5`."""
-    merged = train_model.remote(config, name, overrides.split(), data_seed)
+    merged = train_model.remote(script, config, name, overrides.split(), data_seed)
     sys.stdout.write(f"merged model on the volume: {merged}\n")
+
+
+@app.local_entrypoint()
+def sample(
+    model: str = f"{MODELS_DIR}/sft-lora-v2",
+    samples: int = 6,
+    data_seed: int = 1,
+    limit: int = 1000,
+    temperature: float = 1.0,
+    top_p: float = 0.95,
+) -> None:
+    """Write the offline GRPO dataset on the volume from `--limit` documents of each training file."""
+    sys.stdout.write(sample_groups.remote(model, samples, data_seed, limit, temperature, top_p))
 
 
 @app.local_entrypoint()
