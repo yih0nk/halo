@@ -7,7 +7,7 @@
 # are. Section 7 also says which submission is judged.
 #
 # You submit by pushing your final code, with this file filled in, to your public fork before the cutoff,
-# Dec 10, 11:59 PM CET. Pull requests are not submissions, and nothing replies when you push. The judges
+# Dec 13, 11:59 PM PT (Dec 14, 7:59 AM UTC). Pull requests are not submissions, and nothing replies when you push. The judges
 # rerun and measure your submission after the cutoff.
 #
 # Nothing checks this file before then. Keep to the fields below and to the type of each value: a key this
@@ -31,10 +31,19 @@ track: "ft-hf"
 partner_tracks: []
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: ""
+title: "Privacy scrubber: Qwen3-4B rewrites text with consistent placeholders and leaks 0.6% of planted details"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: ""
+description: >-
+  A scrubber that rewrites a document so that names, contacts, dates, addresses and account numbers become
+  consistent placeholders such as [PERSON_1], and indirect identifiers ("the only farrier in a village of 400")
+  become general descriptions, while public bodies, amounts and deadlines stay. Everything is in scrubber/, next to
+  Halo's code and without changes to it. The eval plants details whose every written form is known, so a leak is
+  found by exact matching, offline. It has three splits: template documents, documents written by a hosted model,
+  and documents by a second hosted model in kinds no training document has. Qwen3-4B-Instruct-2507 is trained with
+  Halo's SFT script (LoRA, one H100, about eight minutes) on 2,000 template and 454 model-written documents with
+  their reference scrubs. The untuned model leaks 18.3% of planted details over the 566 eval documents; the tuned
+  one leaks 0.6%. A further offline GRPO stage on the eval's reward is measured in the points.
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -44,7 +53,8 @@ base_commit: "e4048dd7cbbfbc71dacf58281fa0f9063675af9f"
 # ------------------------------------------------------------------------------------------------------------
 # 2. How we run it                                                                              (every track)
 # ------------------------------------------------------------------------------------------------------------
-# We run this from a clean checkout on the public Halo image, on a single node, and compare with what you
+# We run this from a clean checkout on the public Halo image of the release base_commit is on (1.3.0 before the
+# branch moved to 1.3.1, 1.3.1 after), on a single node, and compare with what you
 # report in section 3. Apart from retraining and evaluating a model, the whole rerun has 30 minutes. In that
 # time your command runs at least twice on the base commit and twice on yours, so keep it to a few minutes.
 # The same command runs on the base commit, so use only scripts and config keys that exist there: Halo refuses
@@ -54,11 +64,11 @@ base_commit: "e4048dd7cbbfbc71dacf58281fa0f9063675af9f"
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: ""       # ONE command that reproduces your result
-  config: ""        # path of the configuration it uses, if any
+  command: "python -m scrubber.run_eval --model Qwen/Qwen3-4B-Instruct-2507"       # ONE command that reproduces your result
+  config: "scrubber/configs/sft-lora.yaml"        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: ""      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: null     # how long the command takes on that hardware
+  hardware: "H100"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
+  minutes: 9     # how long the command takes on that hardware
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -68,18 +78,25 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: ""        # what you measured, for example "tokens per second per GPU" or "task success"
-  unit: ""
-  baseline: null    # headline number WITHOUT your change (base commit, or the base model)
-  value: null       # the same WITH it
-  repeats: null     # how many times you measured each side. At least 3.
-  seed: null
-  conditions: ""    # anything else that fixes the measurement: batch size, context length, sampling settings
+  metric: "mean reward over the 566 eval documents: text kept x (1 - leak rate) x share of details and keep-phrases handled right"        # what you measured, for example "tokens per second per GPU" or "task success"
+  unit: "reward, 0 to 1"
+  baseline: 0.6954    # headline number WITHOUT your change (base commit, or the base model)
+  value: 0.9871       # the same WITH it
+  repeats: 3     # how many times you measured each side. At least 3.
+  seed: 0
+  conditions: "one H100, public image halo:hopper-1.3.0, sampling seeds 0, 1, 2 (mean), temperature 0.7, top-p 0.8, 768 new tokens, batch 64, bf16, document seed 0; training seed 0"    # anything else that fixes the measurement: batch size, context length, sampling settings
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
-  points: []        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+  points:        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+    - {label: "SFT, template documents (300)", baseline: 0.7791, value: 0.9946}
+    - {label: "SFT, model-written documents (176)", baseline: 0.6077, value: 0.9853}
+    - {label: "SFT, second writer, transfer (90)", baseline: 0.5879, value: 0.9654}
+    - {label: "SFT then offline GRPO, template documents (300)", baseline: 0.7791, value: 0.9943}
+    - {label: "SFT then offline GRPO, model-written documents (176)", baseline: 0.6077, value: 0.991}
+    - {label: "SFT then offline GRPO, second writer, transfer (90)", baseline: 0.5879, value: 0.9671}
+    - {label: "SFT then offline GRPO, all 566 documents", baseline: 0.6954, value: 0.989}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -104,13 +121,13 @@ optimization:
 finetune:
   checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
-  recipe: ""            # path of the Halo config you trained with
-  command: ""           # the training command you ran. Its seed goes in result.seed.
+  recipe: "scrubber/configs/sft-lora.yaml"            # path of the Halo config you trained with
+  command: "modal run scrubber/modal_jobs.py::train --name sft-lora-v2"           # the training command you ran. Its seed goes in result.seed.
   dataset: ""           # where your FULL training dataset is, on HuggingFace
-  dataset_code: ""      # path of the code that generated it
-  generated_with: []    # models that generated the data, each as "<service>: <model>"
-  eval_command: ""      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: ""         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
+  dataset_code: "scrubber/generate.py"      # path of the code that generated it
+  generated_with: ["Nebius Token Factory: deepseek-ai/DeepSeek-V4-Pro-0813", "Nebius Token Factory: MiniMaxAI/MiniMax-M3"]    # models that generated the data, each as "<service>: <model>"
+  eval_command: "python -m scrubber.run_eval --model <Hub id or path>"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
+  eval_data: "in the repository: scrubber/data/written-eval.jsonl, scrubber/data/written-transfer.jsonl and the templates and pools in scrubber/, built by scrubber/generate.py"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
@@ -155,10 +172,26 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: []       # paths with logs, traces or profiles
-agents: []          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: ""           # free form: anything else the judges should know
-limitations: ""     # free form: where it does not help, what it costs, what you did not test
+artifacts: ["scrubber/results"]       # paths with logs, traces or profiles
+agents: [{name: "Claude Code", model: "claude-fable-5-2"}]          # coding agents used: - {name: "Claude Code", model: "..."}
+notes: >-
+  run.command scores the base model; the same command with the trained model's address gives result.value, and
+  that address goes in finetune.checkpoint once the model is public. The eval code does not exist at base_commit,
+  so the command runs on the submission only. The training command starts Halo's scripts/training/sft.py with the
+  recipe in the public image on Modal and merges the adapter. The numbers in result come from this command, run on
+  Modal in halo:hopper-1.3.0 with no token; the reports are in scrubber/results (base.json, sft.json, grpo.json).
+  DeepSeek-V4-Pro wrote the model-written training and eval documents; MiniMax-M3 wrote only the transfer eval.
+  The offline GRPO stage (scrubber/configs/grpo-lora.yaml) starts from the SFT model.
+# free form: anything else the judges should know free form: anything else the judges should know
+limitations: >-
+  Every private detail is planted from fixed pools into a template or a model-written text with slots, so no split
+  holds real personal data or text written by people, and names or formats outside the pools are not tested. The
+  template and model-written evals share their makers with the training data; the transfer split (90 documents, 130
+  indirect identifiers) is the only one from a writer the model never saw, and it follows the same instructions.
+  Offline GRPO found a usable reward gap on 52 of 1,454 sampled documents and its gain on the transfer split is
+  inside the spread between seeds. Leaks are found by matching known forms, so a paraphrase that still identifies
+  someone can pass. English only.
+# free form: where it does not help free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
