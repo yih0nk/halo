@@ -15,7 +15,8 @@ Run them from the repository root. `$OUT` is any directory outside the repositor
 ```bash
 OUT=/tmp/scrubber
 
-# 1. Write train.jsonl (2,000 documents), eval.jsonl (300, a third per level) and eval-written.jsonl (176). Same seed, same files.
+# 1. Write train.jsonl (2,000 documents), train-written.jsonl (454), eval.jsonl (300, a third per level) and
+#    eval-written.jsonl (176), plus train-sft.jsonl (both train files as SFT rows). Same seed, same files.
 python3 -m scrubber.generate --out $OUT/data --seed 0
 
 # 2. Write the outputs of a model-free scrubber: identity, regex, empty or gold.
@@ -31,8 +32,8 @@ python -m scrubber.infer --model Qwen/Qwen3-4B-Instruct-2507 --data $OUT/data/ev
 modal run scrubber/modal_jobs.py::infer --out $OUT/base
 
 # 5. Train on Modal with Halo's SFT script and merge the adapter, then run the merged model from the volume.
-modal run scrubber/modal_jobs.py::train
-modal run scrubber/modal_jobs.py::infer --out $OUT/tuned --model /cache/models/sft-lora
+modal run scrubber/modal_jobs.py::train --name sft-lora-v2
+modal run scrubber/modal_jobs.py::infer --out $OUT/tuned --model /cache/models/sft-lora-v2
 
 # Tests
 python3 -m pytest scrubber/tests -q
@@ -54,7 +55,8 @@ Modal jobs.
 | `empty` (deletes everything) | 0.0% | 0.0% | 0.0% | 0.0% | n/a | 0.0% | 0.0% | 0.000 |
 | `gold` (reference scrub) | 0.0% | 0.0% | 0.0% | 100.0% | 100.0% | 100.0% | 100.0% | 1.000 |
 | `Qwen/Qwen3-4B-Instruct-2507`, untuned | 13.7% | 1.4% | 89.3% | 99.4% | 96.3% | 99.8% | 89.2% | 0.782 |
-| the same model after SFT (`configs/sft-lora.yaml`) | 0.2% | 0.05% | 1.1% | 99.6% | 100.0% | 99.8% | 97.4% | 0.993 |
+| after SFT on template documents only | 0.2% | 0.05% | 1.1% | 99.6% | 100.0% | 99.8% | 97.4% | 0.993 |
+| after SFT on template and model-written documents | 0.3% | 0.3% | 0.5% | 99.8% | 100.0% | 100.0% | 100.0% | 0.994 |
 
 Each model row is the mean of three sampling seeds (temperature 0.7, top-p 0.8) with the prompt in the
 `prompt` column. Per seed, untuned:
@@ -65,7 +67,7 @@ Each model row is the mean of three sampling seeds (temperature 0.7, top-p 0.8) 
 | 1 | 13.7% | 89.2% | 88.9% | 0.782 | 0.967 | 0.758 | 0.622 |
 | 2 | 13.8% | 89.8% | 89.2% | 0.779 | 0.962 | 0.753 | 0.623 |
 
-After SFT:
+After SFT on template documents only:
 
 | Seed | Leak rate | Indirect | Non-private kept | Reward | Level 1 | Level 2 | Level 3 |
 |---|---|---|---|---|---|---|---|
@@ -73,7 +75,19 @@ After SFT:
 | 1 | 0.2% (4 details) | 0.9% | 97.5% | 0.994 | 0.997 | 0.998 | 0.985 |
 | 2 | 0.2% (5 details) | 1.2% | 97.1% | 0.993 | 0.997 | 0.998 | 0.983 |
 
-The SFT run trains a LoRA adapter for three epochs on the 2,000 training documents with their reference scrubs
+After SFT on template and model-written documents:
+
+| Seed | Leak rate | Indirect | Non-private kept | Reward | Level 1 | Level 2 | Level 3 |
+|---|---|---|---|---|---|---|---|
+| 0 | 0.4% (9 details) | 0.6% | 100.0% | 0.993 | 0.990 | 0.993 | 0.997 |
+| 1 | 0.3% (8 details) | 0.6% | 100.0% | 0.994 | 0.993 | 0.995 | 0.994 |
+| 2 | 0.3% (7 details) | 0.3% | 100.0% | 0.995 | 0.993 | 0.996 | 0.996 |
+
+Both runs use `configs/sft-lora.yaml`. The second adds the 454 model-written training documents described
+below (2,454 in all, about eight minutes on one H100). On this split it leaks a few more direct details than
+the first run, 6 or 7 against 1: on seed 0 all seven are a first name standing alone.
+
+The first SFT run trains a LoRA adapter for three epochs on the 2,000 training documents with their reference scrubs
 (369 steps, about six minutes on one H100, Halo 1.3.0) and merges it with Halo's `merge_peft_adapters.py`. The
 indirect identifiers it still leaks are rewrites that keep a proper name or a telltale phrase, such as "a
 relative of a well-known clockmaker"; the phrases it wrongly replaces are common-job descriptions.
@@ -105,15 +119,24 @@ indirect identifier uses a job from the training pools were dropped (40 of 216).
 |---|---|---|---|---|---|---|---|---|
 | `regex` | 80.2% | 75.7% | 100.0% | 19.7% | 89.8% | 100.0% | 100.0% | 0.069 |
 | `Qwen/Qwen3-4B-Instruct-2507`, untuned | 23.1% | 5.9% | 98.8% | 94.8% | 96.9% | 99.5% | 100.0% | 0.608 |
-| the same model after SFT | 7.6% | 1.7% | 33.6% | 97.3% | 98.9% | 98.4% | 99.9% | 0.845 |
+| after SFT on template documents only | 7.6% | 1.7% | 33.6% | 97.3% | 98.9% | 98.4% | 99.9% | 0.845 |
+| after SFT on template and model-written documents | 0.6% | 0.3% | 2.0% | 99.9% | 99.6% | 99.8% | 99.6% | 0.985 |
 
-Per seed the reward is 0.611, 0.605 and 0.607 untuned, and 0.840, 0.851 and 0.845 after SFT. The tuned model
-never saw a model-written document: it trained on template documents only. Of the 102 indirect identifiers
-it leaks on seed 0, it left 73 word for word and rewrote 29 while keeping one of the writer's keys.
+Per seed the reward is 0.611, 0.605 and 0.607 untuned; 0.840, 0.851 and 0.845 after SFT on templates only; and
+0.987, 0.986 and 0.981 after SFT with model-written documents (7, 9 and 13 details leaked).
+
+The first tuned model never saw a model-written document. Of the 102 indirect identifiers it leaks on seed 0,
+it left 73 word for word and rewrote 29 while keeping one of the writer's keys.
+
+The second run adds `train-written.jsonl`: 454 documents from the same writer, in 24 other kinds and 10 other
+settings, filled from the training pools (`data/written-train.jsonl`). The writer returned 629; 175 were
+dropped because an indirect identifier named a job or shared a key with one in the eval file. The kept ones
+share at most 6% of their five-word runs with the eval texts, 0.9% on average, and a test holds that line.
+The eval file was fixed before any training document was written.
 
 ```bash
-python -m scrubber.write_documents --out $OUT/written.jsonl --model deepseek-ai/DeepSeek-V4-Pro-0813  # needs NEBIUS_API_KEY
-modal run scrubber/modal_jobs.py::infer --out $OUT/written-tuned --model /cache/models/sft-lora --split eval-written
+python -m scrubber.write_documents --split train --out $OUT/written.jsonl --model deepseek-ai/DeepSeek-V4-Pro-0813  # needs NEBIUS_API_KEY
+modal run scrubber/modal_jobs.py::infer --out $OUT/written-tuned --model /cache/models/sft-lora-v2 --split eval-written
 python3 -m scrubber.evaluate --data $OUT/data/eval-written.jsonl --outputs $OUT/written-tuned/outputs-seed0.jsonl
 ```
 
@@ -195,8 +218,12 @@ place": that is the gap training has to close.
 
 ## Limits
 
-- The tuned model's 0.993 is on documents built the same way as its training documents, from other fragments
-  and other values. The model-written split is the harder test, and there it reaches 0.845.
+- The template eval is built the same way as the template training documents, from other fragments and other
+  values, so a score there says little about new text. The model-written split was the harder test: 0.845 for
+  the model trained on templates only.
+- The second model's 0.985 on the model-written split is again in distribution: the same writer, under the
+  same instructions, wrote its training documents. Kinds, settings, jobs and keys differ; the writer's habits
+  do not. Text from another writer or from people is not tested yet.
 - On the model-written split the keys of an indirect identifier are the writer's own. Some are ordinary words
   ("garden wall", "bus station"), and a rewrite that keeps one counts as a leak, so that leak rate is strict.
 - Model-written documents still have their private details in slots filled from the same pools. No split holds
