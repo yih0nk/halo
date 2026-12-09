@@ -4,6 +4,7 @@ import json
 
 from scrubber import tab
 from scrubber.generate import generate_human, generate_human_train, is_grpo_case
+from scrubber.overlap import closest_overlap
 from scrubber.scoring import find_leaks, reward
 
 
@@ -72,3 +73,11 @@ def test_cases_kept_for_grpo_are_about_a_quarter_and_a_case_is_never_split():
     held = {row_id.rsplit("-", 1)[0] for row_id in ids if is_grpo_case(row_id)}
     seen = {row_id.rsplit("-", 1)[0] for row_id in ids if not is_grpo_case(row_id)}
     assert not held & seen and 0.2 < len(held) / (len(held) + len(seen)) < 0.3
+
+
+def test_overlap_is_the_share_of_word_sequences_the_closest_training_text_holds():
+    shared = "the case originated in an application against the republic lodged with the commission"
+    training = [shared, "nothing here matches at all in any way whatsoever today"]
+    half = shared + " and then nine entirely different closing words follow right here now"
+    overlap = closest_overlap({"same": shared, "half": half, "new": "a b c d e f g h"}, training)
+    assert overlap["same"] == 1.0 and overlap["new"] == 0.0 and 0.4 < overlap["half"] < 0.6

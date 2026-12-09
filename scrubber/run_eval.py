@@ -27,20 +27,34 @@ def build_eval_splits(data_seed: int) -> dict[str, list[dict]]:
 
 
 def score_model(
-    model_id: str, seeds: list[int], data_seed: int, limit: int | None, batch_size: int, names: tuple[str, ...]
+    model_id: str,
+    seeds: list[int],
+    data_seed: int,
+    limit: int | None,
+    batch_size: int,
+    names: tuple[str, ...],
+    scrubs: Path | None = None,
 ) -> dict:
-    """`{split: {seed: report}}` over the named splits, with `all` for every document together."""
+    """`{split: {seed: report}}` over the named splits, with `all` for every document together.
+
+    `scrubs` also receives every scrub as one `{id, seed, output}` JSON line.
+    """
     splits = {name: rows[:limit] for name, rows in build_eval_splits(data_seed).items() if name in names}
     splits["all"] = [row for rows in splits.values() for row in rows]
     tokenizer, model = load_model(model_id)
     reports = {name: {} for name in splits}
+    written = []
     for seed in seeds:
         produced = generate_outputs(tokenizer, model, splits["all"], seed, batch_size=batch_size)
         outputs = {row["id"]: row["output"] for row in produced}
         if len(outputs) != len(produced):
             raise SystemExit("two eval documents share an id, so their outputs cannot be told apart")
+        written += [{"id": row["id"], "seed": seed, "output": row["output"]} for row in produced]
         for name, rows in splits.items():
             reports[name][seed] = summarize(rows, {row["id"]: outputs[row["id"]] for row in rows})
+    if scrubs:
+        scrubs.parent.mkdir(parents=True, exist_ok=True)
+        scrubs.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in written), encoding="utf-8")
     return reports
 
 
@@ -69,11 +83,12 @@ def main() -> None:
         help="splits to score; eval-human, eval-human-strict and dev-human-strict are the court-case passages",
     )
     parser.add_argument("--json", type=Path, help="also write every report as JSON to this path")
+    parser.add_argument("--scrubs", type=Path, help="also write every scrub as {id, seed, output} lines to this path")
     parser.add_argument("--details", action="store_true", help="also print the full report of each split and seed")
     args = parser.parse_args()
     seeds = [int(seed) for seed in args.seeds.split(",")]
     reports = score_model(
-        args.model, seeds, args.data_seed, args.limit, args.batch_size, tuple(args.splits.split(","))
+        args.model, seeds, args.data_seed, args.limit, args.batch_size, tuple(args.splits.split(",")), args.scrubs
     )
     if args.json:
         args.json.parent.mkdir(parents=True, exist_ok=True)
