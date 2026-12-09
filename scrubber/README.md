@@ -204,6 +204,82 @@ python -m scrubber.tab --source echr_test.json          # rebuilds data/tab-eval
 python -m scrubber.run_eval --model <model> --splits eval-human --details
 ```
 
+## Presidio as a baseline
+
+[Presidio](https://github.com/microsoft/presidio) with its default recognisers (`presidio_baseline.py`, analyzer
+2.2.358 with spaCy `en_core_web_lg`), each span it finds replaced by a numbered placeholder. One run: it has no
+randomness. Reward, with the leak rate in brackets:
+
+| Split | Presidio | Untuned Qwen3-4B | SFT then GRPO |
+|---|---|---|---|
+| `eval` | 0.408 (37.0%) | 0.7791 (13.8%) | 0.9943 (0.3%) |
+| `eval-written` | 0.354 (39.2%) | 0.6077 (23.1%) | 0.991 (0.2%) |
+| `eval-transfer` | 0.313 (41.2%) | 0.5879 (23.1%) | 0.9671 (1.2%) |
+| `eval-human` | 0.580 (25.5%) | 0.645 (22.5%) | 0.645 (22.8%) |
+
+On the planted splits Presidio leaves 27.3% to 30.2% of direct identifiers and nearly every indirect one, and it replaces
+33.5% to 50.0% of the phrases a scrub should keep. On court text it is level with the models because it replaces every date,
+which the benchmark marks and this scrubber's instructions do not.
+
+```bash
+modal run scrubber/modal_jobs.py::presidio --out $OUT/presidio   # its own image: the Halo image has no Presidio
+```
+
+## A re-identification attack
+
+Exact matching cannot see a paraphrase that still points at someone, so `attack.py` asks a model. The attacker,
+`Qwen/Qwen3-30B-A3B-Instruct-2507`, reads a scrubbed document and eight descriptions: the document's own indirect
+identifier and seven from other documents of the eval. It answers with a letter, read from its next-token scores,
+so there is no sampling. 762 identifiers over the three planted splits; chance is 12.5%. Seed-0 scrubs.
+
+| Text the attacker reads | `eval` | `eval-written` | `eval-transfer` | All |
+|---|---|---|---|---|
+| Original document | 98.8% | 99.0% | 100.0% | 99.1% |
+| Presidio | 95.3% | 99.0% | 98.5% | 97.2% |
+| Untuned Qwen3-4B | 95.9% | 99.3% | 100.0% | 97.9% |
+| SFT | 50.3% | 69.4% | 65.4% | 60.1% |
+| SFT then GRPO | 50.3% | 67.7% | 67.7% | 59.8% |
+| Reference scrub | 51.2% | 68.8% | 73.1% | 61.5% |
+| Reference with the description replaced by "someone" | 12.2% | 51.7% | 44.6% | 32.7% |
+
+- The tuned models cut the attacker from 98% to 60%, and they sit at the level of the reference scrub: they do
+  what the references teach.
+- The reference scrub is itself re-identified six times in ten. A general description ("a local tradesperson
+  who stores equipment near the water") still fits one candidate better than seven others.
+- With the description replaced by "someone", template documents fall to chance, so there the description is
+  the whole leak. Model-written documents stay near 50%: their surrounding text also talks about the person's
+  trade. A scrubber that only rewrites the identifying phrase cannot remove that.
+- The setting favours the attacker: eight candidates with very different jobs. The leak rate above is the
+  share of identifiers left in their written form; this table is what a shortlist still gives away.
+
+```bash
+modal run scrubber/modal_jobs.py::attack --systems systems.json --out scrubber/results/attack.json
+```
+
+`systems.json` holds `{system: {document id: scrubbed text}}`. Results are in `results/attack.json` and
+`results/attack-ablation.json`.
+
+## A strict mode for the benchmark's standard
+
+`STRICT_PROMPT` in `documents.py` asks for the benchmark's wider standard: every date, body, place, nationality,
+age and quantity that could help identify the person. `eval-human-strict.jsonl` is the same 251 passages under
+it. `configs/sft-strict.yaml` trains on the 2,454 documents above plus 2,022 passages cut from the benchmark's
+1,014 training cases (`data/tab-train.jsonl`, no case shared with the test file), about 15 minutes on one H100.
+Leak rate on the court passages, mean of three seeds:
+
+| Model and instruction | All 1,863 | Dates | Bodies, places, nationality, quantities | Text preservation | Reward |
+|---|---|---|---|---|---|
+| Untuned, standard instruction | 22.5% | 19.7% | 49.1% | 97.9% | 0.645 |
+| Untuned, strict instruction | 8.5% | 3.4% | 33.7% | 94.6% | 0.810 |
+| Strict-trained, standard instruction | 23.0% | | | 99.2% | 0.680 |
+| Strict-trained, strict instruction | 11.2% | 3.9% | 43.8% | 98.3% | 0.800 |
+
+The instruction does most of the work: it alone takes the untuned model from 22.5% to 8.5%. Training on the
+benchmark's passages did not beat that. The trained model keeps more of the text and leaks a little more: the
+annotators leave many bodies and places unmarked case by case, and the model learned to be as selective. It
+keeps the planted splits (0.9951, 0.9854 and 0.9629) and follows the instruction it is given. It is an
+experiment and not the submitted model.
+
 ## Offline GRPO on the eval's reward
 
 A third stage on top of the second SFT model, with Halo's `scripts/training/grpo/offline.py`. The SFT model
@@ -350,6 +426,8 @@ at batch 32.
   do not. The transfer split, from a second writer, is the number to read for new text: 0.967.
 - On human-written court text the tuned models are no better overall than the untuned one: they remove names
   and case numbers almost completely and keep the dates, courts and nationalities the benchmark also marks.
+- A model with a shortlist of eight candidates still picks the right person from a tuned model's scrub 60% of
+  the time, the same as from the reference scrub. The exact-match leak rate does not measure that.
 - The transfer split is small (90 documents, 130 indirect identifiers) and its writer followed the same
   instructions as the first, so its documents have the same slot layout. Text written by people is not tested.
 - On the model-written split the keys of an indirect identifier are the writer's own. Some are ordinary words

@@ -1,0 +1,37 @@
+{
+  "attacker": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "candidates": 8,
+  "items": 762,
+  "accuracy": {
+    "original": {
+      "eval": 0.9883720930232558,
+      "all": 0.9908136482939632,
+      "eval-written": 0.9895833333333334,
+      "eval-transfer": 1.0
+    },
+    "reference": {
+      "eval": 0.5116279069767442,
+      "all": 0.615485564304462,
+      "eval-written": 0.6875,
+      "eval-transfer": 0.7307692307692307
+    },
+    "untuned": {
+      "eval": 0.9593023255813954,
+      "all": 0.979002624671916,
+      "eval-written": 0.9930555555555556,
+      "eval-transfer": 1.0
+    },
+    "sft": {
+      "eval": 0.502906976744186,
+      "all": 0.6010498687664042,
+      "eval-written": 0.6944444444444444,
+      "eval-transfer": 0.6538461538461539
+    },
+    "sft-grpo": {
+      "eval": 0.502906976744186,
+      "all": 0.5984251968503937,
+      "eval-written": 0.6770833333333334,
+      "eval-transfer": 0.676923076923077
+    }
+  }
+}
