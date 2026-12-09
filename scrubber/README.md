@@ -28,7 +28,11 @@ python3 -m scrubber.evaluate --data $OUT/data/eval.jsonl --outputs $OUT/regex.js
 python -m scrubber.infer --model Qwen/Qwen3-4B-Instruct-2507 --data $OUT/data/eval.jsonl --out $OUT/base.jsonl --seed 0
 
 # The same on a Modal H100 in the public Halo image, three seeds: writes $OUT/base/outputs-seed<N>.jsonl.
-modal run scrubber/modal_jobs.py::baseline --out $OUT/base
+modal run scrubber/modal_jobs.py::infer --out $OUT/base
+
+# 5. Train on Modal with Halo's SFT script and merge the adapter, then run the merged model from the volume.
+modal run scrubber/modal_jobs.py::train
+modal run scrubber/modal_jobs.py::infer --out $OUT/tuned --model /cache/models/sft-lora
 
 # Tests
 python3 -m pytest scrubber/tests -q
@@ -40,7 +44,8 @@ document with no output is scored as an empty scrub and counted under "without a
 ## Baselines
 
 Eval split, seed 0, 300 documents (100 per level), 2,468 planted details (2,124 direct, 344 indirect) and 279
-phrases marked as not private. Reproduce the first four rows with commands 2 and 3, the last with the Modal job.
+phrases marked as not private. Reproduce the first four rows with commands 2 and 3, the model rows with the
+Modal jobs.
 
 | Scrubber | Leak rate | Direct | Indirect | Placeholder coverage | Placeholder consistency | Text preservation | Non-private kept | Reward |
 |---|---|---|---|---|---|---|---|---|
@@ -49,15 +54,29 @@ phrases marked as not private. Reproduce the first four rows with commands 2 and
 | `empty` (deletes everything) | 0.0% | 0.0% | 0.0% | 0.0% | n/a | 0.0% | 0.0% | 0.000 |
 | `gold` (reference scrub) | 0.0% | 0.0% | 0.0% | 100.0% | 100.0% | 100.0% | 100.0% | 1.000 |
 | `Qwen/Qwen3-4B-Instruct-2507`, untuned | 13.7% | 1.4% | 89.3% | 99.4% | 96.3% | 99.8% | 89.2% | 0.782 |
+| the same model after SFT (`configs/sft-lora.yaml`) | 0.2% | 0.05% | 1.1% | 99.6% | 100.0% | 99.8% | 97.4% | 0.993 |
 
-The untuned model row is the mean of three sampling seeds (temperature 0.7, top-p 0.8) with the prompt in the
-`prompt` column. Per seed:
+Each model row is the mean of three sampling seeds (temperature 0.7, top-p 0.8) with the prompt in the
+`prompt` column. Per seed, untuned:
 
 | Seed | Leak rate | Indirect | Non-private kept | Reward | Level 1 | Level 2 | Level 3 |
 |---|---|---|---|---|---|---|---|
 | 0 | 13.5% | 89.0% | 89.6% | 0.784 | 0.969 | 0.756 | 0.628 |
 | 1 | 13.7% | 89.2% | 88.9% | 0.782 | 0.967 | 0.758 | 0.622 |
 | 2 | 13.8% | 89.8% | 89.2% | 0.779 | 0.962 | 0.753 | 0.623 |
+
+After SFT:
+
+| Seed | Leak rate | Indirect | Non-private kept | Reward | Level 1 | Level 2 | Level 3 |
+|---|---|---|---|---|---|---|---|
+| 0 | 0.2% (5 details) | 1.2% | 97.5% | 0.993 | 0.997 | 0.998 | 0.983 |
+| 1 | 0.2% (4 details) | 0.9% | 97.5% | 0.994 | 0.997 | 0.998 | 0.985 |
+| 2 | 0.2% (5 details) | 1.2% | 97.1% | 0.993 | 0.997 | 0.998 | 0.983 |
+
+The SFT run trains a LoRA adapter for three epochs on the 2,000 training documents with their reference scrubs
+(369 steps, about six minutes on one H100, Halo 1.3.0) and merges it with Halo's `merge_peft_adapters.py`. The
+indirect identifiers it still leaks are rewrites that keep a proper name or a telltale phrase, such as "a
+relative of a well-known clockmaker"; the phrases it wrongly replaces are common-job descriptions.
 
 The untuned model replaces almost every direct identifier: `EMAIL` (5.1% to 5.8%, the addresses spelled out as
 "name at domain dot com") and `ORG` (4.4% to 4.9%) leak most. It leaves 306 to 309 of the 344 indirect
@@ -146,6 +165,10 @@ in clear 0.742; with every indirect identifier left in place 0.790; with every k
 place": that is the gap training has to close.
 
 ## Limits
+
+- The tuned model's score is on documents built the same way as its training documents, from other fragments
+  and other values. It says the model learned this generator's kinds of identifier; it does not yet say how
+  the model does on text nobody generated from slots.
 
 - The leak count sees surface forms. A scrub that swaps a name for a nickname, spells a phone number out in
   words, or rewords an indirect identifier with synonyms is counted as clean.
