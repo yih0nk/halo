@@ -90,6 +90,11 @@ def build_gold_output(truth: Mapping) -> str:
     return "".join([*parts, text[cursor:]])
 
 
+def build_sft_record(record: Mapping) -> dict:
+    """The row Halo's SFT loader reads: the prompt with the reference scrub as the assistant turn."""
+    return {"id": record["id"], "prompt": [*record["prompt"], {"role": "assistant", "content": record["gold"]}]}
+
+
 def build_record(doc_id: str, split: str, kind: str, level: int, truth: Mapping) -> dict:
     """One dataset row: `prompt` and `answer` are the two columns online GRPO reads; `answer` is the truth as JSON."""
     return {

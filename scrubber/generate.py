@@ -1,4 +1,4 @@
-"""Writes the train and eval splits as JSONL: `python -m scrubber.generate --out <dir>`."""
+"""Writes the train and eval splits and the SFT rows as JSONL: `python -m scrubber.generate --out <dir>`."""
 
 import argparse
 import json
@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 from scrubber.details import POOLS
-from scrubber.documents import build_document, build_record
+from scrubber.documents import build_document, build_record, build_sft_record
 from scrubber.templates import FRAGMENTS, HARD_FRAGMENTS, KINDS
 
 LEVELS = (1, 2, 3)  # 1: direct identifiers only; 2: adds one indirect identifier; 3: adds the harder fragments
@@ -53,14 +53,19 @@ def write_jsonl(path: Path, rows: list[dict]) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", type=Path, required=True, help="directory that receives train.jsonl and eval.jsonl")
+    parser.add_argument(
+        "--out", type=Path, required=True, help="directory that receives train.jsonl, eval.jsonl and train-sft.jsonl"
+    )
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--train", type=int, default=2000, help="number of training documents")
     parser.add_argument("--eval", type=int, default=300, help="number of eval documents")
     args = parser.parse_args()
     for split, count in (("train", args.train), ("eval", args.eval)):
-        write_jsonl(args.out / f"{split}.jsonl", generate_split(split, count, args.seed))
+        rows = generate_split(split, count, args.seed)
+        write_jsonl(args.out / f"{split}.jsonl", rows)
         sys.stdout.write(f"wrote {count} documents to {args.out / f'{split}.jsonl'}\n")
+        if split == "train":
+            write_jsonl(args.out / "train-sft.jsonl", [build_sft_record(row) for row in rows])
 
 
 if __name__ == "__main__":
