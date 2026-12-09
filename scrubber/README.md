@@ -35,6 +35,11 @@ modal run scrubber/modal_jobs.py::infer --out $OUT/base
 modal run scrubber/modal_jobs.py::train --name sft-lora-v2
 modal run scrubber/modal_jobs.py::infer --out $OUT/tuned --model /cache/models/sft-lora-v2
 
+# 6. The whole eval in one command: three splits, three seeds, any Hub id or local path. Needs a GPU with torch
+#    and transformers (both are in the public Halo image), no token, and only files in this repository.
+python -m scrubber.run_eval --model Qwen/Qwen3-4B-Instruct-2507
+modal run scrubber/modal_jobs.py::evaluate --model /cache/models/sft-lora-v2 --out scrubber/results/sft.json
+
 # Tests
 python3 -m pytest scrubber/tests -q
 ```
@@ -271,6 +276,35 @@ made-up values in their place 0.588; `[REDACTED]` everywhere 0.652; the referenc
 in clear 0.742; with every indirect identifier left in place 0.790; with every kept phrase replaced 0.905; behind
 "Here is the rewritten text:" 0.989. The untuned model's 0.782 sits next to "every indirect identifier left in
 place": that is the gap training has to close.
+
+## The one-command eval
+
+`run_eval.py` builds the three eval splits from the repository, runs the model once per seed over all 566
+documents and prints the mean reward and leak rate per split. Run on Modal in `halo:hopper-1.3.0` with no token,
+about eight to nine minutes per model on one H100 with the container start. The reports are in `results/`.
+
+| Split | Untuned | SFT, templates + written | then offline GRPO |
+|---|---|---|---|
+| `eval` (300) | 0.7791 | 0.9946 | 0.9943 |
+| `eval-written` (176) | 0.6077 | 0.9853 | 0.991 |
+| `eval-transfer` (90) | 0.5879 | 0.9654 | 0.9671 |
+| all 566 documents | 0.6954 | 0.9871 | 0.989 |
+
+Leak rate over all documents: 18.3% untuned, 0.6% after SFT, 0.4% after GRPO. These runs sample all splits in one
+pass at batch 64, so a seed's numbers differ a little from the per-split tables above, which ran each split alone
+at batch 32.
+
+## Platforms used
+
+- Modal: every model run. One H100 per job in the public image `halo:hopper-1.3.0`: two SFT runs (about six and
+  eight minutes of training), one offline GRPO run (75 seconds), one sampling job (8,724 scrubs) and the
+  inference and eval jobs. The account showed $11.16 of metered use, all on credits, before the last three eval
+  runs.
+- Nebius Token Factory: the model-written documents. `deepseek-ai/DeepSeek-V4-Pro-0813` took 1,616 requests and
+  returned 845 documents that passed the checks (216 for the eval, 629 for training; 176 and 454 were kept).
+  `MiniMaxAI/MiniMax-M3` took 612 requests and returned 154 (90 kept, transfer eval only). Token counts were not
+  logged; the usage page showed 2.41M DeepSeek output tokens and $10.24 in all partway through the training
+  batches. A first trial of Kimi-K3.1-Pro, GLM-5.4, Qwen3.8-27B and Hermes-4-405B wrote no kept document.
 
 ## Limits
 
