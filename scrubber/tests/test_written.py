@@ -6,7 +6,7 @@ import pytest
 
 from scrubber.baselines import read_jsonl
 from scrubber.documents import SLOT_RE
-from scrubber.generate import WRITTEN_SLOTS, generate_split, generate_written
+from scrubber.generate import WRITTEN_SLOTS, generate_human, generate_split, generate_written
 from scrubber.scoring import normalize, reward
 from scrubber.write_documents import build_task, parse_reply
 
@@ -101,5 +101,20 @@ def test_transfer_documents_score_at_the_bounds_from_the_eval_pools():
     assert len(transfer) >= 90 and {row["split"] for row in transfer} == {"eval-transfer"}
     for row in transfer:
         truth = json.loads(row["answer"])
+        assert reward(truth, row["gold"]) == 1.0
+        assert reward(truth, truth["text"]) == 0.0
+
+
+def test_human_written_passages_score_at_the_bounds_and_mark_only_text_they_hold():
+    human = generate_human()
+    assert len(human) == 251 and len({row["id"] for row in human}) == 251
+    for row in human:
+        truth = json.loads(row["answer"])
+        assert all(
+            truth["text"][start:end] in detail["surfaces"]
+            for start, end, detail_id in truth["spans"]
+            for detail in truth["details"]
+            if detail["id"] == detail_id
+        )
         assert reward(truth, row["gold"]) == 1.0
         assert reward(truth, truth["text"]) == 0.0

@@ -9,10 +9,12 @@ from pathlib import Path
 from scrubber.baselines import read_jsonl
 from scrubber.details import POOLS
 from scrubber.documents import build_document, build_record, build_sft_record, build_written_document
+from scrubber.tab import PASSAGES, build_truth
 from scrubber.templates import FRAGMENTS, HARD_FRAGMENTS, KINDS
 
 WRITTEN_SLOTS = Path(__file__).parent / "data"  # written-<split>.jsonl: documents a hosted model wrote, with slots
 WRITTEN_LEVEL = 4
+HUMAN_LEVEL = 5
 LEVELS = (1, 2, 3)  # 1: direct identifiers only; 2: adds one indirect identifier; 3: adds the harder fragments
 
 
@@ -62,6 +64,15 @@ def generate_written(name: str, seed: int) -> list[dict]:
     return rows
 
 
+def generate_human(limit: int | None = None) -> list[dict]:
+    """The human-written passages of the Text Anonymization Benchmark with its annotators' identifiers."""
+    rows = read_jsonl(PASSAGES)[:limit]
+    return [
+        build_record(row["id"], "eval-human", "court case", HUMAN_LEVEL, build_truth(row["text"], row["mentions"]))
+        for row in rows
+    ]
+
+
 def write_jsonl(path: Path, rows: list[dict]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows), encoding="utf-8")
@@ -73,7 +84,7 @@ def main() -> None:
         "--out",
         type=Path,
         required=True,
-        help="directory that receives train.jsonl, eval.jsonl, their -written files, eval-transfer.jsonl and train-sft.jsonl",
+        help="directory that receives train.jsonl, eval.jsonl, their -written files, eval-transfer.jsonl, eval-human.jsonl and train-sft.jsonl",
     )
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--train", type=int, default=2000, help="number of training documents")
@@ -86,9 +97,9 @@ def main() -> None:
             sys.stdout.write(f"wrote {len(part)} documents to {args.out / f'{name}.jsonl'}\n")
         if split == "train":
             write_jsonl(args.out / "train-sft.jsonl", [build_sft_record(row) for row in [*rows, *written]])
-    transfer = generate_written("transfer", args.seed)
-    write_jsonl(args.out / "eval-transfer.jsonl", transfer)
-    sys.stdout.write(f"wrote {len(transfer)} documents to {args.out / 'eval-transfer.jsonl'}\n")
+    for name, part in (("eval-transfer", generate_written("transfer", args.seed)), ("eval-human", generate_human())):
+        write_jsonl(args.out / f"{name}.jsonl", part)
+        sys.stdout.write(f"wrote {len(part)} documents to {args.out / f'{name}.jsonl'}\n")
 
 
 if __name__ == "__main__":

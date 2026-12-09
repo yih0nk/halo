@@ -6,25 +6,29 @@ import sys
 from pathlib import Path
 
 from scrubber.evaluate import format_report
-from scrubber.generate import generate_split, generate_written
+from scrubber.generate import generate_human, generate_split, generate_written
 from scrubber.infer import generate_outputs, load_model
 from scrubber.scoring import summarize
 
 EVAL_DOCUMENTS = 300
+PLANTED_SPLITS = ("eval", "eval-written", "eval-transfer")  # the splits behind the headline score
 
 
 def build_eval_splits(data_seed: int) -> dict[str, list[dict]]:
-    """The three eval splits, built from the files in the repository: no download, the same rows for a seed."""
+    """Every eval split, built from the files in the repository: no download, the same rows for a seed."""
     return {
         "eval": generate_split("eval", EVAL_DOCUMENTS, data_seed),
         "eval-written": generate_written("eval", data_seed),
         "eval-transfer": generate_written("transfer", data_seed),
+        "eval-human": generate_human(),
     }
 
 
-def score_model(model_id: str, seeds: list[int], data_seed: int, limit: int | None, batch_size: int) -> dict:
-    """`{split: {seed: report}}` over the three eval splits, with `all` for every document together."""
-    splits = {name: rows[:limit] for name, rows in build_eval_splits(data_seed).items()}
+def score_model(
+    model_id: str, seeds: list[int], data_seed: int, limit: int | None, batch_size: int, names: tuple[str, ...]
+) -> dict:
+    """`{split: {seed: report}}` over the named splits, with `all` for every document together."""
+    splits = {name: rows[:limit] for name, rows in build_eval_splits(data_seed).items() if name in names}
     splits["all"] = [row for rows in splits.values() for row in rows]
     tokenizer, model = load_model(model_id)
     reports = {name: {} for name in splits}
@@ -55,11 +59,16 @@ def main() -> None:
     parser.add_argument("--data-seed", type=int, default=0, help="seed of the documents; another seed draws new ones")
     parser.add_argument("--limit", type=int, help="only the first N documents of each split")
     parser.add_argument("--batch-size", type=int, default=64)
+    parser.add_argument(
+        "--splits", default=",".join(PLANTED_SPLITS), help="splits to score; eval-human is the court-case passages"
+    )
     parser.add_argument("--json", type=Path, help="also write every report as JSON to this path")
     parser.add_argument("--details", action="store_true", help="also print the full report of each split and seed")
     args = parser.parse_args()
     seeds = [int(seed) for seed in args.seeds.split(",")]
-    reports = score_model(args.model, seeds, args.data_seed, args.limit, args.batch_size)
+    reports = score_model(
+        args.model, seeds, args.data_seed, args.limit, args.batch_size, tuple(args.splits.split(","))
+    )
     if args.json:
         args.json.parent.mkdir(parents=True, exist_ok=True)
         args.json.write_text(json.dumps({"model": args.model, "reports": reports}, indent=2) + "\n", encoding="utf-8")
