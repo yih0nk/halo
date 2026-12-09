@@ -168,6 +168,34 @@ modal run scrubber/modal_jobs.py::infer --out $OUT/transfer-tuned --model /cache
 python3 -m scrubber.evaluate --data $OUT/data/eval-transfer.jsonl --outputs $OUT/transfer-tuned/outputs-seed0.jsonl
 ```
 
+## Offline GRPO on the eval's reward
+
+A third stage on top of the second SFT model, with Halo's `scripts/training/grpo/offline.py`. The SFT model
+samples six scrubs (temperature 1.0, top-p 0.95) for each of 1,454 training documents built with data seed 1,
+so the texts are the training texts with other values: 1,000 template and 454 model-written. `grpo_data.py`
+scores every scrub with the reward above, adds the reference scrub, and keeps a document only when its best and
+worst scrub differ by 0.02 or more. That left 52 documents with 333 scrubs: on the other 1,402 the model's six
+samples all scored within 0.02 of the reference. The run trains a LoRA adapter for two epochs on those groups
+(`configs/grpo-lora.yaml`: min-max advantages, KL 0.05 to the SFT model, about 75 seconds on one H100).
+
+Reward, mean of three seeds, with the details leaked per seed:
+
+| Split | SFT, templates + written | then offline GRPO |
+|---|---|---|
+| `eval` (templates) | 0.994 (9, 8, 7) | 0.994 (8, 7, 5) |
+| `eval-written` | 0.985 (7, 9, 13) | 0.991 (5, 3, 2) |
+| `eval-transfer` | 0.967 (10, 9, 11) | 0.970 (7, 10, 8) |
+
+Per seed after GRPO: 0.993, 0.994, 0.995 on `eval`; 0.989, 0.990, 0.993 on `eval-written`; 0.974, 0.966, 0.969 on
+`eval-transfer`. Only the `eval-written` gain is larger than the spread between seeds. On `eval` the GRPO model
+replaces more phrases it should keep (non-private kept 98.8% against 100.0%), which cancels its fewer leaks.
+
+```bash
+modal run scrubber/modal_jobs.py::sample   # writes the GRPO rows on the volume
+modal run scrubber/modal_jobs.py::train --script grpo/offline.py --config grpo-lora.yaml --name grpo-lora
+modal run scrubber/modal_jobs.py::infer --out $OUT/grpo --model /cache/models/grpo-lora --split eval-transfer
+```
+
 ## The documents
 
 Each document is an email, a medical note, a contract clause, a support chat or an HR note, put together from
@@ -245,6 +273,9 @@ in clear 0.742; with every indirect identifier left in place 0.790; with every k
 place": that is the gap training has to close.
 
 ## Limits
+
+- Offline GRPO had little to learn from: 52 of 1,454 documents gave a usable group, because the SFT model
+  rarely errs on documents like its training ones. Its gain on the transfer split is inside the seed spread.
 
 - The template eval is built the same way as the template training documents, from other fragments and other
   values, so a score there says little about new text. The model-written split was the harder test: 0.845 for
