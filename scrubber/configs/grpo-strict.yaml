@@ -13,8 +13,9 @@ test_size: 0.02
 # --- Offline GRPO ---
 loss_type: dapo
 advantage_method: minmax
-kl_beta: 0.05
+kl_beta: 0.2
 initial_min_log_prob: -0.5
+min_log_prob: -1.0
 
 # --- LoRA ---
 use_peft: true
@@ -34,8 +35,9 @@ seed: 0
 per_device_train_batch_size: 8
 per_device_eval_batch_size: 8
 gradient_accumulation_steps: 2
-num_train_epochs: 2.0
-learning_rate: 2.0e-05
+num_train_epochs: 1.0
+learning_rate: 1.0e-05
+max_grad_norm: 0.2
 lr_scheduler_type: cosine
 warmup_steps: 10
 max_prompt_length: 1280
