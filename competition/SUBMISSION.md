@@ -78,3 +78,4 @@ only.
 <!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
 
 - Rules read and accepted by: @yih0nk, 2026-12-03
+- Rules read and accepted by: @myin25, 2026-12-09
