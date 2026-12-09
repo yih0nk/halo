@@ -1,0 +1,74 @@
+"""The eval in one command: `python -m scrubber.run_eval --model <Hub id or path>` scores a model on three seeds."""
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from scrubber.evaluate import format_report
+from scrubber.generate import generate_split, generate_written
+from scrubber.infer import generate_outputs, load_model
+from scrubber.scoring import summarize
+
+EVAL_DOCUMENTS = 300
+
+
+def build_eval_splits(data_seed: int) -> dict[str, list[dict]]:
+    """The three eval splits, built from the files in the repository: no download, the same rows for a seed."""
+    return {
+        "eval": generate_split("eval", EVAL_DOCUMENTS, data_seed),
+        "eval-written": generate_written("eval", data_seed),
+        "eval-transfer": generate_written("transfer", data_seed),
+    }
+
+
+def score_model(model_id: str, seeds: list[int], data_seed: int, limit: int | None, batch_size: int) -> dict:
+    """`{split: {seed: report}}` over the three eval splits, with `all` for every document together."""
+    splits = {name: rows[:limit] for name, rows in build_eval_splits(data_seed).items()}
+    splits["all"] = [row for rows in splits.values() for row in rows]
+    tokenizer, model = load_model(model_id)
+    reports = {name: {} for name in splits}
+    for seed in seeds:
+        produced = generate_outputs(tokenizer, model, splits["all"], seed, batch_size=batch_size)
+        outputs = {row["id"]: row["output"] for row in produced}
+        for name, rows in splits.items():
+            reports[name][seed] = summarize(rows, {row["id"]: outputs[row["id"]] for row in rows})
+    return reports
+
+
+def format_summary(model_id: str, reports: dict) -> str:
+    """One line per split: mean reward and leak rate over the seeds, then each seed's reward."""
+    lines = [f"model {model_id}", f"{'split':<15}{'documents':>10}{'reward':>9}{'leak rate':>11}   reward per seed"]
+    for name, by_seed in reports.items():
+        rewards = [report["reward"] for report in by_seed.values()]
+        leak = sum(report["leak"]["rate"] for report in by_seed.values()) / len(by_seed)
+        documents = next(iter(by_seed.values()))["documents"]
+        per_seed = "  ".join(f"{value:.4f}" for value in rewards)
+        lines.append(f"{name:<15}{documents:>10}{sum(rewards) / len(rewards):>9.4f}{100 * leak:>10.2f}%   {per_seed}")
+    return "\n".join(lines) + "\n"
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--model", required=True, help="Hub id or local path of the model to score")
+    parser.add_argument("--seeds", default="0,1,2", help="sampling seeds, separated by commas")
+    parser.add_argument("--data-seed", type=int, default=0, help="seed of the documents; another seed draws new ones")
+    parser.add_argument("--limit", type=int, help="only the first N documents of each split")
+    parser.add_argument("--batch-size", type=int, default=64)
+    parser.add_argument("--json", type=Path, help="also write every report as JSON to this path")
+    parser.add_argument("--details", action="store_true", help="also print the full report of each split and seed")
+    args = parser.parse_args()
+    seeds = [int(seed) for seed in args.seeds.split(",")]
+    reports = score_model(args.model, seeds, args.data_seed, args.limit, args.batch_size)
+    if args.json:
+        args.json.parent.mkdir(parents=True, exist_ok=True)
+        args.json.write_text(json.dumps({"model": args.model, "reports": reports}, indent=2) + "\n", encoding="utf-8")
+    if args.details:
+        for name, by_seed in reports.items():
+            for seed, report in by_seed.items():
+                sys.stdout.write(f"== {name}, seed {seed}\n{format_report(report)}")
+    sys.stdout.write(format_summary(args.model, reports))
+
+
+if __name__ == "__main__":
+    main()

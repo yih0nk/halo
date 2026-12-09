@@ -51,6 +51,16 @@ def run_model(model: str, split: str, seeds: list[int], limit: int | None, data_
     return results
 
 
+@app.function(image=image, gpu="H100", volumes={"/cache": cache}, timeout=3600)
+def run_eval_command(model: str, arguments: list[str]) -> tuple[str, str]:
+    """Run the one-command eval as the judges do, with no token in the environment; returns its table and JSON."""
+    report = Path("/tmp/scrubber-eval/report.json")
+    command = [sys.executable, "-m", "scrubber.run_eval", "--model", model, "--json", str(report), *arguments]
+    table = subprocess.run(command, check=True, cwd=PROJECT_DIR, capture_output=True, text=True).stdout
+    cache.commit()
+    return table, report.read_text(encoding="utf-8")
+
+
 @app.function(image=image, gpu="H100", volumes={"/cache": cache}, timeout=2 * 3600, memory=32768)
 def train_model(script: str, config: str, name: str, overrides: list[str], data_seed: int) -> str:
     """Train with a Halo training script, merge the adapter and return the merged model's path on the volume."""
@@ -99,6 +109,16 @@ def train(
     """Train and merge; `--overrides` takes Halo CLI overrides separated by spaces, such as `--max_steps=5`."""
     merged = train_model.remote(script, config, name, overrides.split(), data_seed)
     sys.stdout.write(f"merged model on the volume: {merged}\n")
+
+
+@app.local_entrypoint()
+def evaluate(model: str = BASE_MODEL, out: str = "", arguments: str = "") -> None:
+    """Run `python -m scrubber.run_eval` in the image; `--out` saves the JSON, `--arguments "--limit 8"` passes flags."""
+    table, report = run_eval_command.remote(model, arguments.split())
+    if out:
+        Path(out).parent.mkdir(parents=True, exist_ok=True)
+        Path(out).write_text(report, encoding="utf-8")
+    sys.stdout.write(table)
 
 
 @app.local_entrypoint()
