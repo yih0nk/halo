@@ -8,6 +8,9 @@ Two pieces of the privacy-scrubber entry, both pure Python with no dependency be
 Generating and scoring import nothing from Halo, need no GPU and call no API; they run on Python 3.11 or newer.
 Running a model (`infer.py`) needs torch and transformers, which the Halo image has.
 
+The submitted model is the combined model of the court-text section: one SFT run on the planted documents and
+on court passages. The sections before it show the models that led to it, in the order they were built.
+
 ## Commands
 
 Run them from the repository root. `$OUT` is any directory outside the repository.
@@ -178,8 +181,8 @@ python3 -m scrubber.evaluate --data $OUT/data/eval-transfer.jsonl --outputs $OUT
 `eval-human.jsonl` is 251 passages of 120 to 300 words from the 127 test documents of the
 [Text Anonymization Benchmark](https://github.com/NorskRegnesentral/text-anonymization-benchmark) (court cases,
 MIT licence, `data/TAB-LICENSE.txt`), with the identifiers its annotators marked: 1,863 in all. `tab.py` cuts
-the passages (the first of each case and one more) and `data/tab-eval.jsonl` holds them. No model here was trained
-on this text or on anything like it. Leak rate by the benchmark's kinds, mean of three seeds:
+the passages (the first of each case and one more) and `data/tab-eval.jsonl` holds them. No model in this table
+was trained on this text or on anything like it; the section on cautious references below has one that was. Leak rate by the benchmark's kinds, mean of three seeds:
 
 | Identifiers the annotators marked | Untuned | SFT | SFT then GRPO |
 |---|---|---|---|
@@ -241,6 +244,8 @@ so there is no sampling. 762 identifiers over the three planted splits; chance i
 | SFT then GRPO | 50.3% | 67.7% | 67.7% | 59.8% |
 | Reference scrub | 51.2% | 68.8% | 73.1% | 61.5% |
 | Reference with the description replaced by "someone" | 12.2% | 51.7% | 44.6% | 32.7% |
+| SFT on references that write "someone" | 12.2% | 52.8% | 43.8% | 32.9% |
+| Combined model (those references and court text) | 12.2% | 52.1% | 43.8% | 32.7% |
 
 - The tuned models cut the attacker from 98% to 60%, and they sit at the level of the reference scrub: they do
   what the references teach.
@@ -249,6 +254,10 @@ so there is no sampling. 762 identifiers over the three planted splits; chance i
 - With the description replaced by "someone", template documents fall to chance, so there the description is
   the whole leak. Model-written documents stay near 50%: their surrounding text also talks about the person's
   trade. A scrubber that only rewrites the identifying phrase cannot remove that.
+- The training references now write "someone" for every indirect identifier (`VAGUE_DESCRIPTION`, the default of
+  `generate.py`; `--descriptions specific` writes the earlier ones). A model trained on them brings the attacker
+  from 60% to 33%, the level of the blanked reference, at the same reward: 0.9881 over the 566 planted documents
+  against 0.9871 for the SFT model above. The eval files and their scoring did not change.
 - The setting favours the attacker: eight candidates with very different jobs. The leak rate above is the
   share of identifiers left in their written form; this table is what a shortlist still gives away.
 
@@ -256,29 +265,8 @@ so there is no sampling. 762 identifiers over the three planted splits; chance i
 modal run scrubber/modal_jobs.py::attack --systems systems.json --out scrubber/results/attack.json
 ```
 
-`systems.json` holds `{system: {document id: scrubbed text}}`. Results are in `results/attack.json` and
-`results/attack-ablation.json`.
-
-## A strict mode for the benchmark's standard
-
-`STRICT_PROMPT` in `documents.py` asks for the benchmark's wider standard: every date, body, place, nationality,
-age and quantity that could help identify the person. `eval-human-strict.jsonl` is the same 251 passages under
-it. `configs/sft-strict.yaml` trains on the 2,454 documents above plus 2,022 passages cut from the benchmark's
-1,014 training cases (`data/tab-train.jsonl`, no case shared with the test file), about 15 minutes on one H100.
-Leak rate on the court passages, mean of three seeds:
-
-| Model and instruction | All 1,863 | Dates | Bodies, places, nationality, quantities | Text preservation | Reward |
-|---|---|---|---|---|---|
-| Untuned, standard instruction | 22.5% | 19.7% | 49.1% | 97.9% | 0.645 |
-| Untuned, strict instruction | 8.5% | 3.4% | 33.7% | 94.6% | 0.810 |
-| Strict-trained, standard instruction | 23.0% | | | 99.2% | 0.680 |
-| Strict-trained, strict instruction | 11.2% | 3.9% | 43.8% | 98.3% | 0.800 |
-
-The instruction does most of the work: it alone takes the untuned model from 22.5% to 8.5%. Training on the
-benchmark's passages did not beat that. The trained model keeps more of the text and leaks a little more: the
-annotators leave many bodies and places unmarked case by case, and the model learned to be as selective. It
-keeps the planted splits (0.9951, 0.9854 and 0.9629) and follows the instruction it is given. It is an
-experiment and not the submitted model.
+`systems.json` holds `{system: {document id: scrubbed text}}`. Results are in `results/attack.json`,
+`results/attack-ablation.json`, `results/attack-vague.json` and `results/attack-combined.json`.
 
 ## Offline GRPO on the eval's reward
 
@@ -306,6 +294,111 @@ replaces more phrases it should keep (non-private kept 98.8% against 100.0%), wh
 modal run scrubber/modal_jobs.py::sample   # writes the GRPO rows on the volume
 modal run scrubber/modal_jobs.py::train --script grpo/offline.py --config grpo-lora.yaml --name grpo-lora
 modal run scrubber/modal_jobs.py::infer --out $OUT/grpo --model /cache/models/grpo-lora --split eval-transfer
+```
+
+## Court text under a strict instruction, with cautious references
+
+`STRICT_PROMPT` in `documents.py` asks for the benchmark's wider standard: every date, body, place, nationality,
+age and quantity that could help identify the person. Every model in this section gets that same instruction.
+Three files hold the benchmark's passages, and no case is in two of them:
+
+- `eval-human-strict.jsonl`: the 251 test passages above (1,863 identifiers), for the final numbers;
+- `dev-human-strict.jsonl`: 251 passages from the benchmark's 127 development cases (1,959 identifiers), for
+  choosing between models;
+- `data/tab-train.jsonl`: 4,839 passages from its 1,014 training cases, six per case.
+
+A first model trained on 2,022 training passages with the annotators' own masks as the reference. Under the
+same instruction it leaked more than the untuned model, 11.2% against 8.5%. The annotators mask a phrase in one
+case and leave it in the next, and a model that copies them learns to leave as much as they do. The eval counts
+what they masked, so a missed mask costs far more than an extra one.
+
+The references are now cautious (`cautious_mentions` in `tab.py`). A reference masks what the annotator masked
+and every other phrase the annotators marked in the passage, unless the phrase is common: found in 20 or more
+training passages and masked in at most 10% of its mentions there. "The Court" stays, and a town that one
+annotator happened to leave is masked.
+
+Development passages, seed 0, leak rate by kind:
+
+| Model | All 1,959 | Dates | Bodies, places, nationality, quantities | Text preservation | Reward |
+|---|---|---|---|---|---|
+| Untuned | 7.7% | 2.2% | 35.8% | 94.9% | 0.805 |
+| SFT then GRPO of the sections above | 10.3% | 4.1% | 45.2% | 95.6% | 0.774 |
+| First strict model | 9.6% | 3.0% | 42.1% | 98.4% | 0.812 |
+| Annotators' masks, all 4,839 passages | 9.8% | 3.7% | 41.0% | 98.4% | 0.804 |
+| Cautious references, all 4,839 passages | 4.4% | 1.0% | 20.1% | 96.7% | 0.887 |
+| Combined model | 4.5% | 1.2% | 20.9% | 96.5% | 0.886 |
+
+The two rows on all 4,839 passages differ only in their references, so the gain comes from the references and
+not from more text. The combined model (`configs/sft-strict.yaml`, 18 minutes of training on one H100) trains
+on the 2,454 planted documents, with "someone" for every description, and on 3,564 court passages with cautious
+references. The 1,275 passages of a quarter of the training cases stay out of SFT for the GRPO stage below.
+
+Test passages, mean of three seeds:
+
+| Model | All 1,863 | Direct | Dates | Bodies, places, nationality, quantities | Text preservation | Reward |
+|---|---|---|---|---|---|---|
+| Untuned | 8.5% | 0.4% | 3.4% | 33.7% | 94.6% | 0.810 |
+| SFT then GRPO of the sections above | 10.6% | 0.0% | 5.5% | 40.0% | 95.5% | 0.793 |
+| First strict model | 11.2% | 0.7% | 3.9% | 43.8% | 98.3% | 0.800 |
+| Combined model | 4.0% | 0.1% | 1.6% | 16.1% | 96.1% | 0.896 |
+
+The combined model leaves half of what the untuned model leaves and keeps more of the text. Under the standard
+instruction, which does not ask for dates, it leaks 17.5% (reward 0.724) against 22.5% (0.645) untuned.
+
+Court judgments repeat stock sentences, so a test passage can resemble a training passage of another case.
+`overlap.py` takes the five-word sequences of each test passage and finds the training passage that holds the
+largest share of them. The median share is 37%, and 159 of the 251 passages share 20% or more. The same three
+seeds, split at 20%:
+
+| Test passages | Untuned, leak rate | Combined, leak rate | Untuned, reward | Combined, reward |
+|---|---|---|---|---|
+| Share below 20% (92) | 14.4% | 6.9% | 0.694 | 0.822 |
+| Share of 20% or more (159) | 4.2% | 2.0% | 0.878 | 0.939 |
+
+The passages with little shared text are the hard ones for both models, and the gain holds there.
+
+What was read before which choice:
+
+- The first strict model's test results by kind were read before the development split existed, and they led
+  to the cautious references. Every choice after that used the development passages, and the combined model ran
+  on the test passages once.
+- The two rows on all 4,839 passages trained before the hold-out existed, with the earlier specific
+  descriptions in the planted references.
+
+```bash
+python -m scrubber.tab --source echr_train.json --out scrubber/data/tab-train.jsonl --per-document 6
+python -m scrubber.generate                                # writes train-sft-strict.jsonl among the others
+modal run scrubber/modal_jobs.py::train --config sft-strict.yaml --name sft-full
+python -m scrubber.run_eval --model <model> --splits dev-human-strict --seeds 0
+python -m scrubber.run_eval --model <model> --splits eval-human-strict --scrubs scrubs.jsonl
+python -m scrubber.overlap --scrubs scrubs.jsonl           # the table by shared text
+```
+
+The reports are `results/dev-*.json`, `results/human-strict-*.json`, `results/strict.json` and
+`results/full-sft.json`.
+
+### Offline GRPO on court passages
+
+It did not help. The combined model sampled six scrubs for each of the 1,275 held-out passages, and 975 gave a
+group whose best and worst scrub differ by 0.02 or more: 5,148 scrubs with the references. Development passages,
+seed 0:
+
+| Model | Leak rate | Text preservation | Reward |
+|---|---|---|---|
+| Combined model (SFT) | 4.5% | 96.5% | 0.886 |
+| then GRPO, first run | 3.3% | 31.5% | 0.257 |
+| then GRPO, second run | 4.4% | 96.6% | 0.885 |
+
+The first run used the settings of the GRPO run above (learning rate 2e-5, two epochs, 630 steps here against
+42 there). After step 230 the model stopped copying the passage: the loss lowers every token of a low-reward
+scrub, and most of those tokens are the passage's own words. The second run (`configs/grpo-strict.yaml`:
+learning rate 1e-5, one epoch, KL 0.2 to the SFT model, gradients clipped at 0.2) stayed stable and moved
+nothing beyond what another seed moves. The SFT model is the one kept. Reports: `results/dev-combined-grpo.json`
+and `results/dev-combined-grpo-retry.json`.
+
+```bash
+modal run scrubber/modal_jobs.py::sample --model /cache/models/sft-full --files train-human --limit 1275 --name train-grpo-strict
+modal run scrubber/modal_jobs.py::train --script grpo/offline.py --config grpo-strict.yaml --name grpo-full
 ```
 
 ## The documents
@@ -390,14 +483,18 @@ place": that is the gap training has to close.
 documents and prints the mean reward and leak rate per split. Run on Modal in `halo:hopper-1.3.0` with no token,
 about eight to nine minutes per model on one H100 with the container start. The reports are in `results/`.
 
-| Split | Untuned | SFT, templates + written | then offline GRPO |
-|---|---|---|---|
-| `eval` (300) | 0.7791 | 0.9946 | 0.9943 |
-| `eval-written` (176) | 0.6077 | 0.9853 | 0.991 |
-| `eval-transfer` (90) | 0.5879 | 0.9654 | 0.9671 |
-| all 566 documents | 0.6954 | 0.9871 | 0.989 |
+| Split | Untuned | SFT, templates + written | then offline GRPO | Combined model (submitted) |
+|---|---|---|---|---|
+| `eval` (300) | 0.7791 | 0.9946 | 0.9943 | 0.9996 |
+| `eval-written` (176) | 0.6077 | 0.9853 | 0.991 | 0.9950 |
+| `eval-transfer` (90) | 0.5879 | 0.9654 | 0.9671 | 0.9759 |
+| all 566 documents | 0.6954 | 0.9871 | 0.989 | 0.9944 |
 
-Leak rate over all documents: 18.3% untuned, 0.6% after SFT, 0.4% after GRPO. These runs sample all splits in one
+The combined model leaks no detail of `eval` in any seed and 0.16% over the 566 documents. Its run sampled the
+two court splits in the same pass (`--splits eval,eval-written,eval-transfer,eval-human,eval-human-strict`), so
+the last batch of the 566 documents held court passages too, and the default command can differ a little there.
+
+Leak rate over all documents: 18.3% untuned, 0.6% after SFT, 0.4% after GRPO, 0.16% for the combined model. These runs sample all splits in one
 pass at batch 64, so a seed's numbers differ a little from the per-split tables above, which ran each split alone
 at batch 32.
 
@@ -406,7 +503,8 @@ at batch 32.
 - Modal: every model run. One H100 per job in the public image `halo:hopper-1.3.0`: two SFT runs (about six and
   eight minutes of training), one offline GRPO run (75 seconds), one sampling job (8,724 scrubs) and the
   inference and eval jobs. The account showed $11.16 of metered use, all on credits, before the last three eval
-  runs.
+  runs. The court-text work added six SFT runs (15 to 20 minutes each), two sampling jobs, two GRPO runs, the
+  attack and Presidio jobs and their eval runs: $32.69 of metered use in all on Dec 9, all on credits.
 - Nebius Token Factory: the model-written documents. `deepseek-ai/DeepSeek-V4-Pro-0813` took 1,616 requests and
   returned 845 documents that passed the checks (216 for the eval, 629 for training; 176 and 454 were kept).
   `MiniMaxAI/MiniMax-M3` took 612 requests and returned 154 (90 kept, transfer eval only). Token counts were not
@@ -415,8 +513,9 @@ at batch 32.
 
 ## Limits
 
-- Offline GRPO had little to learn from: 52 of 1,454 documents gave a usable group, because the SFT model
-  rarely errs on documents like its training ones. Its gain on the transfer split is inside the seed spread.
+- Offline GRPO had little to learn from on planted documents: 52 of 1,454 gave a usable group, because the SFT
+  model rarely errs on documents like its training ones. On court passages it had 975 groups and still changed
+  nothing in its stable run, and its first run broke the model. The submitted model has no GRPO stage.
 
 - The template eval is built the same way as the template training documents, from other fragments and other
   values, so a score there says little about new text. The model-written split was the harder test: 0.845 for
@@ -424,10 +523,16 @@ at batch 32.
 - The second model's 0.985 on the model-written split is again in distribution: the same writer, under the
   same instructions, wrote its training documents. Kinds, settings, jobs and keys differ; the writer's habits
   do not. The transfer split, from a second writer, is the number to read for new text: 0.967.
-- On human-written court text the tuned models are no better overall than the untuned one: they remove names
-  and case numbers almost completely and keep the dates, courts and nationalities the benchmark also marks.
-- A model with a shortlist of eight candidates still picks the right person from a tuned model's scrub 60% of
-  the time, the same as from the reference scrub. The exact-match leak rate does not measure that.
+- On court text under the strict instruction the combined model still leaves 16% of the bodies, places,
+  nationalities and quantities the annotators masked, and 6.9% of all identifiers on passages that share little
+  text with training. Under the standard instruction it leaves 23% of the dates.
+- The human-written text is one kind: judgments of one court. A third of the test passages share half of their
+  five-word sequences with a training passage, so the split by shared text is the number to read.
+- The cautious references mask more than the annotators did, by a rule fitted to this benchmark's habits. On
+  text with other habits the rule's two thresholds would need checking again.
+- A model with a shortlist of eight candidates still picks the right person from a third of the combined
+  model's scrubs, and from half of those of model-written documents, where the text around the description
+  also gives the trade away. The exact-match leak rate does not measure that.
 - The transfer split is small (90 documents, 130 indirect identifiers) and its writer followed the same
   instructions as the first, so its documents have the same slot layout. Text written by people is not tested.
 - On the model-written split the keys of an indirect identifier are the writer's own. Some are ordinary words
