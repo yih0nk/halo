@@ -16,7 +16,7 @@ Run them from the repository root. `$OUT` is any directory outside the repositor
 OUT=/tmp/scrubber
 
 # 1. Write train.jsonl (2,000 documents), train-written.jsonl (454), eval.jsonl (300, a third per level) and
-#    eval-written.jsonl (176), plus train-sft.jsonl (both train files as SFT rows). Same seed, same files.
+#    eval-written.jsonl (176) and eval-transfer.jsonl (90), plus train-sft.jsonl (both train files as SFT rows). Same seed, same files.
 python3 -m scrubber.generate --out $OUT/data --seed 0
 
 # 2. Write the outputs of a model-free scrubber: identity, regex, empty or gold.
@@ -140,6 +140,34 @@ modal run scrubber/modal_jobs.py::infer --out $OUT/written-tuned --model /cache/
 python3 -m scrubber.evaluate --data $OUT/data/eval-written.jsonl --outputs $OUT/written-tuned/outputs-seed0.jsonl
 ```
 
+## Transfer split: a second writer
+
+`eval-transfer.jsonl` is the test of text the tuned models have no examples of. A different model,
+`MiniMaxAI/MiniMax-M3`, wrote it under the same instructions, in 24 kinds and 10 settings that neither the
+training documents nor the first model-written eval use (a harbour master's log entry, a food bank referral
+form, ...). It returned 154 documents that passed the checks; 64 were dropped because an indirect identifier
+named a job or shared a key with a training document, leaving 90 (`data/written-transfer.jsonl`). No model was
+trained after this file was written. Its slots are filled from the eval pools.
+
+803 planted details (673 direct, 130 indirect), mean of three seeds:
+
+| Scrubber | Leak rate | Direct | Indirect | Placeholder coverage | Placeholder consistency | Text preservation | Non-private kept | Reward |
+|---|---|---|---|---|---|---|---|---|
+| `regex` | 79.7% | 75.8% | 100.0% | 21.4% | 87.2% | 100.0% | 100.0% | 0.071 |
+| `Qwen/Qwen3-4B-Instruct-2507`, untuned | 23.0% | 8.5% | 98.5% | 90.4% | 95.8% | 98.1% | 93.7% | 0.590 |
+| after SFT on template documents only | 8.4% | 2.4% | 39.7% | 94.2% | 97.9% | 96.9% | 97.2% | 0.813 |
+| after SFT on template and model-written documents | 1.2% | 0.5% | 4.9% | 98.5% | 99.8% | 99.4% | 99.2% | 0.967 |
+
+Per seed the reward is 0.585, 0.591 and 0.595 untuned; 0.813, 0.814 and 0.811 after SFT on templates only; and
+0.968, 0.970 and 0.963 for the second tuned model (10, 9 and 11 details leaked). On seed 0 it leaks six
+indirect identifiers, five of them left word for word, and four direct details.
+
+```bash
+python -m scrubber.write_documents --split transfer --out $OUT/transfer.jsonl --model MiniMaxAI/MiniMax-M3  # needs NEBIUS_API_KEY
+modal run scrubber/modal_jobs.py::infer --out $OUT/transfer-tuned --model /cache/models/sft-lora-v2 --split eval-transfer
+python3 -m scrubber.evaluate --data $OUT/data/eval-transfer.jsonl --outputs $OUT/transfer-tuned/outputs-seed0.jsonl
+```
+
 ## The documents
 
 Each document is an email, a medical note, a contract clause, a support chat or an HR note, put together from
@@ -223,7 +251,9 @@ place": that is the gap training has to close.
   the model trained on templates only.
 - The second model's 0.985 on the model-written split is again in distribution: the same writer, under the
   same instructions, wrote its training documents. Kinds, settings, jobs and keys differ; the writer's habits
-  do not. Text from another writer or from people is not tested yet.
+  do not. The transfer split, from a second writer, is the number to read for new text: 0.967.
+- The transfer split is small (90 documents, 130 indirect identifiers) and its writer followed the same
+  instructions as the first, so its documents have the same slot layout. Text written by people is not tested.
 - On the model-written split the keys of an indirect identifier are the writer's own. Some are ordinary words
   ("garden wall", "bus station"), and a rewrite that keeps one counts as a leak, so that leak rate is strict.
 - Model-written documents still have their private details in slots filled from the same pools. No split holds
