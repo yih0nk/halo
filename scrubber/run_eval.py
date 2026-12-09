@@ -21,6 +21,7 @@ def build_eval_splits(data_seed: int) -> dict[str, list[dict]]:
         "eval-written": generate_written("eval", data_seed),
         "eval-transfer": generate_written("transfer", data_seed),
         "eval-human": generate_human(),
+        "eval-human-strict": generate_human(strict=True),
     }
 
 
@@ -35,6 +36,8 @@ def score_model(
     for seed in seeds:
         produced = generate_outputs(tokenizer, model, splits["all"], seed, batch_size=batch_size)
         outputs = {row["id"]: row["output"] for row in produced}
+        if len(outputs) != len(produced):
+            raise SystemExit("two eval documents share an id, so their outputs cannot be told apart")
         for name, rows in splits.items():
             reports[name][seed] = summarize(rows, {row["id"]: outputs[row["id"]] for row in rows})
     return reports
@@ -60,7 +63,9 @@ def main() -> None:
     parser.add_argument("--limit", type=int, help="only the first N documents of each split")
     parser.add_argument("--batch-size", type=int, default=64)
     parser.add_argument(
-        "--splits", default=",".join(PLANTED_SPLITS), help="splits to score; eval-human is the court-case passages"
+        "--splits",
+        default=",".join(PLANTED_SPLITS),
+        help="splits to score; eval-human and eval-human-strict are the court-case passages",
     )
     parser.add_argument("--json", type=Path, help="also write every report as JSON to this path")
     parser.add_argument("--details", action="store_true", help="also print the full report of each split and seed")

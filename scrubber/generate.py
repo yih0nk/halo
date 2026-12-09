@@ -8,8 +8,15 @@ from pathlib import Path
 
 from scrubber.baselines import read_jsonl
 from scrubber.details import POOLS
-from scrubber.documents import build_document, build_record, build_sft_record, build_written_document
-from scrubber.tab import PASSAGES, build_truth
+from scrubber.documents import (
+    STRICT_PROMPT,
+    SYSTEM_PROMPT,
+    build_document,
+    build_record,
+    build_sft_record,
+    build_written_document,
+)
+from scrubber.tab import PASSAGES, TRAIN_PASSAGES, build_truth
 from scrubber.templates import FRAGMENTS, HARD_FRAGMENTS, KINDS
 
 WRITTEN_SLOTS = Path(__file__).parent / "data"  # written-<split>.jsonl: documents a hosted model wrote, with slots
@@ -64,12 +71,27 @@ def generate_written(name: str, seed: int) -> list[dict]:
     return rows
 
 
-def generate_human(limit: int | None = None) -> list[dict]:
-    """The human-written passages of the Text Anonymization Benchmark with its annotators' identifiers."""
-    rows = read_jsonl(PASSAGES)[:limit]
+def generate_human(strict: bool = False) -> list[dict]:
+    """The benchmark's test passages with its annotators' identifiers; `strict` asks for its wider standard."""
+    split, system, prefix = (
+        ("eval-human-strict", STRICT_PROMPT, "strict-") if strict else ("eval-human", SYSTEM_PROMPT, "")
+    )
+    truths = [(prefix + row["id"], build_truth(row["text"], row["mentions"])) for row in read_jsonl(PASSAGES)]
+    return [build_record(doc_id, split, "court case", HUMAN_LEVEL, truth, system) for doc_id, truth in truths]
+
+
+def generate_human_train() -> list[dict]:
+    """The benchmark's training passages under the strict prompt, every marked mention replaced in the reference."""
     return [
-        build_record(row["id"], "eval-human", "court case", HUMAN_LEVEL, build_truth(row["text"], row["mentions"]))
-        for row in rows
+        build_record(
+            row["id"],
+            "train-human",
+            "court case",
+            HUMAN_LEVEL,
+            build_truth(row["text"], row["mentions"], scoreable_only=False),
+            STRICT_PROMPT,
+        )
+        for row in read_jsonl(TRAIN_PASSAGES)
     ]
 
 
@@ -84,7 +106,7 @@ def main() -> None:
         "--out",
         type=Path,
         required=True,
-        help="directory that receives train.jsonl, eval.jsonl, their -written files, eval-transfer.jsonl, eval-human.jsonl and train-sft.jsonl",
+        help="directory that receives train.jsonl, eval.jsonl, their -written files, eval-transfer.jsonl, the eval-human files and the train-sft files",
     )
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--train", type=int, default=2000, help="number of training documents")
@@ -97,7 +119,10 @@ def main() -> None:
             sys.stdout.write(f"wrote {len(part)} documents to {args.out / f'{name}.jsonl'}\n")
         if split == "train":
             write_jsonl(args.out / "train-sft.jsonl", [build_sft_record(row) for row in [*rows, *written]])
-    for name, part in (("eval-transfer", generate_written("transfer", args.seed)), ("eval-human", generate_human())):
+            strict = [build_sft_record(row) for row in [*rows, *written, *generate_human_train()]]
+            write_jsonl(args.out / "train-sft-strict.jsonl", strict)
+    last = {"eval-transfer": generate_written("transfer", args.seed), "eval-human": generate_human()}
+    for name, part in ({**last, "eval-human-strict": generate_human(strict=True)}).items():
         write_jsonl(args.out / f"{name}.jsonl", part)
         sys.stdout.write(f"wrote {len(part)} documents to {args.out / f'{name}.jsonl'}\n")
 

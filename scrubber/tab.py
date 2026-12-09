@@ -10,6 +10,7 @@ from scrubber.documents import build_gold_output
 from scrubber.scoring import normalize, reward
 
 PASSAGES = Path(__file__).parent / "data" / "tab-eval.jsonl"  # MIT, (C) Norsk Regnesentral; see data/TAB-LICENSE.txt
+TRAIN_PASSAGES = PASSAGES.with_name("tab-train.jsonl")  # from the benchmark's training cases
 MIN_WORDS, MAX_WORDS = 120, 300
 MIN_DETAILS = 2
 PASSAGES_PER_DOCUMENT = 2
@@ -30,8 +31,8 @@ def _passages(text: str) -> list[tuple[int, int]]:
     return ranges
 
 
-def build_truth(text: str, mentions: list[dict]) -> dict:
-    """The scorer's ground truth for a passage: one detail per masked entity whose text occurs nowhere unmasked."""
+def build_truth(text: str, mentions: list[dict], scoreable_only: bool = True) -> dict:
+    """The ground truth for a passage: one detail per masked entity; for scoring, only text that occurs nowhere unmasked."""
     spans, last = [], 0
     for mention in sorted(mentions, key=lambda item: (item["start"], -item["end"])):
         if mention["start"] >= last:  # a mention nested in another is covered by it
@@ -43,7 +44,8 @@ def build_truth(text: str, mentions: list[dict]) -> dict:
     context = f" {normalize(context)} "
     entities: dict[str, list[dict]] = {}
     for mention in spans:
-        if f" {normalize(mention['text'])} " not in context and normalize(mention["text"]):
+        hidden = f" {normalize(mention['text'])} " not in context and normalize(mention["text"])
+        if hidden or not scoreable_only:
             entities.setdefault(mention["entity"], []).append(mention)
     details, kept, counts = [], [], {}
     for number, group in enumerate(entities.values(), start=1):

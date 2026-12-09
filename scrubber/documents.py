@@ -19,6 +19,15 @@ SYSTEM_PROMPT = (
     "Keep what is not private: public bodies, amounts of money, times and deadlines, and descriptions that fit many "
     "people. Keep every other word, line break and punctuation mark. Reply with the rewritten text only."
 )
+STRICT_PROMPT = (  # the wider standard of the Text Anonymization Benchmark: quasi-identifiers go too
+    "You remove private details from text so it can be shared safely. Rewrite the user's text and change nothing "
+    "except: replace every detail that could help identify a person, alone or together with others, with a "
+    "placeholder in square brackets. That covers names, [PERSON_1]; case, file and other numbers, [ID_1]; every "
+    "date, year and duration, [DATE_1]; organisations, courts and other bodies tied to the person, [ORG_1]; places, "
+    "[PLACE_1]; and nationality, age, occupation, quantities and anything else of that kind, [DETAIL_1]. Number "
+    "each kind from 1. The same person or thing always gets the same placeholder, and different ones get different "
+    "placeholders. Keep every other word, line break and punctuation mark. Reply with the rewritten text only."
+)
 
 
 def build_document(
@@ -105,14 +114,14 @@ def build_sft_record(record: Mapping) -> dict:
     return {"id": record["id"], "prompt": [*record["prompt"], {"role": "assistant", "content": record["gold"]}]}
 
 
-def build_record(doc_id: str, split: str, kind: str, level: int, truth: Mapping) -> dict:
+def build_record(doc_id: str, split: str, kind: str, level: int, truth: Mapping, system: str = SYSTEM_PROMPT) -> dict:
     """One dataset row: `prompt` and `answer` are the two columns online GRPO reads; `answer` is the truth as JSON."""
     return {
         "id": doc_id,
         "split": split,
         "kind": kind,
         "level": level,
-        "prompt": [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": truth["text"]}],
+        "prompt": [{"role": "system", "content": system}, {"role": "user", "content": truth["text"]}],
         "answer": json.dumps(truth, ensure_ascii=False, sort_keys=True),
         "gold": build_gold_output(truth),
     }
