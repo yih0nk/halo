@@ -1,0 +1,74 @@
+"""A model-written document is accepted only when its slots, phrases and keys can be scored."""
+
+import json
+
+import pytest
+
+from scrubber.generate import generate_split, generate_written
+from scrubber.scoring import reward
+from scrubber.write_documents import build_task, parse_reply
+
+TASK = {"id": "written-00000", "kind": "a test note", "slots": ["PERSON_1", "PHONE_1", "INDIRECT_1", "KEEP_1.desc"]}
+FILLER = " ".join(["The office was quiet and the kettle had only just boiled when the call came in."] * 7)
+REPLY = {
+    "text": "Note for {PERSON_1}. Ring {PERSON_1.first} on {PHONE_1}. The caller is {INDIRECT_1} and owes "
+    "{KEEP_1.desc}. " + FILLER,
+    "indirect": {
+        "INDIRECT_1": {
+            "phrase": "the only bell founder beside the disused canal lock",
+            "keys": ["bell founder", "disused canal lock"],
+            "generic": "a craftsperson in the area",
+        }
+    },
+    "keep": {"KEEP_1": "a small standard fee"},
+}
+
+
+def _reply(**changes) -> str:
+    return "Here it is:\n" + json.dumps({**REPLY, **changes})
+
+
+def test_a_well_formed_reply_becomes_a_row_whose_reference_scrub_scores_one():
+    row = parse_reply(TASK, _reply())
+    assert row["id"] == "written-00000"
+    assert row["indirect"]["INDIRECT_1"]["keys"] == ["bell founder", "disused canal lock"]
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"text": REPLY["text"] + " Write to someone@example.com."},
+        {"text": REPLY["text"] + " The reference was 482913."},
+        {"text": REPLY["text"].replace("{PHONE_1}", "the usual number")},
+        {"text": REPLY["text"] + " Ask {PASSPORT_1}."},
+        {"text": REPLY["text"] + " The bell founder was not in."},
+        {"indirect": {}},
+        {"keep": {"KEEP_1": "the fee every bell founder pays"}},
+        {"indirect": {"INDIRECT_1": {**REPLY["indirect"]["INDIRECT_1"], "keys": ["bell founder", "old mill"]}}},
+        {"indirect": {"INDIRECT_1": {**REPLY["indirect"]["INDIRECT_1"], "generic": "a bell founder nearby"}}},
+        {"text": "Too short: {PERSON_1} {PHONE_1} {INDIRECT_1} {KEEP_1.desc}."},
+    ],
+)
+def test_a_reply_that_cannot_be_scored_is_refused(changes):
+    with pytest.raises(ValueError):
+        parse_reply(TASK, _reply(**changes))
+
+
+def test_tasks_are_fixed_by_seed_and_ask_for_people_and_an_indirect_detail():
+    assert build_task(7, seed=0) == build_task(7, seed=0)
+    task = build_task(7, seed=0)
+    assert {"PERSON_1", "PERSON_2", "INDIRECT_1", "KEEP_1.desc"} <= set(task["slots"])
+
+
+def test_written_documents_score_at_the_bounds_and_share_no_indirect_job_with_training():
+    written = generate_written(seed=0)
+    assert len(written) > 150
+    assert written == generate_written(seed=0)
+    train_jobs = set()
+    for row in generate_split("train", 600, seed=0):
+        train_jobs |= {d["keys"][0] for d in json.loads(row["answer"])["details"] if d["level"] == "indirect"}
+    for row in written:
+        truth = json.loads(row["answer"])
+        assert reward(truth, row["gold"]) == 1.0
+        assert reward(truth, truth["text"]) == 0.0
+        assert not {d["keys"][0] for d in truth["details"] if d["level"] == "indirect"} & train_jobs

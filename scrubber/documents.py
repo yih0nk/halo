@@ -5,7 +5,7 @@ import random
 import re
 from collections.abc import Mapping
 
-from scrubber.details import KEEP_TYPE, Detail, Pools, draw_detail
+from scrubber.details import INDIRECT_TYPE, KEEP_TYPE, Detail, Pools, draw_detail
 
 SLOT_RE = re.compile(r"\{([A-Z]+_\d+)(?:\.([a-z]+))?\}")
 SYSTEM_PROMPT = (
@@ -78,6 +78,16 @@ def build_document(
             for slot_id in names
         ],
     }
+
+
+def build_written_document(row: Mapping, rng: random.Random, pools: Pools) -> dict:
+    """Fill a model-written document's slots from the pools, with the writer's own indirect and keep phrases."""
+    details = {
+        slot: Detail(slot, INDIRECT_TYPE, {"": entry["phrase"]}, keys=tuple(entry["keys"]), generic=entry["generic"])
+        for slot, entry in row["indirect"].items()
+    }
+    details.update({slot: Detail(slot, KEEP_TYPE, {"desc": phrase}) for slot, phrase in row["keep"].items()})
+    return build_document(row["text"], rng, pools, details)
 
 
 def build_gold_output(truth: Mapping) -> str:

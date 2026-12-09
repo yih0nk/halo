@@ -36,14 +36,14 @@ def _generate_data(data_seed: int) -> None:
 
 
 @app.function(image=image, gpu="H100", volumes={"/cache": cache}, timeout=3600)
-def run_model(model: str, seeds: list[int], limit: int | None, data_seed: int) -> dict[int, list[dict]]:
-    """Generate the eval split in the container, run the model once per seed and return the outputs."""
+def run_model(model: str, split: str, seeds: list[int], limit: int | None, data_seed: int) -> dict[int, list[dict]]:
+    """Generate the data in the container, run the model once per seed and return the outputs."""
     _generate_data(data_seed)
     results = {}
     for seed in seeds:
         out = Path(DATA_DIR).parent / f"outputs-seed{seed}.jsonl"
         command = [sys.executable, "-m", "scrubber.infer", "--model", model, "--seed", str(seed)]
-        command += ["--data", f"{DATA_DIR}/eval.jsonl", "--out", str(out)]
+        command += ["--data", f"{DATA_DIR}/{split}.jsonl", "--out", str(out)]
         subprocess.run([*command, *(["--limit", str(limit)] if limit else [])], check=True, cwd=PROJECT_DIR)
         results[seed] = [json.loads(line) for line in out.read_text(encoding="utf-8").splitlines()]
     cache.commit()
@@ -74,9 +74,11 @@ def train(config: str = "sft-lora.yaml", name: str = "sft-lora", overrides: str 
 
 
 @app.local_entrypoint()
-def infer(out: str, model: str = BASE_MODEL, seeds: str = "0,1,2", limit: int = 0, data_seed: int = 0) -> None:
-    """Write `<out>/outputs-seed<N>.jsonl` for each seed; score them with scrubber.evaluate."""
-    results = run_model.remote(model, [int(seed) for seed in seeds.split(",")], limit or None, data_seed)
+def infer(
+    out: str, model: str = BASE_MODEL, split: str = "eval", seeds: str = "0,1,2", limit: int = 0, data_seed: int = 0
+) -> None:
+    """Write `<out>/outputs-seed<N>.jsonl` for each seed; `--split eval-written` runs the model-written documents."""
+    results = run_model.remote(model, split, [int(seed) for seed in seeds.split(",")], limit or None, data_seed)
     for seed, rows in results.items():
         path = Path(out) / f"outputs-seed{seed}.jsonl"
         path.parent.mkdir(parents=True, exist_ok=True)

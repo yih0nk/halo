@@ -6,10 +6,13 @@ import random
 import sys
 from pathlib import Path
 
+from scrubber.baselines import read_jsonl
 from scrubber.details import POOLS
-from scrubber.documents import build_document, build_record, build_sft_record
+from scrubber.documents import build_document, build_record, build_sft_record, build_written_document
 from scrubber.templates import FRAGMENTS, HARD_FRAGMENTS, KINDS
 
+WRITTEN_SLOTS = Path(__file__).parent / "data" / "written-eval.jsonl"  # documents a hosted model wrote, with slots
+WRITTEN_LEVEL = 4
 LEVELS = (1, 2, 3)  # 1: direct identifiers only; 2: adds one indirect identifier; 3: adds the harder fragments
 
 
@@ -46,6 +49,15 @@ def generate_split(split: str, count: int, seed: int) -> list[dict]:
     return rows
 
 
+def generate_written(seed: int) -> list[dict]:
+    """The model-written eval documents, their slots filled from the eval pools."""
+    rows = []
+    for row in read_jsonl(WRITTEN_SLOTS):
+        truth = build_written_document(row, random.Random(f"{seed}:{row['id']}"), POOLS["eval"])
+        rows.append(build_record(row["id"], "eval-written", row["kind"], WRITTEN_LEVEL, truth))
+    return rows
+
+
 def write_jsonl(path: Path, rows: list[dict]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows), encoding="utf-8")
@@ -54,7 +66,10 @@ def write_jsonl(path: Path, rows: list[dict]) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--out", type=Path, required=True, help="directory that receives train.jsonl, eval.jsonl and train-sft.jsonl"
+        "--out",
+        type=Path,
+        required=True,
+        help="directory that receives train.jsonl, train-sft.jsonl, eval.jsonl and eval-written.jsonl",
     )
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--train", type=int, default=2000, help="number of training documents")
@@ -66,6 +81,9 @@ def main() -> None:
         sys.stdout.write(f"wrote {count} documents to {args.out / f'{split}.jsonl'}\n")
         if split == "train":
             write_jsonl(args.out / "train-sft.jsonl", [build_sft_record(row) for row in rows])
+    written = generate_written(args.seed)
+    write_jsonl(args.out / "eval-written.jsonl", written)
+    sys.stdout.write(f"wrote {len(written)} documents to {args.out / 'eval-written.jsonl'}\n")
 
 
 if __name__ == "__main__":
