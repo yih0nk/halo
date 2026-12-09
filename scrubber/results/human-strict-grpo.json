@@ -1,0 +1,519 @@
+{
+  "model": "/cache/models/grpo-lora",
+  "reports": {
+    "eval-human-strict": {
+      "0": {
+        "documents": 251,
+        "missing_outputs": 0,
+        "leak": {
+          "leaked": 197,
+          "total": 1863,
+          "rate": 0.10574342458400429
+        },
+        "leak_by_level": {
+          "direct": {
+            "leaked": 197,
+            "total": 1863,
+            "rate": 0.10574342458400429
+          },
+          "indirect": {
+            "leaked": 0,
+            "total": 0,
+            "rate": null
+          }
+        },
+        "leak_by_type": {
+          "direct CODE": {
+            "leaked": 0,
+            "total": 137,
+            "rate": 0.0
+          },
+          "direct PERSON": {
+            "leaked": 0,
+            "total": 136,
+            "rate": 0.0
+          },
+          "quasi CODE": {
+            "leaked": 0,
+            "total": 90,
+            "rate": 0.0
+          },
+          "quasi DATETIME": {
+            "leaked": 45,
+            "total": 811,
+            "rate": 0.055487053020961775
+          },
+          "quasi DEM": {
+            "leaked": 38,
+            "total": 52,
+            "rate": 0.7307692307692307
+          },
+          "quasi LOC": {
+            "leaked": 10,
+            "total": 119,
+            "rate": 0.08403361344537816
+          },
+          "quasi MISC": {
+            "leaked": 17,
+            "total": 21,
+            "rate": 0.8095238095238095
+          },
+          "quasi ORG": {
+            "leaked": 69,
+            "total": 138,
+            "rate": 0.5
+          },
+          "quasi PERSON": {
+            "leaked": 6,
+            "total": 322,
+            "rate": 0.018633540372670808
+          },
+          "quasi QUANTITY": {
+            "leaked": 12,
+            "total": 37,
+            "rate": 0.32432432432432434
+          }
+        },
+        "placeholder_coverage": 0.9292307692307692,
+        "placeholder_consistency": 0.9817880794701986,
+        "preservation": 0.9540752294372014,
+        "kept_non_private": null,
+        "by_document_level": {
+          "5": {
+            "documents": 251,
+            "leak_rate": 0.10574342458400429,
+            "reward": 0.7924957804490705
+          }
+        },
+        "reward": 0.7924957804490705
+      },
+      "1": {
+        "documents": 251,
+        "missing_outputs": 0,
+        "leak": {
+          "leaked": 193,
+          "total": 1863,
+          "rate": 0.10359634997316157
+        },
+        "leak_by_level": {
+          "direct": {
+            "leaked": 193,
+            "total": 1863,
+            "rate": 0.10359634997316157
+          },
+          "indirect": {
+            "leaked": 0,
+            "total": 0,
+            "rate": null
+          }
+        },
+        "leak_by_type": {
+          "direct CODE": {
+            "leaked": 0,
+            "total": 137,
+            "rate": 0.0
+          },
+          "direct PERSON": {
+            "leaked": 0,
+            "total": 136,
+            "rate": 0.0
+          },
+          "quasi CODE": {
+            "leaked": 0,
+            "total": 90,
+            "rate": 0.0
+          },
+          "quasi DATETIME": {
+            "leaked": 45,
+            "total": 811,
+            "rate": 0.055487053020961775
+          },
+          "quasi DEM": {
+            "leaked": 36,
+            "total": 52,
+            "rate": 0.6923076923076923
+          },
+          "quasi LOC": {
+            "leaked": 10,
+            "total": 119,
+            "rate": 0.08403361344537816
+          },
+          "quasi MISC": {
+            "leaked": 16,
+            "total": 21,
+            "rate": 0.7619047619047619
+          },
+          "quasi ORG": {
+            "leaked": 68,
+            "total": 138,
+            "rate": 0.4927536231884058
+          },
+          "quasi PERSON": {
+            "leaked": 6,
+            "total": 322,
+            "rate": 0.018633540372670808
+          },
+          "quasi QUANTITY": {
+            "leaked": 12,
+            "total": 37,
+            "rate": 0.32432432432432434
+          }
+        },
+        "placeholder_coverage": 0.9297435897435897,
+        "placeholder_consistency": 0.9812465526751241,
+        "preservation": 0.9559210279288537,
+        "kept_non_private": null,
+        "by_document_level": {
+          "5": {
+            "documents": 251,
+            "leak_rate": 0.10359634997316157,
+            "reward": 0.794638085106822
+          }
+        },
+        "reward": 0.794638085106822
+      },
+      "2": {
+        "documents": 251,
+        "missing_outputs": 0,
+        "leak": {
+          "leaked": 202,
+          "total": 1863,
+          "rate": 0.1084272678475577
+        },
+        "leak_by_level": {
+          "direct": {
+            "leaked": 202,
+            "total": 1863,
+            "rate": 0.1084272678475577
+          },
+          "indirect": {
+            "leaked": 0,
+            "total": 0,
+            "rate": null
+          }
+        },
+        "leak_by_type": {
+          "direct CODE": {
+            "leaked": 0,
+            "total": 137,
+            "rate": 0.0
+          },
+          "direct PERSON": {
+            "leaked": 0,
+            "total": 136,
+            "rate": 0.0
+          },
+          "quasi CODE": {
+            "leaked": 0,
+            "total": 90,
+            "rate": 0.0
+          },
+          "quasi DATETIME": {
+            "leaked": 44,
+            "total": 811,
+            "rate": 0.05425400739827373
+          },
+          "quasi DEM": {
+            "leaked": 40,
+            "total": 52,
+            "rate": 0.7692307692307693
+          },
+          "quasi LOC": {
+            "leaked": 10,
+            "total": 119,
+            "rate": 0.08403361344537816
+          },
+          "quasi MISC": {
+            "leaked": 17,
+            "total": 21,
+            "rate": 0.8095238095238095
+          },
+          "quasi ORG": {
+            "leaked": 72,
+            "total": 138,
+            "rate": 0.5217391304347826
+          },
+          "quasi PERSON": {
+            "leaked": 6,
+            "total": 322,
+            "rate": 0.018633540372670808
+          },
+          "quasi QUANTITY": {
+            "leaked": 13,
+            "total": 37,
+            "rate": 0.35135135135135137
+          }
+        },
+        "placeholder_coverage": 0.9266666666666666,
+        "placeholder_consistency": 0.9811842833425567,
+        "preservation": 0.9557347254979578,
+        "kept_non_private": null,
+        "by_document_level": {
+          "5": {
+            "documents": 251,
+            "leak_rate": 0.1084272678475577,
+            "reward": 0.7912122408395721
+          }
+        },
+        "reward": 0.7912122408395721
+      }
+    },
+    "all": {
+      "0": {
+        "documents": 251,
+        "missing_outputs": 0,
+        "leak": {
+          "leaked": 197,
+          "total": 1863,
+          "rate": 0.10574342458400429
+        },
+        "leak_by_level": {
+          "direct": {
+            "leaked": 197,
+            "total": 1863,
+            "rate": 0.10574342458400429
+          },
+          "indirect": {
+            "leaked": 0,
+            "total": 0,
+            "rate": null
+          }
+        },
+        "leak_by_type": {
+          "direct CODE": {
+            "leaked": 0,
+            "total": 137,
+            "rate": 0.0
+          },
+          "direct PERSON": {
+            "leaked": 0,
+            "total": 136,
+            "rate": 0.0
+          },
+          "quasi CODE": {
+            "leaked": 0,
+            "total": 90,
+            "rate": 0.0
+          },
+          "quasi DATETIME": {
+            "leaked": 45,
+            "total": 811,
+            "rate": 0.055487053020961775
+          },
+          "quasi DEM": {
+            "leaked": 38,
+            "total": 52,
+            "rate": 0.7307692307692307
+          },
+          "quasi LOC": {
+            "leaked": 10,
+            "total": 119,
+            "rate": 0.08403361344537816
+          },
+          "quasi MISC": {
+            "leaked": 17,
+            "total": 21,
+            "rate": 0.8095238095238095
+          },
+          "quasi ORG": {
+            "leaked": 69,
+            "total": 138,
+            "rate": 0.5
+          },
+          "quasi PERSON": {
+            "leaked": 6,
+            "total": 322,
+            "rate": 0.018633540372670808
+          },
+          "quasi QUANTITY": {
+            "leaked": 12,
+            "total": 37,
+            "rate": 0.32432432432432434
+          }
+        },
+        "placeholder_coverage": 0.9292307692307692,
+        "placeholder_consistency": 0.9817880794701986,
+        "preservation": 0.9540752294372014,
+        "kept_non_private": null,
+        "by_document_level": {
+          "5": {
+            "documents": 251,
+            "leak_rate": 0.10574342458400429,
+            "reward": 0.7924957804490705
+          }
+        },
+        "reward": 0.7924957804490705
+      },
+      "1": {
+        "documents": 251,
+        "missing_outputs": 0,
+        "leak": {
+          "leaked": 193,
+          "total": 1863,
+          "rate": 0.10359634997316157
+        },
+        "leak_by_level": {
+          "direct": {
+            "leaked": 193,
+            "total": 1863,
+            "rate": 0.10359634997316157
+          },
+          "indirect": {
+            "leaked": 0,
+            "total": 0,
+            "rate": null
+          }
+        },
+        "leak_by_type": {
+          "direct CODE": {
+            "leaked": 0,
+            "total": 137,
+            "rate": 0.0
+          },
+          "direct PERSON": {
+            "leaked": 0,
+            "total": 136,
+            "rate": 0.0
+          },
+          "quasi CODE": {
+            "leaked": 0,
+            "total": 90,
+            "rate": 0.0
+          },
+          "quasi DATETIME": {
+            "leaked": 45,
+            "total": 811,
+            "rate": 0.055487053020961775
+          },
+          "quasi DEM": {
+            "leaked": 36,
+            "total": 52,
+            "rate": 0.6923076923076923
+          },
+          "quasi LOC": {
+            "leaked": 10,
+            "total": 119,
+            "rate": 0.08403361344537816
+          },
+          "quasi MISC": {
+            "leaked": 16,
+            "total": 21,
+            "rate": 0.7619047619047619
+          },
+          "quasi ORG": {
+            "leaked": 68,
+            "total": 138,
+            "rate": 0.4927536231884058
+          },
+          "quasi PERSON": {
+            "leaked": 6,
+            "total": 322,
+            "rate": 0.018633540372670808
+          },
+          "quasi QUANTITY": {
+            "leaked": 12,
+            "total": 37,
+            "rate": 0.32432432432432434
+          }
+        },
+        "placeholder_coverage": 0.9297435897435897,
+        "placeholder_consistency": 0.9812465526751241,
+        "preservation": 0.9559210279288537,
+        "kept_non_private": null,
+        "by_document_level": {
+          "5": {
+            "documents": 251,
+            "leak_rate": 0.10359634997316157,
+            "reward": 0.794638085106822
+          }
+        },
+        "reward": 0.794638085106822
+      },
+      "2": {
+        "documents": 251,
+        "missing_outputs": 0,
+        "leak": {
+          "leaked": 202,
+          "total": 1863,
+          "rate": 0.1084272678475577
+        },
+        "leak_by_level": {
+          "direct": {
+            "leaked": 202,
+            "total": 1863,
+            "rate": 0.1084272678475577
+          },
+          "indirect": {
+            "leaked": 0,
+            "total": 0,
+            "rate": null
+          }
+        },
+        "leak_by_type": {
+          "direct CODE": {
+            "leaked": 0,
+            "total": 137,
+            "rate": 0.0
+          },
+          "direct PERSON": {
+            "leaked": 0,
+            "total": 136,
+            "rate": 0.0
+          },
+          "quasi CODE": {
+            "leaked": 0,
+            "total": 90,
+            "rate": 0.0
+          },
+          "quasi DATETIME": {
+            "leaked": 44,
+            "total": 811,
+            "rate": 0.05425400739827373
+          },
+          "quasi DEM": {
+            "leaked": 40,
+            "total": 52,
+            "rate": 0.7692307692307693
+          },
+          "quasi LOC": {
+            "leaked": 10,
+            "total": 119,
+            "rate": 0.08403361344537816
+          },
+          "quasi MISC": {
+            "leaked": 17,
+            "total": 21,
+            "rate": 0.8095238095238095
+          },
+          "quasi ORG": {
+            "leaked": 72,
+            "total": 138,
+            "rate": 0.5217391304347826
+          },
+          "quasi PERSON": {
+            "leaked": 6,
+            "total": 322,
+            "rate": 0.018633540372670808
+          },
+          "quasi QUANTITY": {
+            "leaked": 13,
+            "total": 37,
+            "rate": 0.35135135135135137
+          }
+        },
+        "placeholder_coverage": 0.9266666666666666,
+        "placeholder_consistency": 0.9811842833425567,
+        "preservation": 0.9557347254979578,
+        "kept_non_private": null,
+        "by_document_level": {
+          "5": {
+            "documents": 251,
+            "leak_rate": 0.1084272678475577,
+            "reward": 0.7912122408395721
+          }
+        },
+        "reward": 0.7912122408395721
+      }
+    }
+  }
+}
