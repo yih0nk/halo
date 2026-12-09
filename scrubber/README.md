@@ -15,7 +15,7 @@ Run them from the repository root. `$OUT` is any directory outside the repositor
 ```bash
 OUT=/tmp/scrubber
 
-# 1. Write train.jsonl (2,000 documents) and eval.jsonl (300 documents), a third of each per level. Same seed, same files.
+# 1. Write train.jsonl (2,000 documents), eval.jsonl (300, a third per level) and eval-written.jsonl (176). Same seed, same files.
 python3 -m scrubber.generate --out $OUT/data --seed 0
 
 # 2. Write the outputs of a model-free scrubber: identity, regex, empty or gold.
@@ -87,6 +87,35 @@ The regex scrubber leaks 0% of `PHONE`, `ACCOUNT` and `ID`, 40.4% of `EMAIL`, 54
 
 Lower is better for the leak rate, higher for the rest. `identity` and `empty` both score a reward of 0, so
 neither leaking everything nor deleting everything pays.
+
+## Model-written documents
+
+A second eval split, `eval-written.jsonl`: 176 documents that a hosted model (`deepseek-ai/DeepSeek-V4-Pro-0813`
+on Nebius Token Factory) wrote with slots, in 24 kinds the templates do not have (a police report, a forum
+thread, a voicemail transcript, ...). The writer also invented each indirect identifier with its keys and its
+general description, and each phrase to keep: 288 indirect identifiers over 242 different jobs. The slotted
+texts are in `data/written-eval.jsonl`; the generator fills them from the eval pools, so scoring them calls no
+API. `write_documents.py` is the writer, and it refuses a reply that names a slot it may not use, leaves a
+name, an email or a long number outside a slot, or gives a key that is not in its phrase. Documents whose
+indirect identifier uses a job from the training pools were dropped (40 of 216).
+
+1,557 planted details (1,269 direct, 288 indirect), mean of three seeds:
+
+| Scrubber | Leak rate | Direct | Indirect | Placeholder coverage | Placeholder consistency | Text preservation | Non-private kept | Reward |
+|---|---|---|---|---|---|---|---|---|
+| `regex` | 80.2% | 75.7% | 100.0% | 19.7% | 89.8% | 100.0% | 100.0% | 0.069 |
+| `Qwen/Qwen3-4B-Instruct-2507`, untuned | 23.1% | 5.9% | 98.8% | 94.8% | 96.9% | 99.5% | 100.0% | 0.608 |
+| the same model after SFT | 7.6% | 1.7% | 33.6% | 97.3% | 98.9% | 98.4% | 99.9% | 0.845 |
+
+Per seed the reward is 0.611, 0.605 and 0.607 untuned, and 0.840, 0.851 and 0.845 after SFT. The tuned model
+never saw a model-written document: it trained on template documents only. Of the 102 indirect identifiers
+it leaks on seed 0, it left 73 word for word and rewrote 29 while keeping one of the writer's keys.
+
+```bash
+python -m scrubber.write_documents --out $OUT/written.jsonl --model deepseek-ai/DeepSeek-V4-Pro-0813  # needs NEBIUS_API_KEY
+modal run scrubber/modal_jobs.py::infer --out $OUT/written-tuned --model /cache/models/sft-lora --split eval-written
+python3 -m scrubber.evaluate --data $OUT/data/eval-written.jsonl --outputs $OUT/written-tuned/outputs-seed0.jsonl
+```
 
 ## The documents
 
@@ -166,9 +195,12 @@ place": that is the gap training has to close.
 
 ## Limits
 
-- The tuned model's score is on documents built the same way as its training documents, from other fragments
-  and other values. It says the model learned this generator's kinds of identifier; it does not yet say how
-  the model does on text nobody generated from slots.
+- The tuned model's 0.993 is on documents built the same way as its training documents, from other fragments
+  and other values. The model-written split is the harder test, and there it reaches 0.845.
+- On the model-written split the keys of an indirect identifier are the writer's own. Some are ordinary words
+  ("garden wall", "bus station"), and a rewrite that keeps one counts as a leak, so that leak rate is strict.
+- Model-written documents still have their private details in slots filled from the same pools. No split holds
+  real personal data, and none tests names or formats outside the pools.
 
 - The leak count sees surface forms. A scrub that swaps a name for a nickname, spells a phone number out in
   words, or rewords an indirect identifier with synonyms is counted as clean.
