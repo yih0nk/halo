@@ -9,6 +9,7 @@ from scrubber.evaluate import format_report
 from scrubber.generate import generate_human, generate_split, generate_written
 from scrubber.infer import generate_outputs, load_model
 from scrubber.scoring import summarize
+from scrubber.wiki import generate_wiki
 
 EVAL_DOCUMENTS = 300
 PLANTED_SPLITS = ("eval", "eval-written", "eval-transfer")  # the splits behind the headline score
@@ -23,6 +24,10 @@ def build_eval_splits(data_seed: int) -> dict[str, list[dict]]:
         "eval-human": generate_human(),
         "eval-human-strict": generate_human(strict=True),
         "dev-human-strict": generate_human(strict=True, dev=True),
+        "eval-wiki": generate_wiki(),
+        "eval-wiki-strict": generate_wiki(strict=True),
+        "dev-wiki": generate_wiki(dev=True),
+        "dev-wiki-strict": generate_wiki(strict=True, dev=True),
     }
 
 
