@@ -35,6 +35,7 @@ WRITTEN_LEVEL = 4
 HUMAN_LEVEL = 5
 LEVELS = (1, 2, 3)  # 1: direct identifiers only; 2: adds one indirect identifier; 3: adds the harder fragments
 GRPO_CASE_SHARE = 4  # one court case in this many is kept out of SFT, so GRPO samples passages the model has not seen
+STANDARD_KEPT_TYPES = frozenset({"QUANTITY"})  # the standard prompt says to keep amounts, so its court references do
 
 
 def _hard_middle(split: str, kind: str, rng: random.Random) -> list[str]:
@@ -92,26 +93,36 @@ def generate_human(strict: bool = False, dev: bool = False) -> list[dict]:
     `strict` asks for the benchmark's wider standard in the prompt.
     """
     split, system, prefix = ("human-strict", STRICT_PROMPT, "strict-") if strict else ("human", SYSTEM_PROMPT, "")
-    split = f"{'dev' if dev else 'eval'}-{split}"
+    split, prefix = f"{'dev' if dev else 'eval'}-{split}", prefix + ("dev-" if dev and not strict else "")
     rows = read_passages(DEV_PASSAGES if dev else PASSAGES)
     truths = [(prefix + row["id"], build_truth(row["text"], masked_mentions(row))) for row in rows]
     return [build_record(doc_id, split, "court case", HUMAN_LEVEL, truth, system) for doc_id, truth in truths]
 
 
-def generate_human_train(cautious: bool = True) -> list[dict]:
+def is_standard_passage(row_id: str) -> bool:
+    """Whether a court training passage carries the standard prompt when both prompts are taught: every other one."""
+    return zlib.crc32(row_id.encode()) % 2 == 0
+
+
+def generate_human_train(cautious: bool = True, both: bool = False) -> list[dict]:
     """The benchmark's training passages under the strict prompt: scored by the annotator's masks, taught `gold`.
 
     `gold` masks what the annotator masked; `cautious` adds every other marked phrase that is not common across the
     training passages, since no reader can tell which of those the annotator of a new passage would have masked.
+    `both` gives every other passage the standard prompt, with a reference that leaves STANDARD_KEPT_TYPES in place.
     """
     rows = read_passages(TRAIN_PASSAGES)
     common = find_common_phrases(rows)
     records = []
     for row in rows:
+        standard = both and is_standard_passage(row["id"])
         taught = cautious_mentions(row, common) if cautious else masked_mentions(row)
+        if standard:
+            taught = [mention for mention in taught if mention["type"] not in STANDARD_KEPT_TYPES]
         reference = build_gold_output(build_truth(row["text"], taught, scoreable_only=False))
         truth = build_truth(row["text"], masked_mentions(row))
-        record = build_record(row["id"], "train-human", "court case", HUMAN_LEVEL, truth, STRICT_PROMPT)
+        system = SYSTEM_PROMPT if standard else STRICT_PROMPT
+        record = build_record(row["id"], "train-human", "court case", HUMAN_LEVEL, truth, system)
         records.append({**record, "gold": reference})
     return records
 
@@ -152,14 +163,20 @@ def main() -> None:
             sys.stdout.write(f"wrote {len(part)} documents to {args.out / f'{name}.jsonl'}\n")
         if split == "train":
             write_jsonl(args.out / "train-sft.jsonl", [build_sft_record(row) for row in [*rows, *written]])
-            for name, cautious in (("train-sft-strict", True), ("train-sft-strict-annotator", False)):
-                human = [row for row in generate_human_train(cautious) if not is_grpo_case(row["id"])]
+            files = {
+                "train-sft-strict": {},
+                "train-sft-strict-annotator": {"cautious": False},
+                "train-sft-both": {"both": True},
+            }
+            for name, options in files.items():
+                human = [row for row in generate_human_train(**options) if not is_grpo_case(row["id"])]
                 write_jsonl(args.out / f"{name}.jsonl", [build_sft_record(row) for row in [*rows, *written, *human]])
             held = [row for row in generate_human_train() if is_grpo_case(row["id"])]
             write_jsonl(args.out / "train-human.jsonl", held)
     last = {"eval-transfer": generate_written("transfer", args.seed), "eval-human": generate_human()}
     last |= {
         "eval-human-strict": generate_human(strict=True),
+        "dev-human": generate_human(dev=True),
         "dev-human-strict": generate_human(strict=True, dev=True),
     }
     for name, part in last.items():

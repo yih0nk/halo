@@ -3,7 +3,8 @@
 import json
 
 from scrubber import tab
-from scrubber.generate import generate_human, generate_human_train, is_grpo_case
+from scrubber.documents import STRICT_PROMPT, SYSTEM_PROMPT
+from scrubber.generate import generate_human, generate_human_train, is_grpo_case, is_standard_passage
 from scrubber.overlap import closest_overlap
 from scrubber.scoring import find_leaks, reward
 
@@ -66,6 +67,33 @@ def test_training_references_leak_nothing_the_annotator_masked_and_the_cautious_
         assert json.loads(taught["answer"])["text"] == taught["prompt"][1]["content"]
         more += taught["gold"].count("[") > faithful["gold"].count("[")
     assert more > 200
+
+
+def test_both_prompts_split_the_passages_in_half_and_the_standard_reference_leaves_quantities():
+    both, strict = generate_human_train(both=True)[:1500], generate_human_train()[:1500]
+    standard = [row for row in both if row["prompt"][0]["content"] == SYSTEM_PROMPT]
+    assert {row["id"] for row in standard} == {row["id"] for row in both if is_standard_passage(row["id"])}
+    assert 0.45 < len(standard) / len(both) < 0.55
+    assert all(row["prompt"][0]["content"] in (SYSTEM_PROMPT, STRICT_PROMPT) for row in both)
+    passages = {row["id"]: row for row in tab.read_passages(tab.TRAIN_PASSAGES)}
+    kept = same = 0
+    for taught, reference in zip(both, strict, strict=True):
+        assert taught["id"] == reference["id"] and taught["answer"] == reference["answer"]
+        quantities = [m["text"] for m in passages[taught["id"]]["mentions"] if m["type"] == "QUANTITY"]
+        if taught["prompt"][0]["content"] == STRICT_PROMPT or not quantities:
+            assert taught["gold"] == reference["gold"]
+            same += 1
+        else:
+            kept += sum(text in taught["gold"] and text not in reference["gold"] for text in quantities)
+    assert kept > 10 and same > 1000
+
+
+def test_the_standard_prompt_has_its_own_dev_split_with_ids_of_its_own():
+    standard, strict = generate_human(dev=True), generate_human(strict=True, dev=True)
+    assert [row["answer"] for row in standard] == [row["answer"] for row in strict]
+    assert all(row["prompt"][0]["content"] == SYSTEM_PROMPT and row["split"] == "dev-human" for row in standard)
+    ids = [row["id"] for rows in (standard, strict, generate_human(), generate_human(strict=True)) for row in rows]
+    assert len(set(ids)) == len(ids) == 4 * 251
 
 
 def test_cases_kept_for_grpo_are_about_a_quarter_and_a_case_is_never_split():

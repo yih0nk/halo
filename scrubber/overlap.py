@@ -38,13 +38,15 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scrubs", type=Path, required=True, help="{id, seed, output} lines from run_eval --scrubs")
     parser.add_argument("--threshold", type=float, default=LOW_OVERLAP)
+    parser.add_argument("--standard", action="store_true", help="score the scrubs made under the standard prompt")
     args = parser.parse_args()
     training = [row["text"] for row in read_passages(TRAIN_PASSAGES)]
-    overlap = closest_overlap({f"strict-{row['id']}": row["text"] for row in read_passages(PASSAGES)}, training)
+    prefix = "" if args.standard else "strict-"
+    overlap = closest_overlap({f"{prefix}{row['id']}": row["text"] for row in read_passages(PASSAGES)}, training)
     by_seed = defaultdict(dict)
     for row in read_jsonl(args.scrubs):
         by_seed[row["seed"]][row["id"]] = row["output"]
-    rows = generate_human(strict=True)
+    rows = generate_human(strict=not args.standard)
     bands = {
         f"overlap below {args.threshold:.0%}": [row for row in rows if overlap[row["id"]] < args.threshold],
         f"overlap of {args.threshold:.0%} or more": [row for row in rows if overlap[row["id"]] >= args.threshold],
