@@ -702,6 +702,69 @@ python -m scrubber.run_eval --model <model> --splits dev-wiki-strict,dev-wiki --
 python -m scrubber.run_eval --model <model> --splits dev-wiki-strict,eval-wiki-strict,dev-wiki,eval-wiki
 ```
 
+## Two more baselines: a GLiNER masker and a larger model as it is
+
+Two scrubbers that were not trained here, scored by `scoring.py` on the same rows as every other number in this
+file. The larger model gets the same instruction as the tuned one, built by the same code (`run_eval.py`), with
+the same sampling settings and seeds 0, 1 and 2. GLiNER takes no instruction: it reads the document text out of
+the same rows and replaces each span it finds with a numbered placeholder.
+
+- `urchade/gliner_multi_pii-v1` (Apache-2.0, `gliner` 0.2.30) at threshold 0.5 with nine labels: person,
+  organization, location, address, phone number, email, date, account number, identification number
+  (`gliner_baseline.py`, `span_masking.py`). Documents are read in pieces of 150 words. One run: it has no
+  randomness.
+- `Qwen/Qwen3-30B-A3B-Instruct-2507`, untuned, about seven times the parameters of the base model.
+
+Reward, with the leak rate in brackets. The untuned Qwen3-4B column is copied from `results/base.json`,
+`results/human-strict-base.json` and `results/wiki-base.json`.
+
+| Split | GLiNER | Qwen3-30B untuned | Qwen3-4B untuned |
+|---|---|---|---|
+| `eval` | 0.4797 (36.8%) | 0.7453 (15.1%) | 0.7791 (13.8%) |
+| `eval-written` | 0.3146 (45.0%) | 0.6088 (23.1%) | 0.6076 (23.1%) |
+| `eval-transfer` | 0.3077 (45.5%) | 0.6198 (21.7%) | 0.5879 (23.1%) |
+| `eval-human` | 0.5467 (29.0%) | | |
+| `eval-human-strict` | | 0.7969 (8.9%) | 0.8103 (8.5%) |
+| `eval-wiki` | 0.2774 (48.6%) | | 0.3733 (40.5%) |
+| `eval-wiki-strict` | | 0.5792 (21.3%) | 0.5948 (19.0%) |
+| `dev-wiki` | 0.2771 (50.3%) | | 0.3684 (40.6%) |
+
+The two new columns are rounded in the baseline's favour: reward up, leak rate down. Per seed the larger model's
+reward is 0.7453, 0.7426 and 0.7479 on `eval`, 0.6057, 0.6110 and 0.6095 on `eval-written`, 0.6151, 0.6211 and
+0.6232 on `eval-transfer`, 0.7996, 0.7937 and 0.7976 on `eval-human-strict` and 0.5853, 0.5734 and 0.5787 on
+`eval-wiki-strict`.
+
+What the numbers show:
+
+- The larger model is level with the base model, not ahead of it: within 0.035 of its reward on every split,
+  lower on three and higher on two. Both leave most indirect identifiers on the planted splits: 96.2% to 98.7%
+  for the larger model and 89.5% to 98.5% for the base model.
+- GLiNER leaves 26.8% to 36.4% of direct identifiers and 93.0% to 98.3% of indirect ones on the planted splits.
+  Its misses are mostly the types it has no good label for: 80.8% to 94.7% of ID numbers and 35.7% to 76.2% of
+  dates. It also replaces 16.1% to 25.9% of the phrases a scrub should keep.
+- On Wikipedia passages GLiNER leaves 26.0% of people, 60.0% of dates, 58.8% of places and 36.8% of
+  organisations (test split).
+
+Limits:
+
+- GLiNER was run once at one threshold and one label list. Neither was tuned, on any split, so a better setting
+  may exist.
+- The GLiNER and larger-model columns for court and Wikipedia text are not side by side: GLiNER takes no
+  instruction, so it was scored on the standard rows, and the larger model was run on the strict rows only.
+- The larger model was run on the test splits only, once. No setting was chosen from these numbers.
+- GLiNER runs in its own image (`gliner`, `torch` 2.8.0 on a T4), because `halo:hopper-1.3.0` has no `gliner`
+  package. It is not part of the one-command eval. The larger model runs in `halo:hopper-1.3.0` on one H100.
+- Cost on Modal, from a second account: $0.02 for the GLiNER run and $6.69 for the larger model's, plus $3.32
+  for an earlier larger-model run whose report was not kept. Reports: `results/gliner.json` and
+  `results/large-zero-shot.json`.
+
+```bash
+modal run scrubber/modal_baselines.py::gliner --out scrubber/results/gliner.json
+modal run --detach scrubber/modal_baselines.py::zero_shot --name large-zero-shot \
+  --arguments "--splits eval,eval-written,eval-transfer,eval-human-strict,eval-wiki-strict --batch-size 32"
+modal volume get halo-scrubber-cache results/large-zero-shot.json scrubber/results/large-zero-shot.json
+```
+
 ## The documents
 
 Each document is an email, a medical note, a contract clause, a support chat or an HR note, put together from
