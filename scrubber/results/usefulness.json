@@ -1,0 +1,249 @@
+{
+  "questions": {
+    "eval": {
+      "written": 900,
+      "valid": 896
+    },
+    "all": {
+      "written": 2448,
+      "valid": 2438
+    },
+    "eval-written": {
+      "written": 528,
+      "valid": 527
+    },
+    "eval-transfer": {
+      "written": 270,
+      "valid": 269
+    },
+    "eval-human": {
+      "written": 750,
+      "valid": 746
+    }
+  },
+  "accuracy": {
+    "original": {
+      "eval": {
+        "right": 896,
+        "of": 896,
+        "rate": 1.0
+      },
+      "all": {
+        "right": 2438,
+        "of": 2438,
+        "rate": 1.0
+      },
+      "eval-written": {
+        "right": 527,
+        "of": 527,
+        "rate": 1.0
+      },
+      "eval-transfer": {
+        "right": 269,
+        "of": 269,
+        "rate": 1.0
+      },
+      "eval-human": {
+        "right": 746,
+        "of": 746,
+        "rate": 1.0
+      }
+    },
+    "closed book": {
+      "eval": {
+        "right": 85,
+        "of": 896,
+        "rate": 0.09486607142857142
+      },
+      "all": {
+        "right": 385,
+        "of": 2438,
+        "rate": 0.1579163248564397
+      },
+      "eval-written": {
+        "right": 32,
+        "of": 527,
+        "rate": 0.06072106261859583
+      },
+      "eval-transfer": {
+        "right": 22,
+        "of": 269,
+        "rate": 0.08178438661710037
+      },
+      "eval-human": {
+        "right": 246,
+        "of": 746,
+        "rate": 0.3297587131367292
+      }
+    },
+    "reference": {
+      "eval": {
+        "right": 895,
+        "of": 896,
+        "rate": 0.9988839285714286
+      },
+      "all": {
+        "right": 2436,
+        "of": 2438,
+        "rate": 0.9991796554552912
+      },
+      "eval-written": {
+        "right": 527,
+        "of": 527,
+        "rate": 1.0
+      },
+      "eval-transfer": {
+        "right": 269,
+        "of": 269,
+        "rate": 1.0
+      },
+      "eval-human": {
+        "right": 745,
+        "of": 746,
+        "rate": 0.9986595174262735
+      }
+    },
+    "untuned": {
+      "eval": {
+        "right": 885,
+        "of": 896,
+        "rate": 0.9877232142857143
+      },
+      "all": {
+        "right": 1664,
+        "of": 1692,
+        "rate": 0.983451536643026
+      },
+      "eval-written": {
+        "right": 520,
+        "of": 527,
+        "rate": 0.9867172675521821
+      },
+      "eval-transfer": {
+        "right": 259,
+        "of": 269,
+        "rate": 0.9628252788104089
+      }
+    },
+    "presidio": {
+      "eval": {
+        "right": 695,
+        "of": 896,
+        "rate": 0.7756696428571429
+      },
+      "all": {
+        "right": 2014,
+        "of": 2438,
+        "rate": 0.8260869565217391
+      },
+      "eval-written": {
+        "right": 416,
+        "of": 527,
+        "rate": 0.7893738140417458
+      },
+      "eval-transfer": {
+        "right": 205,
+        "of": 269,
+        "rate": 0.7620817843866171
+      },
+      "eval-human": {
+        "right": 698,
+        "of": 746,
+        "rate": 0.935656836461126
+      }
+    },
+    "combined": {
+      "eval": {
+        "right": 895,
+        "of": 896,
+        "rate": 0.9988839285714286
+      },
+      "all": {
+        "right": 2418,
+        "of": 2438,
+        "rate": 0.9917965545529123
+      },
+      "eval-written": {
+        "right": 526,
+        "of": 527,
+        "rate": 0.9981024667931688
+      },
+      "eval-transfer": {
+        "right": 269,
+        "of": 269,
+        "rate": 1.0
+      },
+      "eval-human": {
+        "right": 728,
+        "of": 746,
+        "rate": 0.9758713136729222
+      }
+    },
+    "two-instruction": {
+      "eval": {
+        "right": 895,
+        "of": 896,
+        "rate": 0.9988839285714286
+      },
+      "all": {
+        "right": 2401,
+        "of": 2438,
+        "rate": 0.9848236259228876
+      },
+      "eval-written": {
+        "right": 525,
+        "of": 527,
+        "rate": 0.9962049335863378
+      },
+      "eval-transfer": {
+        "right": 268,
+        "of": 269,
+        "rate": 0.9962825278810409
+      },
+      "eval-human": {
+        "right": 713,
+        "of": 746,
+        "rate": 0.9557640750670241
+      }
+    },
+    "untuned, strict": {
+      "eval-human": {
+        "right": 681,
+        "of": 746,
+        "rate": 0.9128686327077749
+      },
+      "all": {
+        "right": 681,
+        "of": 746,
+        "rate": 0.9128686327077749
+      }
+    },
+    "combined, strict": {
+      "eval-human": {
+        "right": 703,
+        "of": 746,
+        "rate": 0.9423592493297587
+      },
+      "all": {
+        "right": 703,
+        "of": 746,
+        "rate": 0.9423592493297587
+      }
+    },
+    "two-instruction, strict": {
+      "eval-human": {
+        "right": 703,
+        "of": 746,
+        "rate": 0.9423592493297587
+      },
+      "all": {
+        "right": 703,
+        "of": 746,
+        "rate": 0.9423592493297587
+      }
+    }
+  },
+  "writer": "anthropic/claude-haiku-5.5",
+  "reader": "meta-llama/llama-4-maverick",
+  "key_usage": 1.4367
+}
