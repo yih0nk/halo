@@ -1,0 +1,19 @@
+{
+  "attacker": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "candidates": 8,
+  "items": 762,
+  "accuracy": {
+    "sentences-removed": {
+      "eval": 0.11918604651162791,
+      "all": 0.29133858267716534,
+      "eval-written": 0.46875,
+      "eval-transfer": 0.35384615384615387
+    },
+    "sentences-only": {
+      "eval": 0.10174418604651163,
+      "all": 0.22965879265091863,
+      "eval-written": 0.3333333333333333,
+      "eval-transfer": 0.3384615384615385
+    }
+  }
+}
