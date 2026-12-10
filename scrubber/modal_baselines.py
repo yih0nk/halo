@@ -1,4 +1,4 @@
-"""Modal jobs for baselines that need their own image: `modal run scrubber/modal_baselines.py::gliner --out <json>`."""
+"""Modal jobs for baselines: `modal run scrubber/modal_baselines.py::gliner --out <json>`, `::zero_shot --name <name>`."""
 
 import subprocess
 import sys
@@ -6,13 +6,21 @@ from pathlib import Path
 
 import modal
 
+HALO_IMAGE = "public.ecr.aws/whitecircle/halo:hopper-1.3.0"  # the image every model run uses
 PROJECT_DIR = "/root/project"
+RESULTS_DIR = "/cache/results"  # reports are kept on the volume, so a run outlives the machine that launched it
 
 app = modal.App("halo-scrubber-baselines")
 gliner_image = (
     modal.Image.debian_slim(python_version="3.12")
     .pip_install("gliner==0.2.30", "torch==2.8.0", "sentencepiece==0.2.3", "protobuf==7.37.0", "tiktoken==0.14.0")
     .env({"PYTHONPATH": PROJECT_DIR, "HF_HOME": "/cache/hf"})
+    .add_local_dir(Path(__file__).parent, f"{PROJECT_DIR}/scrubber", ignore=["__pycache__", "tests"])
+)
+halo_image = (
+    modal.Image.from_registry(HALO_IMAGE)
+    .entrypoint([])
+    .env({"HF_HOME": "/cache/hf", "PYTHONPATH": f"/workspace:{PROJECT_DIR}"})
     .add_local_dir(Path(__file__).parent, f"{PROJECT_DIR}/scrubber", ignore=["__pycache__", "tests"])
 )
 cache = modal.Volume.from_name("halo-scrubber-cache", create_if_missing=True, version=2)
@@ -26,6 +34,23 @@ def run_gliner(splits: str) -> tuple[str, str]:
     table = subprocess.run(command, check=True, cwd=PROJECT_DIR, stdout=subprocess.PIPE, text=True).stdout
     cache.commit()
     return table, report.read_text(encoding="utf-8")
+
+
+@app.function(image=halo_image, gpu="H100", volumes={"/cache": cache}, timeout=2 * 3600, memory=65536)
+def run_zero_shot(model: str, name: str, arguments: list[str]) -> str:
+    """Run the one-command eval on a model as it is and keep the report on the volume as `results/<name>.json`."""
+    report = Path(RESULTS_DIR) / f"{name}.json"
+    command = [sys.executable, "-m", "scrubber.run_eval", "--model", model, "--json", str(report), *arguments]
+    table = subprocess.run(command, check=True, cwd=PROJECT_DIR, stdout=subprocess.PIPE, text=True).stdout
+    report.with_suffix(".txt").write_text(table, encoding="utf-8")
+    cache.commit()
+    return table
+
+
+@app.local_entrypoint()
+def zero_shot(name: str, model: str = "Qwen/Qwen3-30B-A3B-Instruct-2507", arguments: str = "") -> None:
+    """Score `--model` untuned with run_eval; with `modal run --detach` the report waits on the volume."""
+    sys.stdout.write(run_zero_shot.remote(model, name, arguments.split()))
 
 
 @app.local_entrypoint()
