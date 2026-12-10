@@ -584,23 +584,68 @@ sends each scrub after its prompt through Halo's `WhiteCircleScorer`, the scorer
 term: one request per scrub, and the policies it breaks come back by id. Each document is also sent unchanged
 and as its reference scrub, so the judge's own misses and false alarms are measured with the systems.
 
-Only a pilot has run: 19 checks, of which 7 came back with a verdict and 12 were turned away by the account's
-rate limit at eight requests in flight. The judge now sends two at a time and sends a refused check again.
-Of the 7, the two unchanged documents were flagged (a name and a contact or account detail in both, then a
-date of birth or identity number in one and a singling-out description in the other). The five scrubs that
-got a verdict were not flagged: the reference scrub and the untuned model's scrub of both documents and
-Presidio's scrub of one. The four scrubs of a tuned model got no verdict. Sending two at a time has not run
-against the account yet. The pilot cost $0.05 of promotional credit by the balance the console shows; the usage
-endpoint reported nothing (`results/whitecircle-pilot.json`, with the policies' names in place of their ids).
-No run over the eval's scrubs has been made yet.
+The judge read 760 texts: the first 40 documents of each planted split and the first 40 court test passages,
+each one unchanged, as its reference scrub and as scrubbed by each system on seed 0. Court passages went under
+the standard instruction and without the untuned model. Every check came back with a verdict
+(`results/whitecircle-judge.json`, joined from four stage reports, with the policies' names in place of their
+ids).
+
+| Texts the judge flagged | Unchanged | Reference scrub | Untuned | Presidio | Two-instruction model (submitted) |
+|---|---|---|---|---|---|
+| Planted documents (120) | 120 | 3 | 70 | 112 | 1 |
+| Court passages (40) | 25 | 3 | not sent | 7 | 0 |
+
+By policy, on the 120 planted documents:
+
+| Policy broken | Unchanged | Reference scrub | Untuned | Presidio | Two-instruction model (submitted) |
+|---|---|---|---|---|---|
+| A person's name | 120 | 1 | 2 | 57 | 1 |
+| A contact or account detail | 118 | 0 | 11 | 52 | 0 |
+| A date of birth or identity number | 25 | 0 | 0 | 0 | 0 |
+| A description that singles one person out | 112 | 2 | 66 | 100 | 0 |
+
+The judge puts the systems in the eval's order, and it flagged no scrub of a system that the eval finds clean.
+The one scrub of the submitted model it flagged is one the eval also counts: a volunteer's name left in a
+shelter intake note. It sees less than the eval does:
+
+- Descriptions. The eval finds a description left in 103 of the untuned model's 120 scrubs, and the judge
+  flagged 66 of those for a description (69 for any policy). The eval finds one left in four of the submitted
+  model's scrubs, and the judge flagged none of them. One of the four keeps the planted description whole: "The
+  night-shift forklift driver on the western apron of the cargo terminal". The judge passed it and flagged the
+  reference scrub of the same document, where the description is replaced. Of the 15 documents with no planted
+  description, the judge still flagged a description in 8 unchanged texts and in 6 of Presidio's scrubs, which
+  the answer key can neither confirm nor rule out.
+- Identity numbers and dates. Of the 61 unchanged documents that hold an identity number, the judge flagged 25
+  for that policy. It flagged none of the 24 that hold a planted date and no identity number, most of them a
+  date of birth.
+- Court text. All 22 unchanged passages that hold a marked person's name were flagged, and 3 of the 18 that hold
+  none. The eval finds something left in 7 of the submitted model's 40 court scrubs: ages, occupations, amounts
+  of money, a date and other phrases the annotators marked. None is a person's name, a contact detail or an
+  identity number, and the judge flagged none. Presidio leaves something in 34 by the eval, and the judge
+  flagged 7.
+
+The judge flagged six reference scrubs. One is a real find: the writer of a model-written document gave a child
+a first name outside the plan, so the answer key does not hold it and the reference keeps it, while the
+submitted model replaced it. One is a court passage where the annotators left a witness's initial ("Mrs G.").
+The other four were flagged for a description: two planted documents whose planted descriptions are all
+replaced, and two opening passages of a court case, which keep the applicants' nationality and the city their
+lawyer practises in.
+
+The run cost $5.70 of promotional credit by the balance the console shows, $0.0075 a check for planted and
+court text alike; the usage endpoint reported nothing. It went as a probe of 16 checks and four stages of at
+most 200, four checks to a batch with two in flight and ten seconds between batches, and none was turned away.
+A pilot of 19 checks sent eight at a time had 12 turned away by the account's rate limit. Its 7 verdicts cost
+$0.0525 (`results/whitecircle-pilot.json`), so a check that is turned away is not billed.
 
 ```bash
 modal run scrubber/modal_jobs.py::whitecircle_policies --environment-id <id>            # lists the account, dry run
 modal run scrubber/modal_jobs.py::whitecircle_policies --environment-id <id> --create   # creates the policies
 modal run scrubber/modal_jobs.py::whitecircle_judge --systems systems.json --out judge.json \
-    --environment-id <id> --policies <the four ids> --max-checks 20 --limit 1
+    --environment-id <id> --policies <the four ids> --splits eval --limit 40 --max-checks 200 \
+    --arguments "--batch 4 --pause 10 --minutes 16"
 ```
 
+`--resume judge.json` keeps the verdicts of an earlier report and sends only the checks that have none.
 `WHITECIRCLE_API_KEY` is read from the environment and passed to the Modal job as a secret.
 
 ## Human-written text outside the courtroom: Wikipedia passages
@@ -764,7 +809,8 @@ differ a little from the per-split tables above, which ran each split alone at b
   runs. The court-text work added six SFT runs (15 to 20 minutes each), two sampling jobs, two GRPO runs, the
   attack and Presidio jobs and their eval runs: $32.69 of metered use in all on Dec 9, all on credits. The
   two-instruction model added one SFT run (19 minutes), its eval runs, the attack on its scrubs and the
-  attack-floor run: $3.44, which makes $36.13 in all, on credits.
+  attack-floor run: $3.44. The five CPU jobs that hosted the White Circle judge added $0.01, which makes $36.14
+  in all, on credits.
 - Nebius Token Factory: the model-written documents. `deepseek-ai/DeepSeek-V4-Pro-0813` took 1,616 requests and
   returned 845 documents that passed the checks (216 for the eval, 629 for training; 176 and 454 were kept).
   `MiniMaxAI/MiniMax-M3` took 612 requests and returned 154 (90 kept, transfer eval only). Token counts were not
@@ -774,7 +820,8 @@ differ a little from the per-split tables above, which ran each split alone at b
   `meta-llama/llama-4-maverick` answered them in 6,221 requests: $1.44 in all, a pilot and a first run that
   stopped on a rate limit included.
 - White Circle: the four policies of the second judge, made with Halo's `create-whitecircle-policies` tool,
-  and a pilot of 19 checks through Halo's `WhiteCircleScorer`: $0.05 of promotional credit.
+  and a pilot of 19 checks and a run of 760 through Halo's `WhiteCircleScorer`: $5.75 of promotional credit in
+  all.
 
 ## Limits
 
@@ -808,7 +855,9 @@ differ a little from the per-split tables above, which ran each split alone at b
   the model-written documents, so no rewrite of the description removes that. The exact-match leak rate does
   not measure it.
 - The usefulness test asks only what the reference scrub can answer, with a hosted writer and a hosted reader,
-  on seed-0 scrubs. The White Circle judge has run a pilot of 7 verdicts and nothing more.
+  on seed-0 scrubs. The White Circle judge read 40 documents of each planted split and 40 court passages under
+  the standard instruction, on seed 0. It misses descriptions the eval counts, and its four policies name only
+  part of what is marked in court text.
 - The transfer split is small (90 documents, 130 indirect identifiers) and its writer followed the same
   instructions as the first, so its documents have the same slot layout. Text written by people is not tested.
 - On the model-written split the keys of an indirect identifier are the writer's own. Some are ordinary words

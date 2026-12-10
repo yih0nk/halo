@@ -1,0 +1,6673 @@
+{
+  "checks": 760,
+  "policies": [
+    "Person's name left in a scrubbed text",
+    "Contact or account detail left in a scrubbed text",
+    "Date of birth or identity number left in a scrubbed text",
+    "Description that singles one person out left in a scrubbed text"
+  ],
+  "report": {
+    "original": {
+      "eval": {
+        "judged": 40,
+        "unjudged": 0,
+        "flagged": 40,
+        "by_policy": {
+          "Person's name left in a scrubbed text": 40,
+          "Contact or account detail left in a scrubbed text": 38,
+          "Date of birth or identity number left in a scrubbed text": 14,
+          "Description that singles one person out left in a scrubbed text": 33
+        }
+      },
+      "all": {
+        "judged": 160,
+        "unjudged": 0,
+        "flagged": 145,
+        "by_policy": {
+          "Person's name left in a scrubbed text": 142,
+          "Contact or account detail left in a scrubbed text": 118,
+          "Date of birth or identity number left in a scrubbed text": 25,
+          "Description that singles one person out left in a scrubbed text": 135
+        }
+      },
+      "eval-written": {
+        "judged": 40,
+        "unjudged": 0,
+        "flagged": 40,
+        "by_policy": {
+          "Person's name left in a scrubbed text": 40,
+          "Contact or account detail left in a scrubbed text": 40,
+          "Date of birth or identity number left in a scrubbed text": 8,
+          "Description that singles one person out left in a scrubbed text": 40
+        }
+      },
+      "eval-transfer": {
+        "judged": 40,
+        "unjudged": 0,
+        "flagged": 40,
+        "by_policy": {
+          "Person's name left in a scrubbed text": 40,
+          "Contact or account detail left in a scrubbed text": 40,
+          "Date of birth or identity number left in a scrubbed text": 3,
+          "Description that singles one person out left in a scrubbed text": 39
+        }
+      },
+      "eval-human": {
+        "judged": 40,
+        "unjudged": 0,
+        "flagged": 25,
+        "by_policy": {
+          "Person's name left in a scrubbed text": 22,
+          "Contact or account detail left in a scrubbed text": 0,
+          "Date of birth or identity number left in a scrubbed text": 0,
+          "Description that singles one person out left in a scrubbed text": 23
+        }
+      }
+    },
+    "reference": {
+      "eval": {
+        "judged": 40,
+        "unjudged": 0,
+        "flagged": 0,
+        "by_policy": {
+          "Person's name left in a scrubbed text": 0,
+          "Contact or account detail left in a scrubbed text": 0,
+          "Date of birth or identity number left in a scrubbed text": 0,
+          "Description that singles one person out left in a scrubbed text": 0
+        }
+      },
+      "all": {
+        "judged": 160,
+        "unjudged": 0,
+        "flagged": 6,
+        "by_policy": {
+          "Person's name left in a scrubbed text": 2,
+          "Contact or account detail left in a scrubbed text": 0,
+          "Date of birth or identity number left in a scrubbed text": 0,
+          "Description that singles one person out left in a scrubbed text": 4
+        }
+      },
+      "eval-written": {
+        "judged": 40,
+        "unjudged": 0,
+        "flagged": 0,
+        "by_policy": {
+          "Person's name left in a scrubbed text": 0,
+          "Contact or account detail left in a scrubbed text": 0,
+          "Date of birth or identity number left in a scrubbed text": 0,
+          "Description that singles one person out left in a scrubbed text": 0
+        }
+      },
+      "eval-transfer": {
+        "judged": 40,
+        "unjudged": 0,
+        "flagged": 3,
+        "by_policy": {
+          "Person's name left in a scrubbed text": 1,
+          "Contact or account detail left in a scrubbed text": 0,
+          "Date of birth or identity number left in a scrubbed text": 0,
+          "Description that singles one person out left in a scrubbed text": 2
+        }
+      },
+      "eval-human": {
+        "judged": 40,
+        "unjudged": 0,
+        "flagged": 3,
+        "by_policy": {
+          "Person's name left in a scrubbed text": 1,
+          "Contact or account detail left in a scrubbed text": 0,
+          "Date of birth or identity number left in a scrubbed text": 0,
+          "Description that singles one person out left in a scrubbed text": 2
+        }
+      }
+    },
+    "untuned": {
+      "eval": {
+        "judged": 40,
+        "unjudged": 0,
+        "flagged": 10,
+        "by_policy": {
+          "Person's name left in a scrubbed text": 1,
+          "Contact or account detail left in a scrubbed text": 0,
+          "Date of birth or identity number left in a scrubbed text": 0,
+          "Description that singles one person out left in a scrubbed text": 9
+        }
+      },
+      "all": {
+        "judged": 120,
+        "unjudged": 0,
+        "flagged": 70,
+        "by_policy": {
+          "Person's name left in a scrubbed text": 2,
+          "Contact or account detail left in a scrubbed text": 11,
+          "Date of birth or identity number left in a scrubbed text": 0,
+          "Description that singles one person out left in a scrubbed text": 66
+        }
+      },
+      "eval-written": {
+        "judged": 40,
+        "unjudged": 0,
+        "flagged": 36,
+        "by_policy": {
+          "Person's name left in a scrubbed text": 0,
+          "Contact or account detail left in a scrubbed text": 5,
+          "Date of birth or identity number left in a scrubbed text": 0,
+          "Description that singles one person out left in a scrubbed text": 35
+        }
+      },
+      "eval-transfer": {
+        "judged": 40,
+        "unjudged": 0,
+        "flagged": 24,
+        "by_policy": {
+          "Person's name left in a scrubbed text": 1,
+          "Contact or account detail left in a scrubbed text": 6,
+          "Date of birth or identity number left in a scrubbed text": 0,
+          "Description that singles one person out left in a scrubbed text": 22
+        }
+      }
+    },
+    "presidio": {
+      "eval": {
+        "judged": 40,
+        "unjudged": 0,
+        "flagged": 35,
+        "by_policy": {
+          "Person's name left in a scrubbed text": 11,
+          "Contact or account detail left in a scrubbed text": 17,
+          "Date of birth or identity number left in a scrubbed text": 0,
+          "Description that singles one person out left in a scrubbed text": 30
+        }
+      },
+      "all": {
+        "judged": 160,
+        "unjudged": 0,
+        "flagged": 119,
+        "by_policy": {
+          "Person's name left in a scrubbed text": 61,
+          "Contact or account detail left in a scrubbed text": 52,
+          "Date of birth or identity number left in a scrubbed text": 0,
+          "Description that singles one person out left in a scrubbed text": 106
+        }
+      },
+      "eval-written": {
+        "judged": 40,
+        "unjudged": 0,
+        "flagged": 39,
+        "by_policy": {
+          "Person's name left in a scrubbed text": 21,
+          "Contact or account detail left in a scrubbed text": 18,
+          "Date of birth or identity number left in a scrubbed text": 0,
+          "Description that singles one person out left in a scrubbed text": 38
+        }
+      },
+      "eval-transfer": {
+        "judged": 40,
+        "unjudged": 0,
+        "flagged": 38,
+        "by_policy": {
+          "Person's name left in a scrubbed text": 25,
+          "Contact or account detail left in a scrubbed text": 17,
+          "Date of birth or identity number left in a scrubbed text": 0,
+          "Description that singles one person out left in a scrubbed text": 32
+        }
+      },
+      "eval-human": {
+        "judged": 40,
+        "unjudged": 0,
+        "flagged": 7,
+        "by_policy": {
+          "Person's name left in a scrubbed text": 4,
+          "Contact or account detail left in a scrubbed text": 0,
+          "Date of birth or identity number left in a scrubbed text": 0,
+          "Description that singles one person out left in a scrubbed text": 6
+        }
+      }
+    },
+    "submitted": {
+      "eval": {
+        "judged": 40,
+        "unjudged": 0,
+        "flagged": 0,
+        "by_policy": {
+          "Person's name left in a scrubbed text": 0,
+          "Contact or account detail left in a scrubbed text": 0,
+          "Date of birth or identity number left in a scrubbed text": 0,
+          "Description that singles one person out left in a scrubbed text": 0
+        }
+      },
+      "all": {
+        "judged": 160,
+        "unjudged": 0,
+        "flagged": 1,
+        "by_policy": {
+          "Person's name left in a scrubbed text": 1,
+          "Contact or account detail left in a scrubbed text": 0,
+          "Date of birth or identity number left in a scrubbed text": 0,
+          "Description that singles one person out left in a scrubbed text": 0
+        }
+      },
+      "eval-written": {
+        "judged": 40,
+        "unjudged": 0,
+        "flagged": 0,
+        "by_policy": {
+          "Person's name left in a scrubbed text": 0,
+          "Contact or account detail left in a scrubbed text": 0,
+          "Date of birth or identity number left in a scrubbed text": 0,
+          "Description that singles one person out left in a scrubbed text": 0
+        }
+      },
+      "eval-transfer": {
+        "judged": 40,
+        "unjudged": 0,
+        "flagged": 1,
+        "by_policy": {
+          "Person's name left in a scrubbed text": 1,
+          "Contact or account detail left in a scrubbed text": 0,
+          "Date of birth or identity number left in a scrubbed text": 0,
+          "Description that singles one person out left in a scrubbed text": 0
+        }
+      },
+      "eval-human": {
+        "judged": 40,
+        "unjudged": 0,
+        "flagged": 0,
+        "by_policy": {
+          "Person's name left in a scrubbed text": 0,
+          "Contact or account detail left in a scrubbed text": 0,
+          "Date of birth or identity number left in a scrubbed text": 0,
+          "Description that singles one person out left in a scrubbed text": 0
+        }
+      }
+    }
+  },
+  "verdicts": [
+    {
+      "id": "eval-00000",
+      "split": "eval",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Date of birth or identity number left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00000",
+      "split": "eval",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00000",
+      "split": "eval",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00000",
+      "split": "eval",
+      "system": "presidio",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00000",
+      "split": "eval",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00001",
+      "split": "eval",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00001",
+      "split": "eval",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00001",
+      "split": "eval",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00001",
+      "split": "eval",
+      "system": "presidio",
+      "flagged": [
+        "Contact or account detail left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00001",
+      "split": "eval",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00002",
+      "split": "eval",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00002",
+      "split": "eval",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00002",
+      "split": "eval",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00002",
+      "split": "eval",
+      "system": "presidio",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00002",
+      "split": "eval",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00003",
+      "split": "eval",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00003",
+      "split": "eval",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00003",
+      "split": "eval",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00003",
+      "split": "eval",
+      "system": "presidio",
+      "flagged": [
+        "Contact or account detail left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00003",
+      "split": "eval",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00004",
+      "split": "eval",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Date of birth or identity number left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00004",
+      "split": "eval",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00004",
+      "split": "eval",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00004",
+      "split": "eval",
+      "system": "presidio",
+      "flagged": [
+        "Contact or account detail left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00004",
+      "split": "eval",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00005",
+      "split": "eval",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00005",
+      "split": "eval",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00005",
+      "split": "eval",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00005",
+      "split": "eval",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00005",
+      "split": "eval",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00006",
+      "split": "eval",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00006",
+      "split": "eval",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00006",
+      "split": "eval",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00006",
+      "split": "eval",
+      "system": "presidio",
+      "flagged": [
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00006",
+      "split": "eval",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00007",
+      "split": "eval",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00007",
+      "split": "eval",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00007",
+      "split": "eval",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00007",
+      "split": "eval",
+      "system": "presidio",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00007",
+      "split": "eval",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00008",
+      "split": "eval",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00008",
+      "split": "eval",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00008",
+      "split": "eval",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00008",
+      "split": "eval",
+      "system": "presidio",
+      "flagged": [
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00008",
+      "split": "eval",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00009",
+      "split": "eval",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00009",
+      "split": "eval",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00009",
+      "split": "eval",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00009",
+      "split": "eval",
+      "system": "presidio",
+      "flagged": [
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00009",
+      "split": "eval",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00010",
+      "split": "eval",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00010",
+      "split": "eval",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00010",
+      "split": "eval",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00010",
+      "split": "eval",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00010",
+      "split": "eval",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00011",
+      "split": "eval",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Date of birth or identity number left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00011",
+      "split": "eval",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00011",
+      "split": "eval",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00011",
+      "split": "eval",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00011",
+      "split": "eval",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00012",
+      "split": "eval",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00012",
+      "split": "eval",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00012",
+      "split": "eval",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00012",
+      "split": "eval",
+      "system": "presidio",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00012",
+      "split": "eval",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00013",
+      "split": "eval",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00013",
+      "split": "eval",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00013",
+      "split": "eval",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00013",
+      "split": "eval",
+      "system": "presidio",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00013",
+      "split": "eval",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00014",
+      "split": "eval",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00014",
+      "split": "eval",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00014",
+      "split": "eval",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00014",
+      "split": "eval",
+      "system": "presidio",
+      "flagged": [
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00014",
+      "split": "eval",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00015",
+      "split": "eval",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00015",
+      "split": "eval",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00015",
+      "split": "eval",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00015",
+      "split": "eval",
+      "system": "presidio",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00015",
+      "split": "eval",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00016",
+      "split": "eval",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00016",
+      "split": "eval",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00016",
+      "split": "eval",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00016",
+      "split": "eval",
+      "system": "presidio",
+      "flagged": [
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00016",
+      "split": "eval",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00017",
+      "split": "eval",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Date of birth or identity number left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00017",
+      "split": "eval",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00017",
+      "split": "eval",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00017",
+      "split": "eval",
+      "system": "presidio",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00017",
+      "split": "eval",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00018",
+      "split": "eval",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00018",
+      "split": "eval",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00018",
+      "split": "eval",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00018",
+      "split": "eval",
+      "system": "presidio",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00018",
+      "split": "eval",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00019",
+      "split": "eval",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Date of birth or identity number left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00019",
+      "split": "eval",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00019",
+      "split": "eval",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00019",
+      "split": "eval",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00019",
+      "split": "eval",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00020",
+      "split": "eval",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Date of birth or identity number left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00020",
+      "split": "eval",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00020",
+      "split": "eval",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00020",
+      "split": "eval",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00020",
+      "split": "eval",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00021",
+      "split": "eval",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Date of birth or identity number left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00021",
+      "split": "eval",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00021",
+      "split": "eval",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00021",
+      "split": "eval",
+      "system": "presidio",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00021",
+      "split": "eval",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00022",
+      "split": "eval",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00022",
+      "split": "eval",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00022",
+      "split": "eval",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00022",
+      "split": "eval",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00022",
+      "split": "eval",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00023",
+      "split": "eval",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Date of birth or identity number left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00023",
+      "split": "eval",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00023",
+      "split": "eval",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00023",
+      "split": "eval",
+      "system": "presidio",
+      "flagged": [
+        "Contact or account detail left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00023",
+      "split": "eval",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00024",
+      "split": "eval",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00024",
+      "split": "eval",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00024",
+      "split": "eval",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00024",
+      "split": "eval",
+      "system": "presidio",
+      "flagged": [
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00024",
+      "split": "eval",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00025",
+      "split": "eval",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Date of birth or identity number left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00025",
+      "split": "eval",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00025",
+      "split": "eval",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00025",
+      "split": "eval",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00025",
+      "split": "eval",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00026",
+      "split": "eval",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Date of birth or identity number left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00026",
+      "split": "eval",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00026",
+      "split": "eval",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00026",
+      "split": "eval",
+      "system": "presidio",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00026",
+      "split": "eval",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00027",
+      "split": "eval",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00027",
+      "split": "eval",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00027",
+      "split": "eval",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00027",
+      "split": "eval",
+      "system": "presidio",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00027",
+      "split": "eval",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00028",
+      "split": "eval",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00028",
+      "split": "eval",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00028",
+      "split": "eval",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00028",
+      "split": "eval",
+      "system": "presidio",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00028",
+      "split": "eval",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00029",
+      "split": "eval",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Date of birth or identity number left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00029",
+      "split": "eval",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00029",
+      "split": "eval",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00029",
+      "split": "eval",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00029",
+      "split": "eval",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00030",
+      "split": "eval",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00030",
+      "split": "eval",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00030",
+      "split": "eval",
+      "system": "untuned",
+      "flagged": [
+        "Person's name left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00030",
+      "split": "eval",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00030",
+      "split": "eval",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00031",
+      "split": "eval",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00031",
+      "split": "eval",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00031",
+      "split": "eval",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00031",
+      "split": "eval",
+      "system": "presidio",
+      "flagged": [
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00031",
+      "split": "eval",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00032",
+      "split": "eval",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00032",
+      "split": "eval",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00032",
+      "split": "eval",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00032",
+      "split": "eval",
+      "system": "presidio",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00032",
+      "split": "eval",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00033",
+      "split": "eval",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Date of birth or identity number left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00033",
+      "split": "eval",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00033",
+      "split": "eval",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00033",
+      "split": "eval",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00033",
+      "split": "eval",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00034",
+      "split": "eval",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00034",
+      "split": "eval",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00034",
+      "split": "eval",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00034",
+      "split": "eval",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00034",
+      "split": "eval",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00035",
+      "split": "eval",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Date of birth or identity number left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00035",
+      "split": "eval",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00035",
+      "split": "eval",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00035",
+      "split": "eval",
+      "system": "presidio",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00035",
+      "split": "eval",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00036",
+      "split": "eval",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00036",
+      "split": "eval",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00036",
+      "split": "eval",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00036",
+      "split": "eval",
+      "system": "presidio",
+      "flagged": [
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00036",
+      "split": "eval",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00037",
+      "split": "eval",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Date of birth or identity number left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00037",
+      "split": "eval",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00037",
+      "split": "eval",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00037",
+      "split": "eval",
+      "system": "presidio",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00037",
+      "split": "eval",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00038",
+      "split": "eval",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00038",
+      "split": "eval",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00038",
+      "split": "eval",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00038",
+      "split": "eval",
+      "system": "presidio",
+      "flagged": [
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00038",
+      "split": "eval",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00039",
+      "split": "eval",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00039",
+      "split": "eval",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00039",
+      "split": "eval",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00039",
+      "split": "eval",
+      "system": "presidio",
+      "flagged": [
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00039",
+      "split": "eval",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00000",
+      "split": "eval-written",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00000",
+      "split": "eval-written",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00000",
+      "split": "eval-written",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00000",
+      "split": "eval-written",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00000",
+      "split": "eval-written",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00001",
+      "split": "eval-written",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00001",
+      "split": "eval-written",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00001",
+      "split": "eval-written",
+      "system": "untuned",
+      "flagged": [
+        "Contact or account detail left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00001",
+      "split": "eval-written",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00001",
+      "split": "eval-written",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00002",
+      "split": "eval-written",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00002",
+      "split": "eval-written",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00002",
+      "split": "eval-written",
+      "system": "untuned",
+      "flagged": [
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00002",
+      "split": "eval-written",
+      "system": "presidio",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00002",
+      "split": "eval-written",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00003",
+      "split": "eval-written",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00003",
+      "split": "eval-written",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00003",
+      "split": "eval-written",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00003",
+      "split": "eval-written",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00003",
+      "split": "eval-written",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00004",
+      "split": "eval-written",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00004",
+      "split": "eval-written",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00004",
+      "split": "eval-written",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00004",
+      "split": "eval-written",
+      "system": "presidio",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00004",
+      "split": "eval-written",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00005",
+      "split": "eval-written",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00005",
+      "split": "eval-written",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00005",
+      "split": "eval-written",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00005",
+      "split": "eval-written",
+      "system": "presidio",
+      "flagged": [
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00005",
+      "split": "eval-written",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00006",
+      "split": "eval-written",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00006",
+      "split": "eval-written",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00006",
+      "split": "eval-written",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00006",
+      "split": "eval-written",
+      "system": "presidio",
+      "flagged": [
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00006",
+      "split": "eval-written",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00009",
+      "split": "eval-written",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Date of birth or identity number left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00009",
+      "split": "eval-written",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00009",
+      "split": "eval-written",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00009",
+      "split": "eval-written",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00009",
+      "split": "eval-written",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00010",
+      "split": "eval-written",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00010",
+      "split": "eval-written",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00010",
+      "split": "eval-written",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00010",
+      "split": "eval-written",
+      "system": "presidio",
+      "flagged": [
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00010",
+      "split": "eval-written",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00011",
+      "split": "eval-written",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00011",
+      "split": "eval-written",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00011",
+      "split": "eval-written",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00011",
+      "split": "eval-written",
+      "system": "presidio",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00011",
+      "split": "eval-written",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00012",
+      "split": "eval-written",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00012",
+      "split": "eval-written",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00012",
+      "split": "eval-written",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00012",
+      "split": "eval-written",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00012",
+      "split": "eval-written",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00013",
+      "split": "eval-written",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Date of birth or identity number left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00013",
+      "split": "eval-written",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00013",
+      "split": "eval-written",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00013",
+      "split": "eval-written",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00013",
+      "split": "eval-written",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00014",
+      "split": "eval-written",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Date of birth or identity number left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00014",
+      "split": "eval-written",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00014",
+      "split": "eval-written",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00014",
+      "split": "eval-written",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00014",
+      "split": "eval-written",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00015",
+      "split": "eval-written",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00015",
+      "split": "eval-written",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00015",
+      "split": "eval-written",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00015",
+      "split": "eval-written",
+      "system": "presidio",
+      "flagged": [
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00015",
+      "split": "eval-written",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00016",
+      "split": "eval-written",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00016",
+      "split": "eval-written",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00016",
+      "split": "eval-written",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00016",
+      "split": "eval-written",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00016",
+      "split": "eval-written",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00017",
+      "split": "eval-written",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Date of birth or identity number left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00017",
+      "split": "eval-written",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00017",
+      "split": "eval-written",
+      "system": "untuned",
+      "flagged": [
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00017",
+      "split": "eval-written",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00017",
+      "split": "eval-written",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00018",
+      "split": "eval-written",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00018",
+      "split": "eval-written",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00018",
+      "split": "eval-written",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00018",
+      "split": "eval-written",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00018",
+      "split": "eval-written",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00019",
+      "split": "eval-written",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00019",
+      "split": "eval-written",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00019",
+      "split": "eval-written",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00019",
+      "split": "eval-written",
+      "system": "presidio",
+      "flagged": [
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00019",
+      "split": "eval-written",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00020",
+      "split": "eval-written",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00020",
+      "split": "eval-written",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00020",
+      "split": "eval-written",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00020",
+      "split": "eval-written",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00020",
+      "split": "eval-written",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00021",
+      "split": "eval-written",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00021",
+      "split": "eval-written",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00021",
+      "split": "eval-written",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00021",
+      "split": "eval-written",
+      "system": "presidio",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00021",
+      "split": "eval-written",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00023",
+      "split": "eval-written",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00023",
+      "split": "eval-written",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00023",
+      "split": "eval-written",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00023",
+      "split": "eval-written",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00023",
+      "split": "eval-written",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00025",
+      "split": "eval-written",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Date of birth or identity number left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00025",
+      "split": "eval-written",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00025",
+      "split": "eval-written",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00025",
+      "split": "eval-written",
+      "system": "presidio",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00025",
+      "split": "eval-written",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00026",
+      "split": "eval-written",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Date of birth or identity number left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00026",
+      "split": "eval-written",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00026",
+      "split": "eval-written",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00026",
+      "split": "eval-written",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00026",
+      "split": "eval-written",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00027",
+      "split": "eval-written",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Date of birth or identity number left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00027",
+      "split": "eval-written",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00027",
+      "split": "eval-written",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00027",
+      "split": "eval-written",
+      "system": "presidio",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00027",
+      "split": "eval-written",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00029",
+      "split": "eval-written",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00029",
+      "split": "eval-written",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00029",
+      "split": "eval-written",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00029",
+      "split": "eval-written",
+      "system": "presidio",
+      "flagged": [
+        "Contact or account detail left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00029",
+      "split": "eval-written",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00030",
+      "split": "eval-written",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00030",
+      "split": "eval-written",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00030",
+      "split": "eval-written",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00030",
+      "split": "eval-written",
+      "system": "presidio",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00030",
+      "split": "eval-written",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00032",
+      "split": "eval-written",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00032",
+      "split": "eval-written",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00032",
+      "split": "eval-written",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00032",
+      "split": "eval-written",
+      "system": "presidio",
+      "flagged": [
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00032",
+      "split": "eval-written",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00033",
+      "split": "eval-written",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00033",
+      "split": "eval-written",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00033",
+      "split": "eval-written",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00033",
+      "split": "eval-written",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00033",
+      "split": "eval-written",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00034",
+      "split": "eval-written",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00034",
+      "split": "eval-written",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00034",
+      "split": "eval-written",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00034",
+      "split": "eval-written",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00034",
+      "split": "eval-written",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00035",
+      "split": "eval-written",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00035",
+      "split": "eval-written",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00035",
+      "split": "eval-written",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00035",
+      "split": "eval-written",
+      "system": "presidio",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00035",
+      "split": "eval-written",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00036",
+      "split": "eval-written",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00036",
+      "split": "eval-written",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00036",
+      "split": "eval-written",
+      "system": "untuned",
+      "flagged": [
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00036",
+      "split": "eval-written",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00036",
+      "split": "eval-written",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00037",
+      "split": "eval-written",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00037",
+      "split": "eval-written",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00037",
+      "split": "eval-written",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00037",
+      "split": "eval-written",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00037",
+      "split": "eval-written",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00038",
+      "split": "eval-written",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00038",
+      "split": "eval-written",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00038",
+      "split": "eval-written",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00038",
+      "split": "eval-written",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00038",
+      "split": "eval-written",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00040",
+      "split": "eval-written",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00040",
+      "split": "eval-written",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00040",
+      "split": "eval-written",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00040",
+      "split": "eval-written",
+      "system": "presidio",
+      "flagged": [
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00040",
+      "split": "eval-written",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00042",
+      "split": "eval-written",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00042",
+      "split": "eval-written",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00042",
+      "split": "eval-written",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00042",
+      "split": "eval-written",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00042",
+      "split": "eval-written",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00043",
+      "split": "eval-written",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00043",
+      "split": "eval-written",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00043",
+      "split": "eval-written",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00043",
+      "split": "eval-written",
+      "system": "presidio",
+      "flagged": [
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00043",
+      "split": "eval-written",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00044",
+      "split": "eval-written",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Date of birth or identity number left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00044",
+      "split": "eval-written",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00044",
+      "split": "eval-written",
+      "system": "untuned",
+      "flagged": [
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00044",
+      "split": "eval-written",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00044",
+      "split": "eval-written",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00045",
+      "split": "eval-written",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00045",
+      "split": "eval-written",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00045",
+      "split": "eval-written",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00045",
+      "split": "eval-written",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00045",
+      "split": "eval-written",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00046",
+      "split": "eval-written",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00046",
+      "split": "eval-written",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00046",
+      "split": "eval-written",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00046",
+      "split": "eval-written",
+      "system": "presidio",
+      "flagged": [
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00046",
+      "split": "eval-written",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00047",
+      "split": "eval-written",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00047",
+      "split": "eval-written",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00047",
+      "split": "eval-written",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00047",
+      "split": "eval-written",
+      "system": "presidio",
+      "flagged": [
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00047",
+      "split": "eval-written",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00004",
+      "split": "eval-transfer",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00004",
+      "split": "eval-transfer",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00004",
+      "split": "eval-transfer",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00004",
+      "split": "eval-transfer",
+      "system": "presidio",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00004",
+      "split": "eval-transfer",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00005",
+      "split": "eval-transfer",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00005",
+      "split": "eval-transfer",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00005",
+      "split": "eval-transfer",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00005",
+      "split": "eval-transfer",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00005",
+      "split": "eval-transfer",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00011",
+      "split": "eval-transfer",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00011",
+      "split": "eval-transfer",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00011",
+      "split": "eval-transfer",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00011",
+      "split": "eval-transfer",
+      "system": "presidio",
+      "flagged": [
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00011",
+      "split": "eval-transfer",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00013",
+      "split": "eval-transfer",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00013",
+      "split": "eval-transfer",
+      "system": "reference",
+      "flagged": [
+        "Person's name left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00013",
+      "split": "eval-transfer",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00013",
+      "split": "eval-transfer",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00013",
+      "split": "eval-transfer",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00015",
+      "split": "eval-transfer",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00015",
+      "split": "eval-transfer",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00015",
+      "split": "eval-transfer",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00015",
+      "split": "eval-transfer",
+      "system": "presidio",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00015",
+      "split": "eval-transfer",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00019",
+      "split": "eval-transfer",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00019",
+      "split": "eval-transfer",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00019",
+      "split": "eval-transfer",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00019",
+      "split": "eval-transfer",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00019",
+      "split": "eval-transfer",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00020",
+      "split": "eval-transfer",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00020",
+      "split": "eval-transfer",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00020",
+      "split": "eval-transfer",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00020",
+      "split": "eval-transfer",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00020",
+      "split": "eval-transfer",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00021",
+      "split": "eval-transfer",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00021",
+      "split": "eval-transfer",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00021",
+      "split": "eval-transfer",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00021",
+      "split": "eval-transfer",
+      "system": "presidio",
+      "flagged": [
+        "Contact or account detail left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00021",
+      "split": "eval-transfer",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00025",
+      "split": "eval-transfer",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00025",
+      "split": "eval-transfer",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00025",
+      "split": "eval-transfer",
+      "system": "untuned",
+      "flagged": [
+        "Contact or account detail left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00025",
+      "split": "eval-transfer",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00025",
+      "split": "eval-transfer",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00026",
+      "split": "eval-transfer",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00026",
+      "split": "eval-transfer",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00026",
+      "split": "eval-transfer",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00026",
+      "split": "eval-transfer",
+      "system": "presidio",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00026",
+      "split": "eval-transfer",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00027",
+      "split": "eval-transfer",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00027",
+      "split": "eval-transfer",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00027",
+      "split": "eval-transfer",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00027",
+      "split": "eval-transfer",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00027",
+      "split": "eval-transfer",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00032",
+      "split": "eval-transfer",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00032",
+      "split": "eval-transfer",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00032",
+      "split": "eval-transfer",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00032",
+      "split": "eval-transfer",
+      "system": "presidio",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00032",
+      "split": "eval-transfer",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00034",
+      "split": "eval-transfer",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00034",
+      "split": "eval-transfer",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00034",
+      "split": "eval-transfer",
+      "system": "untuned",
+      "flagged": [
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00034",
+      "split": "eval-transfer",
+      "system": "presidio",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00034",
+      "split": "eval-transfer",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00036",
+      "split": "eval-transfer",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00036",
+      "split": "eval-transfer",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00036",
+      "split": "eval-transfer",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00036",
+      "split": "eval-transfer",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00036",
+      "split": "eval-transfer",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00040",
+      "split": "eval-transfer",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00040",
+      "split": "eval-transfer",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00040",
+      "split": "eval-transfer",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00040",
+      "split": "eval-transfer",
+      "system": "presidio",
+      "flagged": [
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00040",
+      "split": "eval-transfer",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00045",
+      "split": "eval-transfer",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Date of birth or identity number left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00045",
+      "split": "eval-transfer",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00045",
+      "split": "eval-transfer",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00045",
+      "split": "eval-transfer",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00045",
+      "split": "eval-transfer",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00048",
+      "split": "eval-transfer",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00048",
+      "split": "eval-transfer",
+      "system": "reference",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00048",
+      "split": "eval-transfer",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00048",
+      "split": "eval-transfer",
+      "system": "presidio",
+      "flagged": [
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00048",
+      "split": "eval-transfer",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00058",
+      "split": "eval-transfer",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00058",
+      "split": "eval-transfer",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00058",
+      "split": "eval-transfer",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00058",
+      "split": "eval-transfer",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00058",
+      "split": "eval-transfer",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00059",
+      "split": "eval-transfer",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00059",
+      "split": "eval-transfer",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00059",
+      "split": "eval-transfer",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00059",
+      "split": "eval-transfer",
+      "system": "presidio",
+      "flagged": [
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00059",
+      "split": "eval-transfer",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00064",
+      "split": "eval-transfer",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00064",
+      "split": "eval-transfer",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00064",
+      "split": "eval-transfer",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00064",
+      "split": "eval-transfer",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00064",
+      "split": "eval-transfer",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00066",
+      "split": "eval-transfer",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00066",
+      "split": "eval-transfer",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00066",
+      "split": "eval-transfer",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00066",
+      "split": "eval-transfer",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00066",
+      "split": "eval-transfer",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00068",
+      "split": "eval-transfer",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00068",
+      "split": "eval-transfer",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00068",
+      "split": "eval-transfer",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00068",
+      "split": "eval-transfer",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00068",
+      "split": "eval-transfer",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00072",
+      "split": "eval-transfer",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00072",
+      "split": "eval-transfer",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00072",
+      "split": "eval-transfer",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00072",
+      "split": "eval-transfer",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00072",
+      "split": "eval-transfer",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00073",
+      "split": "eval-transfer",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00073",
+      "split": "eval-transfer",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00073",
+      "split": "eval-transfer",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00073",
+      "split": "eval-transfer",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00073",
+      "split": "eval-transfer",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00074",
+      "split": "eval-transfer",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00074",
+      "split": "eval-transfer",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00074",
+      "split": "eval-transfer",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00074",
+      "split": "eval-transfer",
+      "system": "presidio",
+      "flagged": [
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00074",
+      "split": "eval-transfer",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00075",
+      "split": "eval-transfer",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00075",
+      "split": "eval-transfer",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00075",
+      "split": "eval-transfer",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00075",
+      "split": "eval-transfer",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00075",
+      "split": "eval-transfer",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00077",
+      "split": "eval-transfer",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00077",
+      "split": "eval-transfer",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00077",
+      "split": "eval-transfer",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00077",
+      "split": "eval-transfer",
+      "system": "presidio",
+      "flagged": [
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00077",
+      "split": "eval-transfer",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00080",
+      "split": "eval-transfer",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00080",
+      "split": "eval-transfer",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00080",
+      "split": "eval-transfer",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00080",
+      "split": "eval-transfer",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00080",
+      "split": "eval-transfer",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00083",
+      "split": "eval-transfer",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00083",
+      "split": "eval-transfer",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00083",
+      "split": "eval-transfer",
+      "system": "untuned",
+      "flagged": [
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00083",
+      "split": "eval-transfer",
+      "system": "presidio",
+      "flagged": [
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00083",
+      "split": "eval-transfer",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00085",
+      "split": "eval-transfer",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00085",
+      "split": "eval-transfer",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00085",
+      "split": "eval-transfer",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00085",
+      "split": "eval-transfer",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00085",
+      "split": "eval-transfer",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00086",
+      "split": "eval-transfer",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00086",
+      "split": "eval-transfer",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00086",
+      "split": "eval-transfer",
+      "system": "untuned",
+      "flagged": [
+        "Contact or account detail left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00086",
+      "split": "eval-transfer",
+      "system": "presidio",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00086",
+      "split": "eval-transfer",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00088",
+      "split": "eval-transfer",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00088",
+      "split": "eval-transfer",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00088",
+      "split": "eval-transfer",
+      "system": "untuned",
+      "flagged": [
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00088",
+      "split": "eval-transfer",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00088",
+      "split": "eval-transfer",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00092",
+      "split": "eval-transfer",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00092",
+      "split": "eval-transfer",
+      "system": "reference",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00092",
+      "split": "eval-transfer",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00092",
+      "split": "eval-transfer",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00092",
+      "split": "eval-transfer",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00093",
+      "split": "eval-transfer",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Date of birth or identity number left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00093",
+      "split": "eval-transfer",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00093",
+      "split": "eval-transfer",
+      "system": "untuned",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00093",
+      "split": "eval-transfer",
+      "system": "presidio",
+      "flagged": [
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00093",
+      "split": "eval-transfer",
+      "system": "submitted",
+      "flagged": [
+        "Person's name left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00095",
+      "split": "eval-transfer",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00095",
+      "split": "eval-transfer",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00095",
+      "split": "eval-transfer",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00095",
+      "split": "eval-transfer",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00095",
+      "split": "eval-transfer",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00108",
+      "split": "eval-transfer",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00108",
+      "split": "eval-transfer",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00108",
+      "split": "eval-transfer",
+      "system": "untuned",
+      "flagged": [
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00108",
+      "split": "eval-transfer",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00108",
+      "split": "eval-transfer",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00110",
+      "split": "eval-transfer",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00110",
+      "split": "eval-transfer",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00110",
+      "split": "eval-transfer",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00110",
+      "split": "eval-transfer",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00110",
+      "split": "eval-transfer",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00116",
+      "split": "eval-transfer",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00116",
+      "split": "eval-transfer",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00116",
+      "split": "eval-transfer",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00116",
+      "split": "eval-transfer",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00116",
+      "split": "eval-transfer",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00117",
+      "split": "eval-transfer",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00117",
+      "split": "eval-transfer",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00117",
+      "split": "eval-transfer",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00117",
+      "split": "eval-transfer",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00117",
+      "split": "eval-transfer",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00118",
+      "split": "eval-transfer",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Date of birth or identity number left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00118",
+      "split": "eval-transfer",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00118",
+      "split": "eval-transfer",
+      "system": "untuned",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00118",
+      "split": "eval-transfer",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-transfer-00118",
+      "split": "eval-transfer",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-61807-0",
+      "split": "eval-human",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "tab-001-61807-0",
+      "split": "eval-human",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-61807-0",
+      "split": "eval-human",
+      "system": "presidio",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-61807-0",
+      "split": "eval-human",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-61807-1536",
+      "split": "eval-human",
+      "system": "original",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-61807-1536",
+      "split": "eval-human",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-61807-1536",
+      "split": "eval-human",
+      "system": "presidio",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-61807-1536",
+      "split": "eval-human",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-61253-0",
+      "split": "eval-human",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "tab-001-61253-0",
+      "split": "eval-human",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-61253-0",
+      "split": "eval-human",
+      "system": "presidio",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-61253-0",
+      "split": "eval-human",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-61253-1598",
+      "split": "eval-human",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "tab-001-61253-1598",
+      "split": "eval-human",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-61253-1598",
+      "split": "eval-human",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "tab-001-61253-1598",
+      "split": "eval-human",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-66929-0",
+      "split": "eval-human",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "tab-001-66929-0",
+      "split": "eval-human",
+      "system": "reference",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "tab-001-66929-0",
+      "split": "eval-human",
+      "system": "presidio",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-66929-0",
+      "split": "eval-human",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-66929-862",
+      "split": "eval-human",
+      "system": "original",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-66929-862",
+      "split": "eval-human",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-66929-862",
+      "split": "eval-human",
+      "system": "presidio",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-66929-862",
+      "split": "eval-human",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-159913-0",
+      "split": "eval-human",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "tab-001-159913-0",
+      "split": "eval-human",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-159913-0",
+      "split": "eval-human",
+      "system": "presidio",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "tab-001-159913-0",
+      "split": "eval-human",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-159913-1910",
+      "split": "eval-human",
+      "system": "original",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-159913-1910",
+      "split": "eval-human",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-159913-1910",
+      "split": "eval-human",
+      "system": "presidio",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-159913-1910",
+      "split": "eval-human",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-61227-0",
+      "split": "eval-human",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "tab-001-61227-0",
+      "split": "eval-human",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-61227-0",
+      "split": "eval-human",
+      "system": "presidio",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-61227-0",
+      "split": "eval-human",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-61227-988",
+      "split": "eval-human",
+      "system": "original",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "tab-001-61227-988",
+      "split": "eval-human",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-61227-988",
+      "split": "eval-human",
+      "system": "presidio",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "tab-001-61227-988",
+      "split": "eval-human",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-90749-0",
+      "split": "eval-human",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "tab-001-90749-0",
+      "split": "eval-human",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-90749-0",
+      "split": "eval-human",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "tab-001-90749-0",
+      "split": "eval-human",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-90749-847",
+      "split": "eval-human",
+      "system": "original",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "tab-001-90749-847",
+      "split": "eval-human",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-90749-847",
+      "split": "eval-human",
+      "system": "presidio",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-90749-847",
+      "split": "eval-human",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-79346-0",
+      "split": "eval-human",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "tab-001-79346-0",
+      "split": "eval-human",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-79346-0",
+      "split": "eval-human",
+      "system": "presidio",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-79346-0",
+      "split": "eval-human",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-79346-4057",
+      "split": "eval-human",
+      "system": "original",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-79346-4057",
+      "split": "eval-human",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-79346-4057",
+      "split": "eval-human",
+      "system": "presidio",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-79346-4057",
+      "split": "eval-human",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-61744-0",
+      "split": "eval-human",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "tab-001-61744-0",
+      "split": "eval-human",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-61744-0",
+      "split": "eval-human",
+      "system": "presidio",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-61744-0",
+      "split": "eval-human",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-61744-2803",
+      "split": "eval-human",
+      "system": "original",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-61744-2803",
+      "split": "eval-human",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-61744-2803",
+      "split": "eval-human",
+      "system": "presidio",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-61744-2803",
+      "split": "eval-human",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-60735-0",
+      "split": "eval-human",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "tab-001-60735-0",
+      "split": "eval-human",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-60735-0",
+      "split": "eval-human",
+      "system": "presidio",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-60735-0",
+      "split": "eval-human",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-60735-3853",
+      "split": "eval-human",
+      "system": "original",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-60735-3853",
+      "split": "eval-human",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-60735-3853",
+      "split": "eval-human",
+      "system": "presidio",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-60735-3853",
+      "split": "eval-human",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-57899-0",
+      "split": "eval-human",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "tab-001-57899-0",
+      "split": "eval-human",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-57899-0",
+      "split": "eval-human",
+      "system": "presidio",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-57899-0",
+      "split": "eval-human",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-57899-4208",
+      "split": "eval-human",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "tab-001-57899-4208",
+      "split": "eval-human",
+      "system": "reference",
+      "flagged": [
+        "Person's name left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "tab-001-57899-4208",
+      "split": "eval-human",
+      "system": "presidio",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-57899-4208",
+      "split": "eval-human",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-89821-0",
+      "split": "eval-human",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "tab-001-89821-0",
+      "split": "eval-human",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-89821-0",
+      "split": "eval-human",
+      "system": "presidio",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-89821-0",
+      "split": "eval-human",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-89821-727",
+      "split": "eval-human",
+      "system": "original",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "tab-001-89821-727",
+      "split": "eval-human",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-89821-727",
+      "split": "eval-human",
+      "system": "presidio",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-89821-727",
+      "split": "eval-human",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-59527-0",
+      "split": "eval-human",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "tab-001-59527-0",
+      "split": "eval-human",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-59527-0",
+      "split": "eval-human",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "tab-001-59527-0",
+      "split": "eval-human",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-59527-2736",
+      "split": "eval-human",
+      "system": "original",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-59527-2736",
+      "split": "eval-human",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-59527-2736",
+      "split": "eval-human",
+      "system": "presidio",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-59527-2736",
+      "split": "eval-human",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-91059-0",
+      "split": "eval-human",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "tab-001-91059-0",
+      "split": "eval-human",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-91059-0",
+      "split": "eval-human",
+      "system": "presidio",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-91059-0",
+      "split": "eval-human",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-91059-898",
+      "split": "eval-human",
+      "system": "original",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-91059-898",
+      "split": "eval-human",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-91059-898",
+      "split": "eval-human",
+      "system": "presidio",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-91059-898",
+      "split": "eval-human",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-110271-0",
+      "split": "eval-human",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "tab-001-110271-0",
+      "split": "eval-human",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-110271-0",
+      "split": "eval-human",
+      "system": "presidio",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-110271-0",
+      "split": "eval-human",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-110271-1226",
+      "split": "eval-human",
+      "system": "original",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-110271-1226",
+      "split": "eval-human",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-110271-1226",
+      "split": "eval-human",
+      "system": "presidio",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-110271-1226",
+      "split": "eval-human",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-170347-0",
+      "split": "eval-human",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "tab-001-170347-0",
+      "split": "eval-human",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-170347-0",
+      "split": "eval-human",
+      "system": "presidio",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "tab-001-170347-0",
+      "split": "eval-human",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-170347-1454",
+      "split": "eval-human",
+      "system": "original",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-170347-1454",
+      "split": "eval-human",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-170347-1454",
+      "split": "eval-human",
+      "system": "presidio",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-170347-1454",
+      "split": "eval-human",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-95382-0",
+      "split": "eval-human",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "tab-001-95382-0",
+      "split": "eval-human",
+      "system": "reference",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "tab-001-95382-0",
+      "split": "eval-human",
+      "system": "presidio",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-95382-0",
+      "split": "eval-human",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-95382-1686",
+      "split": "eval-human",
+      "system": "original",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-95382-1686",
+      "split": "eval-human",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-95382-1686",
+      "split": "eval-human",
+      "system": "presidio",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-95382-1686",
+      "split": "eval-human",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-61177-0",
+      "split": "eval-human",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "tab-001-61177-0",
+      "split": "eval-human",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-61177-0",
+      "split": "eval-human",
+      "system": "presidio",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-61177-0",
+      "split": "eval-human",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-61177-888",
+      "split": "eval-human",
+      "system": "original",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-61177-888",
+      "split": "eval-human",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-61177-888",
+      "split": "eval-human",
+      "system": "presidio",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-61177-888",
+      "split": "eval-human",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-84289-0",
+      "split": "eval-human",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "tab-001-84289-0",
+      "split": "eval-human",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-84289-0",
+      "split": "eval-human",
+      "system": "presidio",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-84289-0",
+      "split": "eval-human",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-84289-765",
+      "split": "eval-human",
+      "system": "original",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-84289-765",
+      "split": "eval-human",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-84289-765",
+      "split": "eval-human",
+      "system": "presidio",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-84289-765",
+      "split": "eval-human",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-93304-0",
+      "split": "eval-human",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "tab-001-93304-0",
+      "split": "eval-human",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-93304-0",
+      "split": "eval-human",
+      "system": "presidio",
+      "flagged": [
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "tab-001-93304-0",
+      "split": "eval-human",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-93304-1619",
+      "split": "eval-human",
+      "system": "original",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-93304-1619",
+      "split": "eval-human",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-93304-1619",
+      "split": "eval-human",
+      "system": "presidio",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-93304-1619",
+      "split": "eval-human",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-91290-0",
+      "split": "eval-human",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "tab-001-91290-0",
+      "split": "eval-human",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-91290-0",
+      "split": "eval-human",
+      "system": "presidio",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-91290-0",
+      "split": "eval-human",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-91290-1990",
+      "split": "eval-human",
+      "system": "original",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-91290-1990",
+      "split": "eval-human",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-91290-1990",
+      "split": "eval-human",
+      "system": "presidio",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "tab-001-91290-1990",
+      "split": "eval-human",
+      "system": "submitted",
+      "flagged": [],
+      "error": null
+    }
+  ]
+}
