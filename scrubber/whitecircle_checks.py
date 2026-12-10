@@ -24,6 +24,11 @@ def build_checks(rows: list[dict], systems: Mapping[str, Mapping[str, str]]) -> 
     return checks
 
 
+def find_judged(verdicts: list[dict]) -> dict[tuple[str, str], dict]:
+    """The verdicts of an earlier run that hold a result, by document id and system; the rest are sent again."""
+    return {(verdict["id"], verdict["system"]): verdict for verdict in verdicts if verdict["flagged"] is not None}
+
+
 def build_report(verdicts: list[dict], policies: list[str]) -> dict:
     """Per system and split: scrubs judged, the share with any policy broken, and the share for each policy."""
     report: dict = {}

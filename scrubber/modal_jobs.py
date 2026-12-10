@@ -109,22 +109,19 @@ def sync_whitecircle_policies(environment_id: str, region: str, create: bool) ->
 
 
 @app.function(image=image, secrets=[whitecircle_secret], timeout=3600)
-def run_whitecircle_judge(systems: str, splits: list[str], arguments: list[str]) -> tuple[str, str]:
-    """Judge the scrubs in the `systems` JSON with White Circle; returns what the judge printed and its JSON."""
+def run_whitecircle_judge(systems: str, splits: list[str], arguments: list[str], resume: str) -> str:
+    """Judge the scrubs in the `systems` JSON with White Circle, keeping the verdicts in `resume`; returns the report."""
     _generate_data(0)
     work = Path(DATA_DIR).parent
     (work / "systems.json").write_text(systems, encoding="utf-8")
     command = [sys.executable, "-m", "scrubber.whitecircle_judge", "--systems", str(work / "systems.json")]
-    command += [
-        "--out",
-        str(work / "judge.json"),
-        *arguments,
-        "--data",
-        *(f"{DATA_DIR}/{split}.jsonl" for split in splits),
-    ]
-    run = subprocess.run(command, cwd=PROJECT_DIR, capture_output=True, text=True)
+    if resume:
+        (work / "resume.json").write_text(resume, encoding="utf-8")
+        command += ["--resume", str(work / "resume.json")]
+    command += ["--out", str(work / "judge.json"), *arguments]
+    subprocess.run([*command, "--data", *(f"{DATA_DIR}/{split}.jsonl" for split in splits)], cwd=PROJECT_DIR)
     report = work / "judge.json"
-    return run.stdout + run.stderr, report.read_text(encoding="utf-8") if report.exists() else ""
+    return report.read_text(encoding="utf-8") if report.exists() else ""
 
 
 @app.function(image=image, gpu="H100", volumes={"/cache": cache}, timeout=2 * 3600, memory=65536)
@@ -224,17 +221,17 @@ def whitecircle_judge(
     splits: str = "eval,eval-written,eval-transfer,eval-human",
     limit: int = 0,
     region: str = "us",
+    resume: str = "",
+    arguments: str = "",
 ) -> None:
-    """Judge the scrubs of the `--systems` JSON file with the White Circle `--policies` (ids) and save to `--out`."""
-    arguments = ["--environment-id", environment_id, "--policies", policies, "--region", region]
-    arguments += ["--max-checks", str(max_checks), *(["--limit", str(limit)] if limit else [])]
-    printed, report = run_whitecircle_judge.remote(
-        Path(systems).read_text(encoding="utf-8"), splits.split(","), arguments
-    )
+    """Judge the scrubs of `--systems` with the White Circle `--policies` (ids); `--resume` keeps an earlier report's verdicts."""
+    flags = ["--environment-id", environment_id, "--policies", policies, "--region", region]
+    flags += ["--max-checks", str(max_checks), *(["--limit", str(limit)] if limit else []), *arguments.split()]
+    earlier = Path(resume).read_text(encoding="utf-8") if resume else ""
+    report = run_whitecircle_judge.remote(Path(systems).read_text(encoding="utf-8"), splits.split(","), flags, earlier)
     if report:
         Path(out).parent.mkdir(parents=True, exist_ok=True)
         Path(out).write_text(report, encoding="utf-8")
-    sys.stdout.write(printed)
 
 
 @app.local_entrypoint()
