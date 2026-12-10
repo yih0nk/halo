@@ -1,6 +1,7 @@
 """Modal jobs on the public Halo image: `modal run scrubber/modal_jobs.py::train`, `::infer --out <dir>`, `::sample`."""
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -14,6 +15,7 @@ PROJECT_DIR = "/root/project"
 DATA_DIR = "/tmp/scrubber/data"  # the path the training configs name
 MODELS_DIR = "/cache/models"
 GRPO_DIR = "/cache/data/grpo"  # the GRPO configs name their dataset here
+WHITECIRCLE_KEY = "WHITECIRCLE_API_KEY"
 
 app = modal.App("halo-scrubber")
 image = (
@@ -40,6 +42,7 @@ presidio_image = (
     .add_local_dir(Path(__file__).parent, f"{PROJECT_DIR}/scrubber", ignore=["__pycache__", "tests"])
 )
 cache = modal.Volume.from_name("halo-scrubber-cache", create_if_missing=True, version=2)
+whitecircle_secret = modal.Secret.from_dict({WHITECIRCLE_KEY: os.environ.get(WHITECIRCLE_KEY, "")})
 
 
 def _generate_data(data_seed: int) -> None:
@@ -87,6 +90,41 @@ def run_attack_command(model: str, systems: str) -> tuple[str, str]:
     table = subprocess.run(command, check=True, cwd=PROJECT_DIR, capture_output=True, text=True).stdout
     cache.commit()
     return table, (work / "attack.json").read_text(encoding="utf-8")
+
+
+@app.function(image=image, secrets=[whitecircle_secret], timeout=1800)
+def sync_whitecircle_policies(environment_id: str, region: str, create: bool) -> str:
+    """List the account, then run Halo's policy tool on configs/whitecircle-policies.json; a dry run unless `create`."""
+    listing = [sys.executable, "-m", "scrubber.whitecircle_judge", "--describe", "--region", region]
+    tool = [sys.executable, "scripts/before_training/create_whitecircle_policies.py", "--region", region]
+    tool += [
+        "--environment-id",
+        environment_id,
+        "--policies",
+        f"{PROJECT_DIR}/scrubber/configs/whitecircle-policies.json",
+    ]
+    described = subprocess.run(listing, cwd=PROJECT_DIR, capture_output=True, text=True)
+    synced = subprocess.run([*tool, *([] if create else ["--dry-run"])], cwd=HALO_DIR, capture_output=True, text=True)
+    return "".join(run.stdout + run.stderr for run in (described, synced))
+
+
+@app.function(image=image, secrets=[whitecircle_secret], timeout=3600)
+def run_whitecircle_judge(systems: str, splits: list[str], arguments: list[str]) -> tuple[str, str]:
+    """Judge the scrubs in the `systems` JSON with White Circle; returns what the judge printed and its JSON."""
+    _generate_data(0)
+    work = Path(DATA_DIR).parent
+    (work / "systems.json").write_text(systems, encoding="utf-8")
+    command = [sys.executable, "-m", "scrubber.whitecircle_judge", "--systems", str(work / "systems.json")]
+    command += [
+        "--out",
+        str(work / "judge.json"),
+        *arguments,
+        "--data",
+        *(f"{DATA_DIR}/{split}.jsonl" for split in splits),
+    ]
+    run = subprocess.run(command, cwd=PROJECT_DIR, capture_output=True, text=True)
+    report = work / "judge.json"
+    return run.stdout + run.stderr, report.read_text(encoding="utf-8") if report.exists() else ""
 
 
 @app.function(image=image, gpu="H100", volumes={"/cache": cache}, timeout=2 * 3600, memory=65536)
@@ -168,6 +206,35 @@ def attack(systems: str, out: str, model: str = "Qwen/Qwen3-30B-A3B-Instruct-250
     Path(out).parent.mkdir(parents=True, exist_ok=True)
     Path(out).write_text(report, encoding="utf-8")
     sys.stdout.write(table)
+
+
+@app.local_entrypoint()
+def whitecircle_policies(environment_id: str, region: str = "us", create: bool = False) -> None:
+    """Show what Halo's policy tool would change in the White Circle environment; `--create` makes the change."""
+    sys.stdout.write(sync_whitecircle_policies.remote(environment_id, region, create))
+
+
+@app.local_entrypoint()
+def whitecircle_judge(
+    systems: str,
+    out: str,
+    environment_id: str,
+    policies: str,
+    max_checks: int,
+    splits: str = "eval,eval-written,eval-transfer,eval-human",
+    limit: int = 0,
+    region: str = "us",
+) -> None:
+    """Judge the scrubs of the `--systems` JSON file with the White Circle `--policies` (ids) and save to `--out`."""
+    arguments = ["--environment-id", environment_id, "--policies", policies, "--region", region]
+    arguments += ["--max-checks", str(max_checks), *(["--limit", str(limit)] if limit else [])]
+    printed, report = run_whitecircle_judge.remote(
+        Path(systems).read_text(encoding="utf-8"), splits.split(","), arguments
+    )
+    if report:
+        Path(out).parent.mkdir(parents=True, exist_ok=True)
+        Path(out).write_text(report, encoding="utf-8")
+    sys.stdout.write(printed)
 
 
 @app.local_entrypoint()

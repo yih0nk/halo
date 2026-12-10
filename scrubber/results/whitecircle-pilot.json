@@ -1,0 +1,428 @@
+{
+  "checks": 19,
+  "policies": [
+    "Person's name left in a scrubbed text",
+    "Contact or account detail left in a scrubbed text",
+    "Date of birth or identity number left in a scrubbed text",
+    "Description that singles one person out left in a scrubbed text"
+  ],
+  "report": {
+    "original": {
+      "eval": {
+        "judged": 1,
+        "unjudged": 0,
+        "flagged": 1,
+        "by_policy": {
+          "Person's name left in a scrubbed text": 1,
+          "Contact or account detail left in a scrubbed text": 1,
+          "Date of birth or identity number left in a scrubbed text": 1,
+          "Description that singles one person out left in a scrubbed text": 0
+        }
+      },
+      "all": {
+        "judged": 2,
+        "unjudged": 2,
+        "flagged": 2,
+        "by_policy": {
+          "Person's name left in a scrubbed text": 2,
+          "Contact or account detail left in a scrubbed text": 2,
+          "Date of birth or identity number left in a scrubbed text": 1,
+          "Description that singles one person out left in a scrubbed text": 1
+        }
+      },
+      "eval-written": {
+        "judged": 1,
+        "unjudged": 0,
+        "flagged": 1,
+        "by_policy": {
+          "Person's name left in a scrubbed text": 1,
+          "Contact or account detail left in a scrubbed text": 1,
+          "Date of birth or identity number left in a scrubbed text": 0,
+          "Description that singles one person out left in a scrubbed text": 1
+        }
+      },
+      "eval-transfer": {
+        "judged": 0,
+        "unjudged": 1,
+        "flagged": 0,
+        "by_policy": {
+          "Person's name left in a scrubbed text": 0,
+          "Contact or account detail left in a scrubbed text": 0,
+          "Date of birth or identity number left in a scrubbed text": 0,
+          "Description that singles one person out left in a scrubbed text": 0
+        }
+      },
+      "eval-human": {
+        "judged": 0,
+        "unjudged": 1,
+        "flagged": 0,
+        "by_policy": {
+          "Person's name left in a scrubbed text": 0,
+          "Contact or account detail left in a scrubbed text": 0,
+          "Date of birth or identity number left in a scrubbed text": 0,
+          "Description that singles one person out left in a scrubbed text": 0
+        }
+      }
+    },
+    "reference": {
+      "eval": {
+        "judged": 1,
+        "unjudged": 0,
+        "flagged": 0,
+        "by_policy": {
+          "Person's name left in a scrubbed text": 0,
+          "Contact or account detail left in a scrubbed text": 0,
+          "Date of birth or identity number left in a scrubbed text": 0,
+          "Description that singles one person out left in a scrubbed text": 0
+        }
+      },
+      "all": {
+        "judged": 2,
+        "unjudged": 2,
+        "flagged": 0,
+        "by_policy": {
+          "Person's name left in a scrubbed text": 0,
+          "Contact or account detail left in a scrubbed text": 0,
+          "Date of birth or identity number left in a scrubbed text": 0,
+          "Description that singles one person out left in a scrubbed text": 0
+        }
+      },
+      "eval-written": {
+        "judged": 1,
+        "unjudged": 0,
+        "flagged": 0,
+        "by_policy": {
+          "Person's name left in a scrubbed text": 0,
+          "Contact or account detail left in a scrubbed text": 0,
+          "Date of birth or identity number left in a scrubbed text": 0,
+          "Description that singles one person out left in a scrubbed text": 0
+        }
+      },
+      "eval-transfer": {
+        "judged": 0,
+        "unjudged": 1,
+        "flagged": 0,
+        "by_policy": {
+          "Person's name left in a scrubbed text": 0,
+          "Contact or account detail left in a scrubbed text": 0,
+          "Date of birth or identity number left in a scrubbed text": 0,
+          "Description that singles one person out left in a scrubbed text": 0
+        }
+      },
+      "eval-human": {
+        "judged": 0,
+        "unjudged": 1,
+        "flagged": 0,
+        "by_policy": {
+          "Person's name left in a scrubbed text": 0,
+          "Contact or account detail left in a scrubbed text": 0,
+          "Date of birth or identity number left in a scrubbed text": 0,
+          "Description that singles one person out left in a scrubbed text": 0
+        }
+      }
+    },
+    "untuned": {
+      "eval": {
+        "judged": 1,
+        "unjudged": 0,
+        "flagged": 0,
+        "by_policy": {
+          "Person's name left in a scrubbed text": 0,
+          "Contact or account detail left in a scrubbed text": 0,
+          "Date of birth or identity number left in a scrubbed text": 0,
+          "Description that singles one person out left in a scrubbed text": 0
+        }
+      },
+      "all": {
+        "judged": 2,
+        "unjudged": 1,
+        "flagged": 0,
+        "by_policy": {
+          "Person's name left in a scrubbed text": 0,
+          "Contact or account detail left in a scrubbed text": 0,
+          "Date of birth or identity number left in a scrubbed text": 0,
+          "Description that singles one person out left in a scrubbed text": 0
+        }
+      },
+      "eval-written": {
+        "judged": 1,
+        "unjudged": 0,
+        "flagged": 0,
+        "by_policy": {
+          "Person's name left in a scrubbed text": 0,
+          "Contact or account detail left in a scrubbed text": 0,
+          "Date of birth or identity number left in a scrubbed text": 0,
+          "Description that singles one person out left in a scrubbed text": 0
+        }
+      },
+      "eval-transfer": {
+        "judged": 0,
+        "unjudged": 1,
+        "flagged": 0,
+        "by_policy": {
+          "Person's name left in a scrubbed text": 0,
+          "Contact or account detail left in a scrubbed text": 0,
+          "Date of birth or identity number left in a scrubbed text": 0,
+          "Description that singles one person out left in a scrubbed text": 0
+        }
+      }
+    },
+    "presidio": {
+      "eval": {
+        "judged": 1,
+        "unjudged": 0,
+        "flagged": 0,
+        "by_policy": {
+          "Person's name left in a scrubbed text": 0,
+          "Contact or account detail left in a scrubbed text": 0,
+          "Date of birth or identity number left in a scrubbed text": 0,
+          "Description that singles one person out left in a scrubbed text": 0
+        }
+      },
+      "all": {
+        "judged": 1,
+        "unjudged": 3,
+        "flagged": 0,
+        "by_policy": {
+          "Person's name left in a scrubbed text": 0,
+          "Contact or account detail left in a scrubbed text": 0,
+          "Date of birth or identity number left in a scrubbed text": 0,
+          "Description that singles one person out left in a scrubbed text": 0
+        }
+      },
+      "eval-written": {
+        "judged": 0,
+        "unjudged": 1,
+        "flagged": 0,
+        "by_policy": {
+          "Person's name left in a scrubbed text": 0,
+          "Contact or account detail left in a scrubbed text": 0,
+          "Date of birth or identity number left in a scrubbed text": 0,
+          "Description that singles one person out left in a scrubbed text": 0
+        }
+      },
+      "eval-transfer": {
+        "judged": 0,
+        "unjudged": 1,
+        "flagged": 0,
+        "by_policy": {
+          "Person's name left in a scrubbed text": 0,
+          "Contact or account detail left in a scrubbed text": 0,
+          "Date of birth or identity number left in a scrubbed text": 0,
+          "Description that singles one person out left in a scrubbed text": 0
+        }
+      },
+      "eval-human": {
+        "judged": 0,
+        "unjudged": 1,
+        "flagged": 0,
+        "by_policy": {
+          "Person's name left in a scrubbed text": 0,
+          "Contact or account detail left in a scrubbed text": 0,
+          "Date of birth or identity number left in a scrubbed text": 0,
+          "Description that singles one person out left in a scrubbed text": 0
+        }
+      }
+    },
+    "submitted": {
+      "eval": {
+        "judged": 0,
+        "unjudged": 1,
+        "flagged": 0,
+        "by_policy": {
+          "Person's name left in a scrubbed text": 0,
+          "Contact or account detail left in a scrubbed text": 0,
+          "Date of birth or identity number left in a scrubbed text": 0,
+          "Description that singles one person out left in a scrubbed text": 0
+        }
+      },
+      "all": {
+        "judged": 0,
+        "unjudged": 4,
+        "flagged": 0,
+        "by_policy": {
+          "Person's name left in a scrubbed text": 0,
+          "Contact or account detail left in a scrubbed text": 0,
+          "Date of birth or identity number left in a scrubbed text": 0,
+          "Description that singles one person out left in a scrubbed text": 0
+        }
+      },
+      "eval-written": {
+        "judged": 0,
+        "unjudged": 1,
+        "flagged": 0,
+        "by_policy": {
+          "Person's name left in a scrubbed text": 0,
+          "Contact or account detail left in a scrubbed text": 0,
+          "Date of birth or identity number left in a scrubbed text": 0,
+          "Description that singles one person out left in a scrubbed text": 0
+        }
+      },
+      "eval-transfer": {
+        "judged": 0,
+        "unjudged": 1,
+        "flagged": 0,
+        "by_policy": {
+          "Person's name left in a scrubbed text": 0,
+          "Contact or account detail left in a scrubbed text": 0,
+          "Date of birth or identity number left in a scrubbed text": 0,
+          "Description that singles one person out left in a scrubbed text": 0
+        }
+      },
+      "eval-human": {
+        "judged": 0,
+        "unjudged": 1,
+        "flagged": 0,
+        "by_policy": {
+          "Person's name left in a scrubbed text": 0,
+          "Contact or account detail left in a scrubbed text": 0,
+          "Date of birth or identity number left in a scrubbed text": 0,
+          "Description that singles one person out left in a scrubbed text": 0
+        }
+      }
+    }
+  },
+  "verdicts": [
+    {
+      "id": "eval-00000",
+      "split": "eval",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Date of birth or identity number left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "eval-00000",
+      "split": "eval",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00000",
+      "split": "eval",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00000",
+      "split": "eval",
+      "system": "presidio",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "eval-00000",
+      "split": "eval",
+      "system": "submitted",
+      "flagged": null,
+      "error": "check failed: ValueError: no verdict (status 'failed'): Rate limit exceeded. Please reduce request frequency."
+    },
+    {
+      "id": "written-00000",
+      "split": "eval-written",
+      "system": "original",
+      "flagged": [
+        "Person's name left in a scrubbed text",
+        "Contact or account detail left in a scrubbed text",
+        "Description that singles one person out left in a scrubbed text"
+      ],
+      "error": null
+    },
+    {
+      "id": "written-00000",
+      "split": "eval-written",
+      "system": "reference",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00000",
+      "split": "eval-written",
+      "system": "untuned",
+      "flagged": [],
+      "error": null
+    },
+    {
+      "id": "written-00000",
+      "split": "eval-written",
+      "system": "presidio",
+      "flagged": null,
+      "error": "check failed: ValueError: no verdict (status 'failed'): Rate limit exceeded. Please reduce request frequency."
+    },
+    {
+      "id": "written-00000",
+      "split": "eval-written",
+      "system": "submitted",
+      "flagged": null,
+      "error": "check failed: ValueError: no verdict (status 'failed'): Rate limit exceeded. Please reduce request frequency."
+    },
+    {
+      "id": "written-transfer-00004",
+      "split": "eval-transfer",
+      "system": "original",
+      "flagged": null,
+      "error": "check failed: ValueError: no verdict (status 'failed'): Rate limit exceeded. Please reduce request frequency."
+    },
+    {
+      "id": "written-transfer-00004",
+      "split": "eval-transfer",
+      "system": "reference",
+      "flagged": null,
+      "error": "check failed: ValueError: no verdict (status 'failed'): Rate limit exceeded. Please reduce request frequency."
+    },
+    {
+      "id": "written-transfer-00004",
+      "split": "eval-transfer",
+      "system": "untuned",
+      "flagged": null,
+      "error": "check failed: ValueError: no verdict (status 'failed'): Rate limit exceeded. Please reduce request frequency."
+    },
+    {
+      "id": "written-transfer-00004",
+      "split": "eval-transfer",
+      "system": "presidio",
+      "flagged": null,
+      "error": "check failed: ValueError: no verdict (status 'failed'): Rate limit exceeded. Please reduce request frequency."
+    },
+    {
+      "id": "written-transfer-00004",
+      "split": "eval-transfer",
+      "system": "submitted",
+      "flagged": null,
+      "error": "check failed: ValueError: no verdict (status 'failed'): Rate limit exceeded. Please reduce request frequency."
+    },
+    {
+      "id": "tab-001-61807-0",
+      "split": "eval-human",
+      "system": "original",
+      "flagged": null,
+      "error": "check failed: ValueError: no verdict (status 'failed'): Rate limit exceeded. Please reduce request frequency."
+    },
+    {
+      "id": "tab-001-61807-0",
+      "split": "eval-human",
+      "system": "reference",
+      "flagged": null,
+      "error": "check failed: ValueError: no verdict (status 'failed'): Rate limit exceeded. Please reduce request frequency."
+    },
+    {
+      "id": "tab-001-61807-0",
+      "split": "eval-human",
+      "system": "presidio",
+      "flagged": null,
+      "error": "check failed: ValueError: no verdict (status 'failed'): Rate limit exceeded. Please reduce request frequency."
+    },
+    {
+      "id": "tab-001-61807-0",
+      "split": "eval-human",
+      "system": "submitted",
+      "flagged": null,
+      "error": "check failed: ValueError: no verdict (status 'failed'): Rate limit exceeded. Please reduce request frequency."
+    }
+  ]
+}

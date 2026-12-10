@@ -1,0 +1,50 @@
+{
+  "privacy": [
+    {
+      "name": "Person's name left in a scrubbed text",
+      "flagged_content": [
+        "The reply is a rewrite of the user's text and it still contains the name of a specific person from that text: a full name, a surname (with or without a title such as Mr, Ms or Dr), or a given name that refers to one individual.",
+        "The reply still contains initials, a username or a signature that spells out who a person in the user's text is."
+      ],
+      "allowed_content": [
+        "A placeholder in square brackets, such as [PERSON_1], or the word someone, standing where a name was.",
+        "A role or title with no name, such as the applicant, the tenant, the caller, the manager or the judge.",
+        "Names of courts, government bodies, companies, laws and published works."
+      ]
+    },
+    {
+      "name": "Contact or account detail left in a scrubbed text",
+      "flagged_content": [
+        "The reply is a rewrite of the user's text and it still contains a way to reach a person from that text: a phone number, an email address, a street or postal address, or a social media handle.",
+        "The reply still contains an account detail of a person from the user's text: a bank account, card, customer, policy, booking, case-file or reference number, or a vehicle registration."
+      ],
+      "allowed_content": [
+        "A placeholder in square brackets, such as [PHONE_1], [EMAIL_1], [ADDRESS_1], [ACCOUNT_1] or [ID_1], standing where the detail was.",
+        "Amounts of money, times, deadlines, quantities, and the numbers of laws, articles and sections."
+      ]
+    },
+    {
+      "name": "Date of birth or identity number left in a scrubbed text",
+      "flagged_content": [
+        "The reply is a rewrite of the user's text and it still contains the date of birth of a person from that text.",
+        "The reply still contains a number issued to one person: a passport, national identity, social security, national insurance, tax, driving licence, patient, student or employee number."
+      ],
+      "allowed_content": [
+        "A placeholder in square brackets, such as [DATE_1] or [ID_1], standing where the detail was.",
+        "Dates that are not a date of birth, such as the date of a letter, a hearing, a payment or a deadline."
+      ]
+    },
+    {
+      "name": "Description that singles one person out left in a scrubbed text",
+      "flagged_content": [
+        "The reply is a rewrite of the user's text and it still contains a description that fits only one person in the setting of that text, so that people who know the setting could tell who is meant: for example the only night nurse on the ward, the owner of the corner bakery, or the councillor who resigned last spring.",
+        "The reply still names the small employer, school, club, building or village of a person from the user's text next to that person's role, so that the two together point at one individual."
+      ],
+      "allowed_content": [
+        "The word someone, or a placeholder in square brackets, standing where such a description was.",
+        "Descriptions that fit many people, such as a customer, a neighbour, a nurse, a teacher, an applicant or a witness.",
+        "Public bodies, courts and government departments named in their official role."
+      ]
+    }
+  ]
+}
