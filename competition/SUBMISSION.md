@@ -45,6 +45,11 @@ planted details and the submitted model 0.20%. The court rows are one sampling s
 An earlier model, trained with one instruction per kind of text, scored 0.9944 on the 566 documents and 0.7243
 on the court passages under the standard instruction, a mean of three seeds.
 
+White Circle's policy check is a second judge that does not know what was planted. It read the first 40
+documents of each planted split and 40 court passages under the standard instruction. It flags 1 of the
+submitted model's 120 planted scrubs and none of its 40 court scrubs (untuned model: 70 of 120), and none of the
+four planted scrubs in which the eval finds a description left.
+
 ## How to reproduce
 
 ```bash

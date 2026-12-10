@@ -213,7 +213,8 @@ notes: >-
   only the transfer eval. The points also hold the earlier models and two offline GRPO runs on court passages
   that did not help. scrubber/README.md also reports a re-identification attack, a second human annotator as a
   reference point, a usefulness test through OpenRouter (anthropic/claude-haiku-5.5 writes questions, meta-
-  llama/llama-4-maverick answers them) and a pilot of a White Circle judge.
+  llama/llama-4-maverick answers them) and White Circle's policy check of 760 texts as a second judge
+  (scrubber/results/whitecircle-judge.json).
 # free form: anything else the judges should know free form: anything else the judges should know
 limitations: >-
   In the three splits behind the result every private detail is planted from fixed pools into a template or a
@@ -238,8 +239,14 @@ limitations: >-
   it follows the same instructions. Offline GRPO did not help on court passages: its first run broke the model
   and its second changed nothing. Leaks are found by matching known forms, so a paraphrase that still identifies
   someone can pass. The usefulness test (99.8% of 1,692 questions still answered from the scrubs of the planted
-  documents, 95.6% of 746 on court passages) asks only what the reference scrub can answer. The White Circle
-  judge ran a pilot of 7 verdicts and nothing more. English only.
+  documents, 95.6% of 746 on court passages) asks only what the reference scrub can answer. A second judge that
+  does not know what was planted, four White Circle policies checked through Halo's WhiteCircleScorer on the
+  first 40 documents of each planted split and the first 40 court test passages under the standard instruction,
+  with seed-0 scrubs, flags 1 of the submitted model's 120 planted scrubs and none of its 40 court scrubs
+  (reference scrubs 3 and 3, the untuned model 70 of 120, Presidio 112 and 7, the unchanged texts 120 and 25).
+  It flags none of the four planted scrubs in which the eval finds a description left, and none of the seven
+  court scrubs in which the eval finds something left: ages, occupations, amounts, a date and other marked
+  phrases, none of them a person's name, a contact detail or an identity number. English only.
 # free form: where it does not help free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
