@@ -603,6 +603,60 @@ modal run scrubber/modal_jobs.py::whitecircle_judge --systems systems.json --out
 
 `WHITECIRCLE_API_KEY` is read from the environment and passed to the Modal job as a secret.
 
+## Human-written text outside the courtroom: Wikipedia passages
+
+`wiki.py` builds a second human-written eval from [Re-DocRED](https://github.com/tonytan48/Re-DocRED) (MIT
+licence; the text is Wikipedia's, CC BY-SA; `data/WIKI-LICENSE.txt`): introductions of Wikipedia articles with
+the people, organisations, places and dates marked and every mention of one entity linked. `data/wiki-eval.jsonl`
+holds 250 passages of 120 to 300 words from its test file (3,703 identifiers) and `data/wiki-dev.jsonl` 250 from
+its dev file (3,719), in the row format of `data/tab-eval.jsonl`. The two files share no article, a test passage
+that shares 10% or more of its five-word sequences with a dev passage is left out, and no training text shares
+more than 3% of them with any passage; `tests/test_wiki.py` holds all three.
+
+Re-DocRED marks entities, not privacy decisions, so the masks follow a fixed rule set before any model ran:
+people (scored as direct), organisations, places and dates and years are masked; numbers and other names are
+not. Under the standard instruction, which keeps public bodies and times, most of these count against a scrub by
+design, as on the court passages; the strict rows are the ones to read.
+
+Leak rate by kind, mean of three seeds, with the same instruction and the same code as every other split. Only
+the untuned model and the regex scrubber have run; the dev split is for choosing between models, and no choice
+has used the test split.
+
+| | Dev, strict | Test, strict | Dev, standard | Test, standard |
+|---|---|---|---|---|
+| Untuned: all identifiers | 20.0% | 19.0% | 40.5% | 40.4% |
+| Untuned: people | 4.4% | 4.5% | 12.0% | 9.1% |
+| Untuned: dates and years | 8.6% | 7.8% | 43.3% | 45.8% |
+| Untuned: places | 26.5% | 25.8% | 45.4% | 47.8% |
+| Untuned: organisations | 39.2% | 37.3% | 58.4% | 55.0% |
+| Untuned: text preservation | 92.8% | 92.5% | 96.2% | 96.0% |
+| Untuned: reward | 0.586 | 0.595 | 0.369 | 0.374 |
+| `regex`: all identifiers | 99.4% | 99.6% | | |
+| `regex`: reward | 0.001 | 0.001 | | |
+
+Per seed the untuned reward is 0.5866, 0.5849 and 0.5863 on dev and 0.5978, 0.5936 and 0.5930 on test under the
+strict instruction, and 0.3695, 0.3640 and 0.3717 on dev and 0.3703, 0.3779 and 0.3716 on test under the
+standard one. One H100 on Modal in `halo:hopper-1.3.0`, all four splits in one pass at batch 64. Reports:
+`results/wiki-base.json`, `results/wiki-regex-dev.json` and `results/wiki-regex-eval.json`.
+
+Limits:
+
+- Re-DocRED does not mark every name in a passage. A scrub that masks an unmarked name loses text preservation
+  and reward for it, so the leak rate over marked identifiers is the number to read here, and the reward
+  understates a thorough scrubber.
+- The masking rule is this eval's own, not an annotator's judgement of risk: it masks a country as readily as a
+  village, and it never asks for a number.
+- The subjects are people and things with a Wikipedia article. No passage is about a private person.
+- The source files are tokenised; `join_tokens` puts the text back together by rule, so spacing around quotes
+  and dashes can differ from the article.
+
+```bash
+python -m scrubber.wiki --source dev_revised.json --split dev --skip train_revised.json test_revised.json
+python -m scrubber.wiki --source test_revised.json --split eval --skip train_revised.json dev_revised.json
+python -m scrubber.run_eval --model <model> --splits dev-wiki-strict,dev-wiki --seeds 0
+python -m scrubber.run_eval --model <model> --splits dev-wiki-strict,eval-wiki-strict,dev-wiki,eval-wiki
+```
+
 ## The documents
 
 Each document is an email, a medical note, a contract clause, a support chat or an HR note, put together from
