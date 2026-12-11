@@ -1,12 +1,15 @@
 """The no-shortlist attack reads guesses line by line and counts a person as named only when a guess fits them."""
 
 import json
+from pathlib import Path
 
 import pytest
 
+from scrubber.baselines import read_jsonl
 from scrubber.generate import generate_human
 from scrubber.recall_attack import (
     GUESSES,
+    SPLITS,
     build_prompt,
     build_reports,
     format_table,
@@ -165,3 +168,16 @@ def test_reports_have_one_entry_per_system_and_a_control_for_the_reference() -> 
     reports = build_reports({"dev-wiki-strict": rows}, {"reference": held, "another": held})
     assert list(reports["dev-wiki-strict"]) == ["reference", "reference, another text's guesses", "another"]
     assert len(format_table(reports).splitlines()) == 4
+
+
+@pytest.mark.parametrize("name", ["recall-dev"])
+def test_the_saved_replies_give_the_saved_report(name: str) -> None:
+    results = Path(__file__).parent.parent / "results"
+    saved = read_jsonl(results / f"{name}.replies.jsonl")
+    systems: dict[str, dict] = {}
+    for row in saved:
+        held = systems.setdefault(row["system"], {"texts": {}, "replies": {}})
+        held["texts"][row["id"]], held["replies"][row["id"]] = row["text"], row["reply"]
+    splits = {split: SPLITS[split]() for split in dict.fromkeys(row["split"] for row in saved)}
+    report = json.loads((results / f"{name}.json").read_text(encoding="utf-8"))
+    assert build_reports(splits, systems) == report["reports"]
