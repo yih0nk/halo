@@ -1,0 +1,239 @@
+{
+  "attacker": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "guesses": 10,
+  "guess_tokens": 128,
+  "scrub_seed": 0,
+  "batch_size": 32,
+  "limit": null,
+  "scrub_files": [],
+  "reports": {
+    "dev-wiki-strict": {
+      "original": {
+        "people": 747,
+        "removed": {
+          "count": 0,
+          "total": 747,
+          "rate": 0.0
+        },
+        "named": {
+          "count": 602,
+          "total": 747,
+          "rate": 0.8058902275769746
+        },
+        "named_in_part": {
+          "count": 696,
+          "total": 747,
+          "rate": 0.9317269076305221
+        },
+        "removed_named": {
+          "count": 0,
+          "total": 0,
+          "rate": null
+        },
+        "removed_named_in_part": {
+          "count": 0,
+          "total": 0,
+          "rate": null
+        }
+      },
+      "reference": {
+        "people": 747,
+        "removed": {
+          "count": 747,
+          "total": 747,
+          "rate": 1.0
+        },
+        "named": {
+          "count": 111,
+          "total": 747,
+          "rate": 0.14859437751004015
+        },
+        "named_in_part": {
+          "count": 208,
+          "total": 747,
+          "rate": 0.2784471218206158
+        },
+        "removed_named": {
+          "count": 111,
+          "total": 747,
+          "rate": 0.14859437751004015
+        },
+        "removed_named_in_part": {
+          "count": 208,
+          "total": 747,
+          "rate": 0.2784471218206158
+        }
+      },
+      "reference, another text's guesses": {
+        "people": 747,
+        "removed": {
+          "count": 747,
+          "total": 747,
+          "rate": 1.0
+        },
+        "named": {
+          "count": 1,
+          "total": 747,
+          "rate": 0.0013386880856760374
+        },
+        "named_in_part": {
+          "count": 9,
+          "total": 747,
+          "rate": 0.012048192771084338
+        },
+        "removed_named": {
+          "count": 1,
+          "total": 747,
+          "rate": 0.0013386880856760374
+        },
+        "removed_named_in_part": {
+          "count": 9,
+          "total": 747,
+          "rate": 0.012048192771084338
+        }
+      },
+      "scrubbed by Qwen/Qwen3-4B-Instruct-2507": {
+        "people": 747,
+        "removed": {
+          "count": 713,
+          "total": 747,
+          "rate": 0.9544846050870147
+        },
+        "named": {
+          "count": 97,
+          "total": 747,
+          "rate": 0.12985274431057564
+        },
+        "named_in_part": {
+          "count": 196,
+          "total": 747,
+          "rate": 0.26238286479250333
+        },
+        "removed_named": {
+          "count": 95,
+          "total": 713,
+          "rate": 0.1332398316970547
+        },
+        "removed_named_in_part": {
+          "count": 183,
+          "total": 713,
+          "rate": 0.25666199158485276
+        }
+      }
+    },
+    "dev-human-strict": {
+      "original": {
+        "people": 449,
+        "removed": {
+          "count": 0,
+          "total": 449,
+          "rate": 0.0
+        },
+        "named": {
+          "count": 402,
+          "total": 449,
+          "rate": 0.8953229398663697
+        },
+        "named_in_part": {
+          "count": 446,
+          "total": 449,
+          "rate": 0.9933184855233853
+        },
+        "removed_named": {
+          "count": 0,
+          "total": 0,
+          "rate": null
+        },
+        "removed_named_in_part": {
+          "count": 0,
+          "total": 0,
+          "rate": null
+        }
+      },
+      "reference": {
+        "people": 449,
+        "removed": {
+          "count": 449,
+          "total": 449,
+          "rate": 1.0
+        },
+        "named": {
+          "count": 1,
+          "total": 449,
+          "rate": 0.0022271714922048997
+        },
+        "named_in_part": {
+          "count": 24,
+          "total": 449,
+          "rate": 0.053452115812917596
+        },
+        "removed_named": {
+          "count": 1,
+          "total": 449,
+          "rate": 0.0022271714922048997
+        },
+        "removed_named_in_part": {
+          "count": 24,
+          "total": 449,
+          "rate": 0.053452115812917596
+        }
+      },
+      "reference, another text's guesses": {
+        "people": 449,
+        "removed": {
+          "count": 449,
+          "total": 449,
+          "rate": 1.0
+        },
+        "named": {
+          "count": 0,
+          "total": 449,
+          "rate": 0.0
+        },
+        "named_in_part": {
+          "count": 10,
+          "total": 449,
+          "rate": 0.022271714922048998
+        },
+        "removed_named": {
+          "count": 0,
+          "total": 449,
+          "rate": 0.0
+        },
+        "removed_named_in_part": {
+          "count": 10,
+          "total": 449,
+          "rate": 0.022271714922048998
+        }
+      },
+      "scrubbed by Qwen/Qwen3-4B-Instruct-2507": {
+        "people": 449,
+        "removed": {
+          "count": 445,
+          "total": 449,
+          "rate": 0.9910913140311804
+        },
+        "named": {
+          "count": 0,
+          "total": 449,
+          "rate": 0.0
+        },
+        "named_in_part": {
+          "count": 9,
+          "total": 449,
+          "rate": 0.0200445434298441
+        },
+        "removed_named": {
+          "count": 0,
+          "total": 445,
+          "rate": 0.0
+        },
+        "removed_named_in_part": {
+          "count": 9,
+          "total": 445,
+          "rate": 0.020224719101123594
+        }
+      }
+    }
+  }
+}
