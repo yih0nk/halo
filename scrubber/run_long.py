@@ -20,6 +20,7 @@ def main() -> None:
     parser.add_argument("--seeds", default="0,1,2", help="sampling seeds, separated by commas")
     parser.add_argument("--splits", default="dev-long,dev-long-wiki-strict", help="long splits to score")
     parser.add_argument("--piece-words", type=int, default=PIECE_WORDS, help="the most words in a piece")
+    parser.add_argument("--whole-tokens", type=int, default=WHOLE_TOKENS, help="new tokens for a whole document")
     parser.add_argument("--limit", type=int, help="only the first N documents of each split")
     parser.add_argument("--batch-size", type=int, default=64, help="pieces per batch; whole documents use a quarter")
     parser.add_argument("--json", type=Path, help="also write every report as JSON to this path")
@@ -33,7 +34,7 @@ def main() -> None:
     written = []
     for seed in (int(seed) for seed in args.seeds.split(",")):
         whole = generate_outputs(
-            tokenizer, model, rows, seed, max_new_tokens=WHOLE_TOKENS, batch_size=max(1, args.batch_size // 4)
+            tokenizer, model, rows, seed, max_new_tokens=args.whole_tokens, batch_size=max(1, args.batch_size // 4)
         )
         scrubs = {
             "whole": {item["id"]: item["output"] for item in whole},
@@ -49,7 +50,8 @@ def main() -> None:
                 reports[name][mode][seed] = summarize(split, scrubs[mode])
     if args.json:
         args.json.parent.mkdir(parents=True, exist_ok=True)
-        report = {"model": args.model, "piece_words": args.piece_words, "reports": reports}
+        report = {"model": args.model, "piece_words": args.piece_words, "whole_tokens": args.whole_tokens}
+        report["reports"] = reports
         args.json.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     if args.scrubs:
         args.scrubs.parent.mkdir(parents=True, exist_ok=True)
