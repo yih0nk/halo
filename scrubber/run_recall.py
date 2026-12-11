@@ -10,8 +10,7 @@ import torch
 
 from scrubber.baselines import read_jsonl, scrub_regex
 from scrubber.infer import generate_outputs, load_model
-from scrubber.recall_attack import GUESSES, build_prompt, shift_replies, summarize_attack
-from scrubber.run_eval import build_eval_splits
+from scrubber.recall_attack import GUESSES, SPLITS, build_prompt, build_reports, format_table
 
 ATTACKER = "Qwen/Qwen3-30B-A3B-Instruct-2507"
 DEV_SPLITS = "dev-wiki-strict,dev-human-strict"
@@ -36,13 +35,11 @@ def read_scrubs(path: Path) -> dict[str, str]:
 def scrub_with(model_id: str, rows: list[dict], batch_size: int) -> dict[str, str]:
     """Scrub the rows with a model under each row's own instruction, then free the GPU for the attacker."""
     tokenizer, model = load_model(model_id)
-    scrubs = {
-        row["id"]: row["output"] for row in generate_outputs(tokenizer, model, rows, SCRUB_SEED, batch_size=batch_size)
-    }
+    produced = generate_outputs(tokenizer, model, rows, SCRUB_SEED, batch_size=batch_size)
     del model
     gc.collect()
     torch.cuda.empty_cache()
-    return scrubs
+    return {row["id"]: row["output"] for row in produced}
 
 
 def ask_attacker(tokenizer, model, texts: dict[str, str], batch_size: int) -> dict[str, str]:
@@ -55,27 +52,10 @@ def ask_attacker(tokenizer, model, texts: dict[str, str], batch_size: int) -> di
     return {row["id"]: row["output"] for row in replies}
 
 
-def format_table(reports: dict) -> str:
-    """One line per split and system: people, share removed, and share named of all and of the removed."""
-    header = f"{'split':<22}{'text':<34}{'people':>7}{'removed':>9}{'named':>8}{'in part':>9}{'removed, named':>16}{'in part':>9}"
-    lines = [header]
-    for split, by_system in reports.items():
-        for system, report in by_system.items():
-            cells = [
-                report[key]["rate"]
-                for key in ("removed", "named", "named_in_part", "removed_named", "removed_named_in_part")
-            ]
-            shown = ["     n/a" if rate is None else f"{100 * rate:>7.1f}%" for rate in cells]
-            lines.append(
-                f"{split:<22}{system:<34}{report['people']:>7}{shown[0]:>9}{shown[1]:>8}{shown[2]:>9}{shown[3]:>16}{shown[4]:>9}"
-            )
-    return "\n".join(lines) + "\n"
-
-
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--attacker", default=ATTACKER, help="Hub id or local path of the model that guesses")
-    parser.add_argument("--splits", default=DEV_SPLITS, help="splits run_eval knows, separated by commas")
+    parser.add_argument("--splits", default=DEV_SPLITS, help=f"separated by commas, from: {', '.join(SPLITS)}")
     parser.add_argument("--scrub-with", nargs="*", default=[], help="models whose seed-0 scrubs are attacked")
     parser.add_argument("--scrubs", nargs="*", default=[], help="NAME=PATH of a file written by run_eval --scrubs")
     parser.add_argument("--limit", type=int, help="only the first N documents of each split")
@@ -83,45 +63,53 @@ def main() -> None:
     parser.add_argument("--json", type=Path, required=True, help="write the report to this path")
     parser.add_argument("--replies", type=Path, help="also write every text and reply as JSON lines to this path")
     args = parser.parse_args()
-    names = args.splits.split(",")
-    splits = {name: rows[: args.limit] for name, rows in build_eval_splits(0).items() if name in names}
+    splits = {name: SPLITS[name]()[: args.limit] for name in args.splits.split(",")}
     everything = [row for rows in splits.values() for row in rows]
-    systems = builtin_systems(everything)
-    for model_id in args.scrub_with:
-        systems[f"scrubbed by {model_id}"] = scrub_with(model_id, everything, 4 * args.batch_size)
+    texts = builtin_systems(everything)
     for named in args.scrubs:
         name, _, path = named.partition("=")
-        systems[name] = read_scrubs(Path(path))
+        if not path or name in texts:
+            raise SystemExit(f"--scrubs takes NAME=PATH with a name not in use, got {named!r}")
+        texts[name] = read_scrubs(Path(path))
+        absent = [row["id"] for row in everything if row["id"] not in texts[name]]
+        if absent:
+            raise SystemExit(f"{path} has no seed-{SCRUB_SEED} scrub for {len(absent)} documents, such as {absent[0]}")
+    for model_id in args.scrub_with:
+        texts[f"scrubbed by {model_id}"] = scrub_with(model_id, everything, 4 * args.batch_size)
     tokenizer, model = load_model(args.attacker)
-    reports: dict[str, dict] = {name: {} for name in splits}
-    written = []
-    for system, texts in systems.items():
-        texts = {row["id"]: texts.get(row["id"]) or "" for row in everything}
-        replies = ask_attacker(tokenizer, model, texts, args.batch_size)
-        for name, rows in splits.items():
-            reports[name][system] = summarize_attack(rows, texts, replies)
-            if system == "reference":
-                reports[name]["reference, another text's guesses"] = summarize_attack(
-                    rows, texts, shift_replies(rows, replies)
-                )
-            written += [
-                {
-                    "split": name,
-                    "system": system,
-                    "id": row["id"],
-                    "text": texts[row["id"]],
-                    "reply": replies[row["id"]],
-                }
-                for row in rows
-            ]
-    report = {"attacker": args.attacker, "guesses": GUESSES, "scrub_seed": SCRUB_SEED, "reports": reports}
+    systems = {
+        name: {"texts": held, "replies": ask_attacker(tokenizer, model, held, args.batch_size)}
+        for name, held in texts.items()
+    }
+    reports = build_reports(splits, systems)
+    report = {
+        "attacker": args.attacker,
+        "guesses": GUESSES,
+        "guess_tokens": GUESS_TOKENS,
+        "scrub_seed": SCRUB_SEED,
+        "batch_size": args.batch_size,
+        "limit": args.limit,
+        "scrub_files": args.scrubs,
+        "reports": reports,
+    }
     args.json.parent.mkdir(parents=True, exist_ok=True)
     args.json.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     if args.replies:
+        written = [
+            {
+                "split": split,
+                "system": name,
+                "id": row["id"],
+                "text": held["texts"][row["id"]],
+                "reply": held["replies"][row["id"]],
+            }
+            for name, held in systems.items()
+            for split, rows in splits.items()
+            for row in rows
+        ]
+        lines = "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in written)
         args.replies.parent.mkdir(parents=True, exist_ok=True)
-        args.replies.write_text(
-            "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in written), encoding="utf-8"
-        )
+        args.replies.write_text(lines, encoding="utf-8")
     sys.stdout.write(format_table(reports))
 
 
