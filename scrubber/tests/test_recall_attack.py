@@ -2,14 +2,20 @@
 
 import json
 
+import pytest
+
+from scrubber.generate import generate_human
 from scrubber.recall_attack import (
     GUESSES,
     build_prompt,
+    build_reports,
+    format_table,
     parse_guesses,
     people,
     score_document,
     score_person,
     shift_replies,
+    source_of,
     summarize_attack,
 )
 from scrubber.wiki import generate_wiki
@@ -86,3 +92,76 @@ def test_guesses_from_another_text_name_fewer_people() -> None:
     assert shifted[rows[0]["id"]] == names[rows[1]["id"]] and shifted[rows[-1]["id"]] == names[rows[0]["id"]]
     own, other = summarize_attack(rows, scrubs, names), summarize_attack(rows, scrubs, shifted)
     assert other["named_in_part"]["count"] < own["named_in_part"]["count"] / 4
+
+
+def test_a_remark_a_label_or_a_list_on_the_line_still_gives_the_name() -> None:
+    person = {"id": "E1", "type": "direct PERSON", "surfaces": ["John Smith"]}
+    for line in (
+        "John Smith (the applicant)",
+        "[PERSON_1]: John Smith",
+        "John Smith - composer",
+        "Smith, John",
+        "(1) John Smith",
+        "President John Smith Jr.",
+        "Ada Lovelace, John Smith; Mary Somerville",
+        "<think>who could it be</think>\nHere are my guesses:\nJohn Smith",
+    ):
+        assert score_person(person, parse_guesses(line)) == (True, True), line
+
+
+def test_an_opening_line_does_not_use_up_a_guess() -> None:
+    reply = "Here are the names:\n" + "\n".join(f"Person {number}" for number in range(GUESSES))
+    assert parse_guesses(reply)[-1] == f"Person {GUESSES - 1}"
+
+
+def test_folded_letters_joined_names_and_short_whole_names_match() -> None:
+    def named(surface: str, guess: str) -> tuple[bool, bool]:
+        return score_person({"id": "E1", "type": "quasi PERSON", "surfaces": [surface]}, [guess])
+
+    assert named("Mr K. Yıldırım", "Kemal Yildirim") == (False, True)
+    assert named("Piłsudski", "Jozef Pilsudski") == (False, True)
+    assert named("Zoë Brontë", "Zoe Bronte") == (True, True)
+    assert named("O'Brien", "OBrien") == (True, True)
+    assert named("Mr Li", "Li Wei") == (False, True)
+    assert named("Mr J. Mackenzie", "J. Polat") == (False, False)
+
+
+def test_people_marked_as_quasi_identifiers_are_counted_in_court_text() -> None:
+    truths = [json.loads(row["answer"]) for row in generate_human(strict=True, dev=True)]
+    kinds = {person["type"] for truth in truths for person in people(truth)}
+    assert kinds == {"direct PERSON", "quasi PERSON"}
+
+
+def test_named_among_the_removed_leaves_out_people_the_scrub_kept() -> None:
+    row = next(row for row in generate_wiki(strict=True, dev=True)[:20] if len(people(json.loads(row["answer"]))) > 1)
+    truth = json.loads(row["answer"])
+    first, second = people(truth)[:2]
+    scrub = row["gold"].replace(first["placeholder"], first["surfaces"][0])
+    report = summarize_attack([row], {row["id"]: scrub}, {row["id"]: first["surfaces"][0]})
+    assert report["named"]["count"] >= 1
+    assert report["removed"]["count"] == report["people"] - 1
+    assert report["removed_named"]["count"] == report["named"]["count"] - 1
+
+
+def test_a_document_without_a_scrub_is_an_error() -> None:
+    rows = generate_wiki(strict=True, dev=True)[:2]
+    with pytest.raises(KeyError):
+        summarize_attack(rows, {rows[0]["id"]: rows[0]["gold"]}, {})
+
+
+def test_the_control_never_pairs_two_passages_of_one_case() -> None:
+    rows = generate_human(strict=True, dev=True)
+    assert source_of("strict-tab-001-83927-1877") == source_of("strict-tab-001-83927-0") == "strict-tab-001-83927"
+    assert source_of("strict-wiki-dev-0003") == "strict-wiki-dev-0003"
+    assert len({source_of(row["id"]) for row in rows}) < len(rows)
+    shifted = shift_replies(rows, {row["id"]: row["id"] for row in rows})
+    assert all(source_of(other) != source_of(doc_id) for doc_id, other in shifted.items())
+    assert shift_replies(rows[:1], {rows[0]["id"]: "a name"}) == {rows[0]["id"]: ""}
+
+
+def test_reports_have_one_entry_per_system_and_a_control_for_the_reference() -> None:
+    rows = generate_wiki(strict=True, dev=True)[:10]
+    held = {"texts": {row["id"]: row["gold"] for row in rows}, "replies": {row["id"]: "John Smith" for row in rows}}
+    reports = build_reports({"dev-wiki-strict": rows}, {"reference": held, "another": held})
+    assert list(reports["dev-wiki-strict"]) == ["reference", "reference, another text's guesses", "another"]
+    assert len(format_table(reports).splitlines()) == 4
