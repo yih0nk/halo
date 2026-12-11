@@ -435,32 +435,32 @@ Development passages, seed 0:
 | Two-instruction model | standard | 6.8% | 3.6% | 27.8% | 96.9% | 0.852 |
 
 The standard instruction has its own development split, `dev-human`, written for this model; the combined
-model was not run on it. Test passages, seed 0 in every row:
+model was not run on it. Test passages, mean of seeds 0, 1 and 2 in every row:
 
 | Model | Instruction | All 1,863 | Direct | Dates | Bodies, places, nationality, quantities | Text preservation | Reward |
 |---|---|---|---|---|---|---|---|
-| Untuned | standard | 22.4% | 25.3% | 19.0% | 49.9% | 97.9% | 0.646 |
-| Combined model | standard | 17.6% | 0.0% | 22.3% | 37.9% | 97.7% | 0.726 |
-| Two-instruction model | standard | 6.5% | 0.0% | 2.8% | 25.3% | 96.6% | 0.870 |
-| Untuned | strict | 8.3% | 0.4% | 3.5% | 33.0% | 94.6% | 0.812 |
-| Combined model | strict | 4.0% | 0.4% | 1.6% | 15.5% | 96.2% | 0.898 |
-| Two-instruction model | strict | 4.0% | 0.4% | 1.2% | 16.6% | 95.8% | 0.894 |
+| Untuned | standard | 22.5% | 25.8% | 19.7% | 49.1% | 97.9% | 0.645 |
+| Combined model | standard | 17.5% | 0.1% | 23.0% | 36.1% | 97.7% | 0.724 |
+| Two-instruction model | standard | 6.8% | 0.1% | 3.6% | 25.0% | 96.5% | 0.865 |
+| Untuned | strict | 8.4% | 0.4% | 3.4% | 33.7% | 94.6% | 0.810 |
+| Combined model | strict | 4.0% | 0.1% | 1.6% | 16.1% | 96.1% | 0.896 |
+| Two-instruction model | strict | 4.0% | 0.2% | 1.3% | 16.4% | 95.9% | 0.895 |
 
-Under the standard instruction the two-instruction model leaves 121 of the 1,863 identifiers where the combined
-model leaves 327, and the reward goes from 0.726 to 0.870. Under the strict instruction the two models are one
-identifier apart (75 and 74), inside the combined model's own range over three seeds (74 to 77). The
-two-instruction model was sampled on one seed on the court splits. Of the 121 it leaves under the standard
-instruction, 27 are quantities, which that instruction keeps and the benchmark counts, and 23 are dates.
+Under the standard instruction the two-instruction model leaves 121, 128 and 130 of the 1,863 identifiers on
+the three seeds, and the combined model 327, 332 and 319. The reward goes from 0.724 to 0.865.
+Under the strict instruction the two models leave 75, 74 and 74 against 74, 75 and 77. Of the identifiers the
+two-instruction model leaves under the standard instruction, 25 to 27 on each seed are quantities, which that
+instruction keeps and the benchmark counts, and 23 to 35 are dates.
 
 The 92 test passages that share less than 20% of their text with training (`overlap.py`, with `--standard` for
-the standard instruction) are the hard ones:
+the standard instruction) are the hard ones, three seeds:
 
 | Model | Instruction | Leak rate | Reward |
 |---|---|---|---|
-| Combined model, three seeds | standard | 29.2% | 0.550 |
-| Two-instruction model, seed 0 | standard | 12.2% | 0.763 |
-| Combined model, three seeds | strict | 6.9% | 0.822 |
-| Two-instruction model, seed 0 | strict | 6.6% | 0.823 |
+| Combined model | standard | 29.2% | 0.550 |
+| Two-instruction model | standard | 12.7% | 0.755 |
+| Combined model | strict | 6.9% | 0.822 |
+| Two-instruction model | strict | 6.6% | 0.823 |
 
 The planted documents, the default command, three seeds:
 
@@ -479,19 +479,19 @@ shared instruction or the spread between two runs caused it. The attack reads th
 scrubs, 32.5% and 32.7%.
 
 The two-instruction model is the submitted one. It gives up 0.0014 of reward on the planted documents, and on
-court text the leak rate under the standard instruction is 2.5 points above the one under the strict
-instruction, where the combined model's was 13.6 points above.
+court text the leak rate under the standard instruction is 2.8 points above the one under the strict
+instruction, where the combined model's was 13.5 points above.
 
 ```bash
 python -m scrubber.generate                                # also writes train-sft-both.jsonl and dev-human.jsonl
 modal run scrubber/modal_jobs.py::train --config sft-both.yaml --name sft-both
 python -m scrubber.run_eval --model <model> --splits dev-human,dev-human-strict --seeds 0
-python -m scrubber.run_eval --model <model> --splits eval-human,eval-human-strict --seeds 0 --scrubs scrubs.jsonl
+python -m scrubber.run_eval --model <model> --splits eval-human,eval-human-strict --scrubs scrubs.jsonl
 python -m scrubber.overlap --scrubs scrubs.jsonl --standard
 ```
 
 The reports are `results/dev-both.json`, `results/sft-both.json` for the planted documents and
-`results/sft-both-court.json`. The local command that started the default command's job was stopped by its
+`results/sft-both-court.json`, which joins two runs of the court command: seed 0, then seeds 1 and 2. The local command that started the default command's job was stopped by its
 ten-minute limit after the job had saved every scrub and before its report came back, so `results/sft-both.json`
 was rebuilt from those scrubs with the call the command makes. Rebuilt the same way, the combined model's
 report equals its saved one.
@@ -508,8 +508,8 @@ the 207 test passages that have a second annotator (1,572 identifiers):
 | Untuned, strict instruction, three seeds | 8.9% | 3.9% | 32.8% | 94.6% | 0.803 |
 | Combined model, strict instruction, three seeds | 4.4% | 1.8% | 16.4% | 96.3% | 0.892 |
 | Combined model, standard instruction, three seeds | 18.4% | 25.2% | 35.0% | 97.8% | 0.713 |
-| Two-instruction model, strict instruction, seed 0 | 4.5% | 1.5% | 17.0% | 96.0% | 0.889 |
-| Two-instruction model, standard instruction, seed 0 | 7.3% | 3.2% | 26.7% | 96.8% | 0.861 |
+| Two-instruction model, strict instruction, three seeds | 4.4% | 1.6% | 16.8% | 96.1% | 0.890 |
+| Two-instruction model, standard instruction, three seeds | 7.5% | 4.0% | 26.2% | 96.7% | 0.856 |
 
 Two annotators with the same guidelines disagree on a third of the bodies, places, nationalities and quantities.
 The two-instruction model leaves less than the second annotator under either instruction, and half as much of
@@ -872,8 +872,8 @@ differ a little from the per-split tables above, which ran each split alone at b
   runs. The court-text work added six SFT runs (15 to 20 minutes each), two sampling jobs, two GRPO runs, the
   attack and Presidio jobs and their eval runs: $32.69 of metered use in all on Dec 9, all on credits. The
   two-instruction model added one SFT run (19 minutes), its eval runs, the attack on its scrubs and the
-  attack-floor run: $3.44. The five CPU jobs that hosted the White Circle judge added $0.01, which makes $36.14
-  in all, on credits.
+  attack-floor run: $3.44. The five CPU jobs that hosted the White Circle judge added $0.01 and two more court
+  seeds of the two-instruction model $0.36, which makes $36.50 in all, on credits.
 - Nebius Token Factory: the model-written documents. `deepseek-ai/DeepSeek-V4-Pro-0813` took 1,616 requests and
   returned 845 documents that passed the checks (216 for the eval, 629 for training; 176 and 454 were kept).
   `MiniMaxAI/MiniMax-M3` took 612 requests and returned 154 (90 kept, transfer eval only). Token counts were not
@@ -899,9 +899,9 @@ differ a little from the per-split tables above, which ran each split alone at b
   same instructions, wrote its training documents. Kinds, settings, jobs and keys differ; the writer's habits
   do not. The transfer split, from a second writer, is the number to read for new text: 0.967.
 - On court text the two-instruction model still leaves 25% of the bodies, places, nationalities and quantities
-  the annotators masked under the standard instruction, which keeps quantities, and 17% under the strict one.
-  On the passages that share little text with training it leaves 12.2% of all identifiers under the standard
-  instruction and 6.6% under the strict one. Its court numbers are one sampling seed.
+  the annotators masked under the standard instruction, which keeps quantities, and 16% under the strict one.
+  On the passages that share little text with training it leaves 12.7% of all identifiers under the standard
+  instruction and 6.6% under the strict one.
 - The two-instruction model scores 0.0014 less on the planted documents than the combined model and 0.0084
   less on the transfer split, from one training run of each.
 - Under the standard instruction the two-instruction model masks the dates of a case in court text, as the
