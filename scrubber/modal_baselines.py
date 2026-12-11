@@ -121,3 +121,10 @@ def retrain(config: str = "sft-both.yaml", name: str = "sft-both-rerun") -> None
     """Train `--config` again and keep the merged model on the volume as `models/<name>`; run with `--detach`."""
     call = run_training.spawn(config, name)
     sys.stdout.write(f"started {call.object_id}\n")
+
+
+@app.local_entrypoint()
+def score(name: str, model: str, arguments: str = "") -> None:
+    """Score `--model` with run_eval as a call that outlives this machine; the report waits on the volume."""
+    call = run_zero_shot.spawn(model, name, arguments.split())
+    sys.stdout.write(f"started {call.object_id}\n")
