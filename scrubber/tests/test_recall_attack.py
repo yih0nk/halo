@@ -170,7 +170,7 @@ def test_reports_have_one_entry_per_system_and_a_control_for_the_reference() -> 
     assert len(format_table(reports).splitlines()) == 4
 
 
-@pytest.mark.parametrize("name", ["recall-dev"])
+@pytest.mark.parametrize("name", ["recall-dev", "recall-eval"])
 def test_the_saved_replies_give_the_saved_report(name: str) -> None:
     results = Path(__file__).parent.parent / "results"
     saved = read_jsonl(results / f"{name}.replies.jsonl")

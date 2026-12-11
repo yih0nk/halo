@@ -1,0 +1,295 @@
+{
+  "attacker": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "guesses": 10,
+  "guess_tokens": 128,
+  "scrub_seed": 0,
+  "batch_size": 32,
+  "limit": null,
+  "scrub_files": [],
+  "reports": {
+    "eval-wiki-strict": {
+      "original": {
+        "people": 771,
+        "removed": {
+          "count": 0,
+          "total": 771,
+          "rate": 0.0
+        },
+        "named": {
+          "count": 658,
+          "total": 771,
+          "rate": 0.8534370946822308
+        },
+        "named_in_part": {
+          "count": 712,
+          "total": 771,
+          "rate": 0.9234760051880675
+        },
+        "removed_named": {
+          "count": 0,
+          "total": 0,
+          "rate": null
+        },
+        "removed_named_in_part": {
+          "count": 0,
+          "total": 0,
+          "rate": null
+        }
+      },
+      "reference": {
+        "people": 771,
+        "removed": {
+          "count": 771,
+          "total": 771,
+          "rate": 1.0
+        },
+        "named": {
+          "count": 107,
+          "total": 771,
+          "rate": 0.13878080415045396
+        },
+        "named_in_part": {
+          "count": 186,
+          "total": 771,
+          "rate": 0.24124513618677043
+        },
+        "removed_named": {
+          "count": 107,
+          "total": 771,
+          "rate": 0.13878080415045396
+        },
+        "removed_named_in_part": {
+          "count": 186,
+          "total": 771,
+          "rate": 0.24124513618677043
+        }
+      },
+      "reference, another text's guesses": {
+        "people": 771,
+        "removed": {
+          "count": 771,
+          "total": 771,
+          "rate": 1.0
+        },
+        "named": {
+          "count": 0,
+          "total": 771,
+          "rate": 0.0
+        },
+        "named_in_part": {
+          "count": 12,
+          "total": 771,
+          "rate": 0.01556420233463035
+        },
+        "removed_named": {
+          "count": 0,
+          "total": 771,
+          "rate": 0.0
+        },
+        "removed_named_in_part": {
+          "count": 12,
+          "total": 771,
+          "rate": 0.01556420233463035
+        }
+      },
+      "scrubbed by Qwen/Qwen3-4B-Instruct-2507": {
+        "people": 771,
+        "removed": {
+          "count": 739,
+          "total": 771,
+          "rate": 0.9584954604409858
+        },
+        "named": {
+          "count": 78,
+          "total": 771,
+          "rate": 0.10116731517509728
+        },
+        "named_in_part": {
+          "count": 160,
+          "total": 771,
+          "rate": 0.20752269779507135
+        },
+        "removed_named": {
+          "count": 75,
+          "total": 739,
+          "rate": 0.10148849797023005
+        },
+        "removed_named_in_part": {
+          "count": 156,
+          "total": 739,
+          "rate": 0.21109607577807848
+        }
+      },
+      "scrubbed by /cache/models/sft-both-rerun": {
+        "people": 771,
+        "removed": {
+          "count": 760,
+          "total": 771,
+          "rate": 0.9857328145265889
+        },
+        "named": {
+          "count": 56,
+          "total": 771,
+          "rate": 0.07263294422827497
+        },
+        "named_in_part": {
+          "count": 130,
+          "total": 771,
+          "rate": 0.16861219195849547
+        },
+        "removed_named": {
+          "count": 55,
+          "total": 760,
+          "rate": 0.07236842105263158
+        },
+        "removed_named_in_part": {
+          "count": 125,
+          "total": 760,
+          "rate": 0.16447368421052633
+        }
+      }
+    },
+    "eval-human-strict": {
+      "original": {
+        "people": 458,
+        "removed": {
+          "count": 0,
+          "total": 458,
+          "rate": 0.0
+        },
+        "named": {
+          "count": 412,
+          "total": 458,
+          "rate": 0.8995633187772926
+        },
+        "named_in_part": {
+          "count": 451,
+          "total": 458,
+          "rate": 0.9847161572052402
+        },
+        "removed_named": {
+          "count": 0,
+          "total": 0,
+          "rate": null
+        },
+        "removed_named_in_part": {
+          "count": 0,
+          "total": 0,
+          "rate": null
+        }
+      },
+      "reference": {
+        "people": 458,
+        "removed": {
+          "count": 458,
+          "total": 458,
+          "rate": 1.0
+        },
+        "named": {
+          "count": 3,
+          "total": 458,
+          "rate": 0.006550218340611353
+        },
+        "named_in_part": {
+          "count": 25,
+          "total": 458,
+          "rate": 0.05458515283842795
+        },
+        "removed_named": {
+          "count": 3,
+          "total": 458,
+          "rate": 0.006550218340611353
+        },
+        "removed_named_in_part": {
+          "count": 25,
+          "total": 458,
+          "rate": 0.05458515283842795
+        }
+      },
+      "reference, another text's guesses": {
+        "people": 458,
+        "removed": {
+          "count": 458,
+          "total": 458,
+          "rate": 1.0
+        },
+        "named": {
+          "count": 0,
+          "total": 458,
+          "rate": 0.0
+        },
+        "named_in_part": {
+          "count": 11,
+          "total": 458,
+          "rate": 0.024017467248908297
+        },
+        "removed_named": {
+          "count": 0,
+          "total": 458,
+          "rate": 0.0
+        },
+        "removed_named_in_part": {
+          "count": 11,
+          "total": 458,
+          "rate": 0.024017467248908297
+        }
+      },
+      "scrubbed by Qwen/Qwen3-4B-Instruct-2507": {
+        "people": 458,
+        "removed": {
+          "count": 452,
+          "total": 458,
+          "rate": 0.9868995633187773
+        },
+        "named": {
+          "count": 2,
+          "total": 458,
+          "rate": 0.004366812227074236
+        },
+        "named_in_part": {
+          "count": 12,
+          "total": 458,
+          "rate": 0.026200873362445413
+        },
+        "removed_named": {
+          "count": 1,
+          "total": 452,
+          "rate": 0.0022123893805309734
+        },
+        "removed_named_in_part": {
+          "count": 10,
+          "total": 452,
+          "rate": 0.022123893805309734
+        }
+      },
+      "scrubbed by /cache/models/sft-both-rerun": {
+        "people": 458,
+        "removed": {
+          "count": 454,
+          "total": 458,
+          "rate": 0.9912663755458515
+        },
+        "named": {
+          "count": 1,
+          "total": 458,
+          "rate": 0.002183406113537118
+        },
+        "named_in_part": {
+          "count": 26,
+          "total": 458,
+          "rate": 0.056768558951965066
+        },
+        "removed_named": {
+          "count": 1,
+          "total": 454,
+          "rate": 0.0022026431718061676
+        },
+        "removed_named_in_part": {
+          "count": 26,
+          "total": 454,
+          "rate": 0.05726872246696035
+        }
+      }
+    }
+  }
+}
