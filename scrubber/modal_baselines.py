@@ -47,6 +47,17 @@ def run_zero_shot(model: str, name: str, arguments: list[str]) -> str:
     return table
 
 
+@app.function(image=halo_image, gpu="H100", volumes={"/cache": cache}, timeout=3600, memory=65536)
+def run_long(model: str, name: str, arguments: list[str]) -> str:
+    """Score a model on the long documents, whole and in pieces, and keep `results/<name>.json` on the volume."""
+    report = Path(RESULTS_DIR) / f"{name}.json"
+    command = [sys.executable, "-m", "scrubber.run_long", "--model", model, "--json", str(report), *arguments]
+    table = subprocess.run(command, check=True, cwd=PROJECT_DIR, stdout=subprocess.PIPE, text=True).stdout
+    report.with_suffix(".txt").write_text(table, encoding="utf-8")
+    cache.commit()
+    return table
+
+
 @app.local_entrypoint()
 def zero_shot(name: str, model: str = "Qwen/Qwen3-30B-A3B-Instruct-2507", arguments: str = "") -> None:
     """Score `--model` untuned with run_eval; with `modal run --detach` the report waits on the volume."""
@@ -60,3 +71,9 @@ def gliner(out: str, splits: str = "eval,eval-written,eval-transfer,eval-human,e
     Path(out).parent.mkdir(parents=True, exist_ok=True)
     Path(out).write_text(report, encoding="utf-8")
     sys.stdout.write(table)
+
+
+@app.local_entrypoint()
+def long_documents(name: str, model: str = "Qwen/Qwen3-4B-Instruct-2507", arguments: str = "") -> None:
+    """Score `--model` on the long documents with run_long; the report waits on the volume."""
+    sys.stdout.write(run_long.remote(model, name, arguments.split()))
