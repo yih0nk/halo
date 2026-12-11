@@ -1,5 +1,6 @@
 """Modal jobs for baselines: `modal run scrubber/modal_baselines.py::gliner --out <json>`, `::zero_shot --name <name>`."""
 
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -58,6 +59,23 @@ def run_long(model: str, name: str, arguments: list[str]) -> str:
     return table
 
 
+@app.function(image=halo_image, gpu="H100", volumes={"/cache": cache}, timeout=2700, memory=32768)
+def run_training(config: str, name: str) -> str:
+    """Train a config with Halo's SFT script as modal_jobs.py does, merge the adapter and keep `models/<name>`."""
+    data, run_dir, merged = "/tmp/scrubber/data", Path(f"/cache/runs/{name}"), Path(f"/cache/models/{name}")
+    subprocess.run(
+        [sys.executable, "-m", "scrubber.generate", "--out", data, "--seed", "0"], check=True, cwd=PROJECT_DIR
+    )
+    command = [sys.executable, "scripts/training/sft.py", f"{PROJECT_DIR}/scrubber/configs/{config}"]
+    memory = {**os.environ, "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"}  # as in modal_jobs.py's image
+    subprocess.run([*command, f"--output_dir={run_dir}"], check=True, cwd="/workspace", env=memory)
+    checkpoints = sorted(run_dir.glob("checkpoint-*"), key=lambda path: int(path.name.rsplit("-", 1)[1]))
+    merge = [sys.executable, "scripts/after_training/merge_peft_adapters.py", "--adapter_dir", str(checkpoints[-1])]
+    subprocess.run([*merge, "--output_dir", str(merged)], check=True, cwd="/workspace")
+    cache.commit()
+    return str(merged)
+
+
 @app.function(image=halo_image, gpu="H100", volumes={"/cache": cache}, timeout=3600, memory=65536)
 def run_recall(name: str, arguments: list[str]) -> str:
     """Run the no-shortlist attack and keep `results/<name>.json` and every reply on the volume."""
@@ -94,4 +112,12 @@ def long_documents(name: str, model: str = "Qwen/Qwen3-4B-Instruct-2507", argume
 @app.local_entrypoint()
 def recall_attack(name: str, arguments: str = "") -> None:
     """Attack scrubs with run_recall, for example `--arguments "--scrub-with <model>"`; the report waits on the volume."""
-    sys.stdout.write(run_recall.remote(name, arguments.split()))
+    call = run_recall.spawn(name, arguments.split())  # not tied to this machine: read the report from the volume
+    sys.stdout.write(f"started {call.object_id}\n")
+
+
+@app.local_entrypoint()
+def retrain(config: str = "sft-both.yaml", name: str = "sft-both-rerun") -> None:
+    """Train `--config` again and keep the merged model on the volume as `models/<name>`; run with `--detach`."""
+    call = run_training.spawn(config, name)
+    sys.stdout.write(f"started {call.object_id}\n")

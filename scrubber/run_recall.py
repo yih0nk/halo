@@ -56,6 +56,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--attacker", default=ATTACKER, help="Hub id or local path of the model that guesses")
     parser.add_argument("--splits", default=DEV_SPLITS, help=f"separated by commas, from: {', '.join(SPLITS)}")
+    parser.add_argument("--texts", default="original,reference,regex", help="texts that need no model, to attack")
     parser.add_argument("--scrub-with", nargs="*", default=[], help="models whose seed-0 scrubs are attacked")
     parser.add_argument("--scrubs", nargs="*", default=[], help="NAME=PATH of a file written by run_eval --scrubs")
     parser.add_argument("--limit", type=int, help="only the first N documents of each split")
@@ -65,7 +66,7 @@ def main() -> None:
     args = parser.parse_args()
     splits = {name: SPLITS[name]()[: args.limit] for name in args.splits.split(",")}
     everything = [row for rows in splits.values() for row in rows]
-    texts = builtin_systems(everything)
+    texts = {name: held for name, held in builtin_systems(everything).items() if name in args.texts.split(",")}
     for named in args.scrubs:
         name, _, path = named.partition("=")
         if not path or name in texts:
