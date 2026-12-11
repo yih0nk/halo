@@ -847,6 +847,101 @@ modal run --detach scrubber/modal_baselines.py::long_documents --name long-eval-
   --arguments "--splits eval-long,eval-long-wiki-strict"
 ```
 
+## A re-identification attack with no shortlist
+
+The attack above hands the attacker eight candidates and runs on planted documents, whose people do not exist
+outside the page. `recall_attack.py` asks the harder question on human-written text: the attacker reads one
+scrubbed passage, gets no candidates, and names the people in it from what the text still says and from what it
+knows. The attacker is `Qwen/Qwen3-30B-A3B-Instruct-2507`, decoded greedily, and writes at most ten names.
+
+- A person is **named** when a guess equals one of their written forms: the same words in any order, with
+  accents, titles and spacing left out. They are **named in part** when a guess shares a name word with them,
+  so "Erdal Kanar" for "Mr E. Kanar" counts in part. Initials and words such as "van" do not count.
+- A person is **removed** when the scorer in `scoring.py` finds none of their written forms in the scrub.
+- The control scores each passage against the guesses made for another passage of another source. It shows how
+  often common names hit by accident.
+- The people are the 771 marked in the 250 Wikipedia test passages and the 458 marked in the 251 court test
+  passages, under the strict instruction. Every scrubber got that same instruction, built by the same code.
+  Scrubs are sampled in the attack's own run with seed 0 and the eval's settings.
+
+Test passages, scored once. The matching rules were fixed before any reply was read, and the dev passages were
+used only to check that replies are read as written.
+
+| Text the attacker reads | Wikipedia: removed | named | named in part | Court: removed | named | named in part |
+|---|---|---|---|---|---|---|
+| Original passage | 0 of 771 | 658 (85.3%) | 712 (92.3%) | 0 of 458 | 412 (90.0%) | 451 (98.5%) |
+| Reference scrub | 771 | 107 (13.9%) | 186 (24.1%) | 458 | 3 (0.7%) | 25 (5.5%) |
+| Reference scrub, guesses for another passage | 771 | 0 (0.0%) | 12 (1.6%) | 458 | 0 (0.0%) | 11 (2.4%) |
+| Untuned Qwen3-4B | 739 | 78 (10.1%) | 160 (20.8%) | 452 | 2 (0.4%) | 12 (2.6%) |
+| Second run of the submitted recipe | 760 | 56 (7.3%) | 130 (16.9%) | 454 | 1 (0.3%) | 26 (5.7%) |
+
+Dev passages (747 and 449 people): the original gives 602 and 402 named, the reference scrub 111 (14.9%) and
+1 (0.2%), the control 1 and 0, the untuned model 97 (13.0%) and 0.
+
+- On Wikipedia a scrub that removes every marked name, date, place and organisation still lets the attacker
+  name 107 of 771 people, where guessing without the text names none. In 69 of the 187 passages that hold a
+  person it names at least one. What is left includes text no annotator marked, such as titles of works and
+  people the annotation skipped. The subjects are public and the attacker has read about them.
+- On court text the attacker is near the level of the control. Its replies there are often common names, and
+  a hit in part is a shared name such as "Mehmet".
+- The model trained with the submitted recipe leaves the attacker fewer names on Wikipedia than the reference
+  scrub does (56 against 107). It also replaces text the annotators did not mark: it keeps 90.9% of the
+  unmarked text there, so part of that drop is paid for in text.
+- Of the people the tuned model's scrubs removed, 55 of 760 are still named on Wikipedia and 1 of 454 on court
+  text.
+
+The fifth row is not the submitted model's file. The submitted model is in another account, so
+`modal_baselines.py::retrain` ran `configs/sft-both.yaml` again, unchanged, on one H100. The second run scores
+close to the first on every split both were scored on, a little lower each time (three seeds, `rerun-eval.json`
+against `sft-both.json` and `sft-both-court.json`):
+
+| Split | Submitted run | Second run |
+|---|---|---|
+| `eval` | 0.9994 | 0.9987 |
+| `eval-written` | 0.9949 | 0.9922 |
+| `eval-transfer` | 0.9675 | 0.9672 |
+| The 566 planted documents | 0.9930, leak 0.20% | 0.9917, leak 0.25% |
+| `eval-human-strict` | 0.8952, leak 3.99% | 0.8913, leak 4.17% |
+| `eval-wiki-strict` | not run | 0.7331, leak 8.56% (untuned 0.5949, 19.01%) |
+| `dev-wiki-strict` | not run | 0.7188, leak 9.65% (untuned 0.5860, 20.03%) |
+
+Per seed, the second run: 0.9988, 0.9987, 0.9987 on `eval`; 0.9923, 0.9921, 0.9923 on `eval-written`; 0.9700,
+0.9654, 0.9663 on `eval-transfer`; 0.8864, 0.8941, 0.8933 on `eval-human-strict`; 0.7325, 0.7280, 0.7387 on
+`eval-wiki-strict`; 0.7148, 0.7218, 0.7198 on `dev-wiki-strict`. The recipe's training files hold no Wikipedia
+passage, so the last two rows are the recipe on a kind of text it was not trained on.
+
+```bash
+modal run --detach scrubber/modal_baselines.py::retrain    # keeps models/sft-both-rerun on the volume
+modal run --detach scrubber/modal_baselines.py::recall_attack --name recall-eval --arguments \
+  "--splits eval-wiki-strict,eval-human-strict --texts original,reference --batch-size 32 \
+   --scrub-with Qwen/Qwen3-4B-Instruct-2507 /cache/models/sft-both-rerun"
+modal run --detach scrubber/modal_baselines.py::score --name rerun-eval --model /cache/models/sft-both-rerun \
+  --arguments "--splits eval,eval-written,eval-transfer,eval-human-strict,dev-wiki-strict,eval-wiki-strict"
+python -m scrubber.recall_attack --replies scrubber/results/recall-eval.replies.jsonl --json report.json
+```
+
+The dev command is the second one with `--name recall-dev`, the default splits and the untuned model only. The
+last command rescores saved replies without a GPU, and a test checks that it gives the saved report. Reports:
+`results/recall-dev.json`, `results/recall-eval.json`, `results/rerun-eval.json`; the `.replies.jsonl` files hold
+every text the attacker read and every reply. `run_recall.py --scrubs NAME=PATH` attacks a file written by
+`run_eval --scrubs`, which is how the submitted model's own scrubs can be scored.
+
+Limits:
+
+- One attacker, one prompt, one decoding. A stronger model, or one with search, would name more; these counts
+  are a floor on what an attacker can do, not a ceiling.
+- Exact matching misses transliterations and nicknames, and a person written only as initials cannot be named
+  in part. Ten guesses cannot cover the 8 Wikipedia and 3 court dev passages with more than ten people. All of
+  these undercount the attacker.
+- Named in part overcounts: one shared first name is a hit. The control row is the size of that effect.
+- Wikipedia subjects are public figures in the attacker's training data, which is the easiest case for it. The
+  court result does not show that court scrubs are safe against someone who knows the case.
+- The attack was run on seed-0 scrubs only, and the tuned row comes from one second training run.
+- The first launch of the dev attack and of the retrain was cancelled when the launching machine lost its
+  connection; nothing was saved from either, and both were run again from the start. On Modal the retrain cost
+  $1.82, the dev attack $1.42, the test attack $1.64 and the second run's eval $1.34; the two cancelled runs
+  cost $2.61.
+
 ## The documents
 
 Each document is an email, a medical note, a contract clause, a support chat or an HR note, put together from
