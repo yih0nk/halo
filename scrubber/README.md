@@ -802,16 +802,32 @@ every other score here.
 Per seed the reward is 0.6836, 0.7022 and 0.6901 whole and 0.6215, 0.6210 and 0.6214 in pieces on `dev-long`,
 and 0.6097, 0.6050 and 0.6019 whole and 0.5745, 0.5720 and 0.5755 in pieces on `dev-long-wiki-strict`.
 
-For this model, at this length, pieces are worse than one request. A detail that recurs across sections has to
-be caught in every piece: in pieces the model leaves 9.0% of dates of birth, 11.6% of phone numbers and 7.2% of
-emails, against 0.7%, 3.1% and 1.0% whole. With less text around them it also rewrites fewer of the
-descriptions that single a person out. The join holds up: placeholder consistency is within 2.5 points of the
-whole-document scrub on both splits.
+The test splits, scored once with the same settings after the dev run:
+
+| | `eval-long` whole | `eval-long` in pieces | `eval-long-wiki-strict` whole | `eval-long-wiki-strict` in pieces |
+|---|---|---|---|---|
+| Reward | 0.7154 | 0.6400 | 0.6207 | 0.5729 |
+| Leak rate | 13.7% | 20.0% | 15.9% | 19.8% |
+| Direct identifiers leaked | 2.6% | 3.9% | | |
+| Indirect identifiers leaked | 64.9% | 94.2% | | |
+| Placeholder consistency | 94.8% | 92.1% | 89.1% | 91.4% |
+| Text preservation | 99.3% | 99.4% | 91.8% | 92.4% |
+| Non-private phrases kept | 74.6% | 91.6% | | |
+
+Per seed the reward is 0.7226, 0.7130 and 0.7107 whole and 0.6400, 0.6384 and 0.6416 in pieces on `eval-long`,
+and 0.6233, 0.6258 and 0.6130 whole and 0.5753, 0.5715 and 0.5718 in pieces on `eval-long-wiki-strict`.
+
+For this model, at this length, pieces are worse than one request, on dev and on test. Most of the gap on the
+case files is the descriptions that single a person out: with a whole file in view the model rewrites 26.0%
+(dev) and 35.0% (test) of them, in pieces about 5%. It rewrites more of the phrases it should keep at the same
+time. A detail that recurs across sections also has to be caught in every piece: in pieces the model leaves
+11.6% (dev) and 8.7% (test) of phone numbers, against 3.1% and 2.5% whole. On Wikipedia text, pieces leave more
+places and organisations. The join holds up: placeholder consistency is within 2.7 points of the
+whole-document scrub on all four splits.
 
 Limits:
 
-- One model, untuned, on the dev splits only. The test splits have not been scored, and the tuned models were
-  not run: they were trained on documents of at most 400 words, so the result may differ for them.
+- One model, untuned. No setting was chosen from either run. The tuned models were not run: they were trained on documents of at most 400 words, so the result may differ for them.
 - These documents fit in one request when the output budget is raised to 2,048 tokens. The comparison says
   nothing about documents too long for the model's context, where pieces are the only option.
 - The piece size of 200 words was fixed before the run and not tuned.
@@ -819,13 +835,16 @@ Limits:
   the repository has no separate dev fragments. The Wikipedia dev and test documents come from separate articles.
 - The join links people by a part of a name, so two people who share a first or last name can be merged. A
   placeholder next to another with no kept word between them cannot be traced and keeps a number of its own.
-- One H100 on Modal in `halo:hopper-1.3.0`, on a second account: $1.82. Report: `results/long-dev-base.json`.
+- One H100 on Modal in `halo:hopper-1.3.0`, on a second account: $1.85 for the dev run and $3.98 for the
+  test run. Reports: `results/long-dev-base.json` and `results/long-eval-base.json`.
 
 ```bash
 python -m scrubber.run_long --model <model> --splits dev-long,dev-long-wiki-strict
 modal run --detach scrubber/modal_baselines.py::long_documents --name long-dev-base \
   --arguments "--splits dev-long,dev-long-wiki-strict"
 modal volume get halo-scrubber-cache results/long-dev-base.json scrubber/results/long-dev-base.json
+modal run --detach scrubber/modal_baselines.py::long_documents --name long-eval-base \
+  --arguments "--splits eval-long,eval-long-wiki-strict"
 ```
 
 ## The documents
