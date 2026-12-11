@@ -765,6 +765,69 @@ modal run --detach scrubber/modal_baselines.py::zero_shot --name large-zero-shot
 modal volume get halo-scrubber-cache results/large-zero-shot.json scrubber/results/large-zero-shot.json
 ```
 
+## Long documents, scrubbed whole and in pieces
+
+Every other split holds documents of at most 400 words. `long_documents.py` builds longer ones from files already
+in the repository, and `chunking.py` scrubs a long document in pieces:
+
+- `dev-long` and `eval-long`: 100 planted case files each, under the standard instruction. A file is eight
+  sections of the five template kinds about one person, whose name, date of birth, address, phone and email
+  recur across sections; every other detail is drawn per section. 528 to 939 words, about 43 details a file.
+- `dev-long-wiki-strict` and `eval-long-wiki-strict`: 59 and 61 documents of four Wikipedia passages each, under
+  the strict instruction, from `data/wiki-dev.jsonl` and `data/wiki-eval.jsonl`. 526 to 902 words, about 58
+  identifiers a document. Entities of two passages with the same text and type count as one.
+- In pieces: the text is cut at paragraph breaks into pieces of at most 200 words (a longer paragraph at
+  sentence ends), each piece is scrubbed as its own request under the document's instruction, and the scrubs
+  are joined. Each placeholder is traced back to the text it replaced by aligning a piece with its scrub;
+  placeholders of two pieces that replaced the same text become one, and for people a part of a name links to
+  the whole name. Placeholders are then numbered again over the whole document.
+
+Joining perfect scrubs of each piece scores 0.992 to 0.996 on the four splits; pasting the same scrubs together
+without the join scores 0.74 to 0.80, because every piece numbers from 1 (`tests/test_chunking.py`).
+
+The untuned Qwen3-4B on the dev splits, seeds 0, 1 and 2, the same instruction and sampling settings in both
+columns. Whole: one request per document with 2,048 new tokens. In pieces: 768 new tokens per piece, as in
+every other score here.
+
+| | `dev-long` whole | `dev-long` in pieces | `dev-long-wiki-strict` whole | `dev-long-wiki-strict` in pieces |
+|---|---|---|---|---|
+| Reward | 0.6920 | 0.6213 | 0.6055 | 0.5740 |
+| Leak rate | 15.5% | 21.1% | 17.1% | 19.8% |
+| Direct identifiers leaked | 2.5% | 4.6% | | |
+| Indirect identifiers leaked | 74.0% | 95.4% | | |
+| Placeholder consistency | 94.1% | 91.8% | 87.8% | 90.3% |
+| Text preservation | 99.3% | 98.8% | 92.1% | 92.8% |
+| Non-private phrases kept | 80.3% | 93.1% | | |
+
+Per seed the reward is 0.6836, 0.7022 and 0.6901 whole and 0.6215, 0.6210 and 0.6214 in pieces on `dev-long`,
+and 0.6097, 0.6050 and 0.6019 whole and 0.5745, 0.5720 and 0.5755 in pieces on `dev-long-wiki-strict`.
+
+For this model, at this length, pieces are worse than one request. A detail that recurs across sections has to
+be caught in every piece: in pieces the model leaves 9.0% of dates of birth, 11.6% of phone numbers and 7.2% of
+emails, against 0.7%, 3.1% and 1.0% whole. With less text around them it also rewrites fewer of the
+descriptions that single a person out. The join holds up: placeholder consistency is within 2.5 points of the
+whole-document scrub on both splits.
+
+Limits:
+
+- One model, untuned, on the dev splits only. The test splits have not been scored, and the tuned models were
+  not run: they were trained on documents of at most 400 words, so the result may differ for them.
+- These documents fit in one request when the output budget is raised to 2,048 tokens. The comparison says
+  nothing about documents too long for the model's context, where pieces are the only option.
+- The piece size of 200 words was fixed before the run and not tuned.
+- The planted dev and test files draw their values and sections apart but use the same eval template fragments;
+  the repository has no separate dev fragments. The Wikipedia dev and test documents come from separate articles.
+- The join links people by a part of a name, so two people who share a first or last name can be merged. A
+  placeholder next to another with no kept word between them cannot be traced and keeps a number of its own.
+- One H100 on Modal in `halo:hopper-1.3.0`, on a second account: $1.82. Report: `results/long-dev-base.json`.
+
+```bash
+python -m scrubber.run_long --model <model> --splits dev-long,dev-long-wiki-strict
+modal run --detach scrubber/modal_baselines.py::long_documents --name long-dev-base \
+  --arguments "--splits dev-long,dev-long-wiki-strict"
+modal volume get halo-scrubber-cache results/long-dev-base.json scrubber/results/long-dev-base.json
+```
+
 ## The documents
 
 Each document is an email, a medical note, a contract clause, a support chat or an HR note, put together from
