@@ -47,9 +47,9 @@ description: >-
   court passages carry the standard instruction and half a strict one that asks for the benchmark's wider
   standard, so the model scrubs such text under either. The recipe holds 2% of the rows out for its evaluation
   loss. The untuned model leaks 18.3% of planted details over the 566 eval documents and the submitted model
-  0.20%. On 251 court passages from the benchmark's test cases the untuned model leaves 22.4% of the marked
-  identifiers under the standard instruction and the submitted model 6.5%; under the strict instruction 8.3%
-  and 4.0%.
+  0.20%. On 251 court passages from the benchmark's test cases the untuned model leaves 22.5% of the marked
+  identifiers under the standard instruction and the submitted model 6.8%; under the strict instruction 8.4%
+  and 4.0%, means of three seeds.
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -99,8 +99,8 @@ result:
     - {label: "submitted model, template documents (300)", baseline: 0.7791, value: 0.9994}
     - {label: "submitted model, model-written documents (176)", baseline: 0.6076, value: 0.9949}
     - {label: "submitted model, second writer, transfer (90)", baseline: 0.5879, value: 0.9675}
-    - {label: "submitted model, 251 court test passages, standard instruction, seed 0 (--splits eval-human --seeds 0)", baseline: 0.6457, value: 0.8697}
-    - {label: "submitted model, 251 court test passages, strict instruction, seed 0 (--splits eval-human-strict --seeds 0)", baseline: 0.8119, value: 0.8944}
+    - {label: "submitted model, 251 court test passages, standard instruction (--splits eval-human)", baseline: 0.6453, value: 0.8646}
+    - {label: "submitted model, 251 court test passages, strict instruction (--splits eval-human-strict)", baseline: 0.8103, value: 0.8952}
     - {label: "submitted model, 251 court development passages, strict instruction, seed 0", baseline: 0.8052, value: 0.8826}
     - {label: "earlier model, SFT with one instruction per kind of text, all 566 documents", baseline: 0.6954, value: 0.9944}
     - {label: "earlier model, SFT with one instruction per kind of text, template documents (300)", baseline: 0.7791, value: 0.9996}
@@ -204,8 +204,8 @@ notes: >-
   saved every scrub and before its report came back, so sft-both.json was rebuilt from those scrubs with the call
   the command makes; the same rebuild of the earlier model's scrubs equals its saved report. That run took
   between ten and thirteen minutes with the container start and its exact time was not recorded; run.minutes is
-  the base model's run. The submitted model's court points are one sampling seed beside the same seed of the
-  untuned model, and the earlier models' court test points are three seeds. On the 251 court development passages
+  the base model's run. Every court test point is the mean of sampling seeds 0, 1 and 2, as the planted ones
+  are. On the 251 court development passages
   under the standard instruction the submitted model scores 0.8521; no other model was run on that split. Court
   passages come from the Text Anonymization Benchmark (MIT licence, scrubber/data/TAB-LICENSE.txt): 3,564
   passages of its training cases are training data, its development cases chose between models and its test cases
@@ -219,13 +219,13 @@ notes: >-
 limitations: >-
   In the three splits behind the result every private detail is planted from fixed pools into a template or a
   model-written text with slots, and names or formats outside the pools are not tested. The court passages are a
-  fourth and fifth split, outside the result, and the submitted model was sampled on them with one seed. There it
-  leaves 6.5% of the identifiers the annotators marked under the standard instruction and 4.0% under the strict
-  one, and of the marked bodies, places, nationalities and quantities still 25.3% and 16.6%. A second human
-  annotator scored the same way leaves 10.6% on the 207 passages both marked, where the submitted model leaves
-  7.3% and 4.5%. A third of the court test passages
+  fourth and fifth split, outside the result. There the submitted model leaves 6.8% of the identifiers the
+  annotators marked under the standard instruction and 4.0% under the strict one, and of the marked bodies,
+  places, nationalities and quantities still 25.0% and 16.4%. A second human annotator scored the same way
+  leaves 10.6% on the 207 passages both marked, where the submitted model leaves 7.5% and 4.4%. A third of the
+  court test passages
   share half of their five-word sequences with a training passage of another case; on the 92 passages that share
-  less than 20% the submitted model leaves 12.2% under the standard instruction and 6.6% under the strict one.
+  less than 20% the submitted model leaves 12.7% under the standard instruction and 6.6% under the strict one.
   The submitted model scores 0.0014 less on the planted documents than the earlier model trained with one
   instruction per kind of text, and 0.0084 less on the transfer split, from one training run of each. Under the
   standard instruction it masks the dates of a case in court text although that instruction names only a date of

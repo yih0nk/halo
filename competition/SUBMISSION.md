@@ -31,7 +31,7 @@ standard instruction and half a strict one, so the model scrubs such text under 
 Mean reward over the 566 eval documents, from 0 to 1: 0.6954 for the untuned model and 0.993 for the submitted
 model. One H100, public image `halo:hopper-1.3.0`, sampling seeds 0, 1 and 2 (mean of 3 repeats), temperature
 0.7, top-p 0.8, 768 new tokens, batch 64, document seed 0, training seed 0. The untuned model leaks 18.3% of
-planted details and the submitted model 0.20%. The court rows are one sampling seed, seed 0 on both sides.
+planted details and the submitted model 0.20%. The court rows are means of the same three seeds.
 
 | Split | Untuned | Submitted model |
 |---|---|---|
@@ -39,8 +39,8 @@ planted details and the submitted model 0.20%. The court rows are one sampling s
 | Model-written documents (176) | 0.6076 | 0.9949 |
 | Second writer, transfer (90) | 0.5879 | 0.9675 |
 | All 566 documents | 0.6954 | 0.993 |
-| Court test passages, standard instruction (251) | 0.6457 | 0.8697 |
-| Court test passages, strict instruction (251) | 0.8119 | 0.8944 |
+| Court test passages, standard instruction (251) | 0.6453 | 0.8646 |
+| Court test passages, strict instruction (251) | 0.8103 | 0.8952 |
 
 An earlier model, trained with one instruction per kind of text, scored 0.9944 on the 566 documents and 0.7243
 on the court passages under the standard instruction, a mean of three seeds.
@@ -71,12 +71,12 @@ the model-written training and eval documents, MiniMaxAI/MiniMax-M3 the transfer
 ## Limits
 
 In the three splits behind the result every private detail is planted from fixed pools into slots. The court
-passages are outside the result and were sampled with one seed: the submitted model leaves 6.5% of the
-identifiers the annotators marked under the standard instruction and 4.0% under the strict one, and still 25.3%
-and 16.6% of the marked bodies, places, nationalities and quantities. On the 207 passages a second human
-annotator also marked, that annotator leaves 10.6% and the model 7.3% and 4.5%. On
+passages are outside the result: the submitted model leaves 6.8% of the identifiers the annotators marked under
+the standard instruction and 4.0% under the strict one, and still 25.0% and 16.4% of the marked bodies, places,
+nationalities and quantities. On the 207 passages a second human annotator also marked, that annotator leaves
+10.6% and the model 7.5% and 4.4%. On
 the 92 court test passages that share less than 20% of their five-word sequences with a training passage the
-model leaves 12.2% and 6.6%. It scores 0.0014 less on the planted documents than the earlier model trained with
+model leaves 12.7% and 6.6%. It scores 0.0014 less on the planted documents than the earlier model trained with
 one instruction per kind of text, and 0.0084 less on the transfer split. A 30B model given eight candidates
 still picks the right person from the submitted model's scrub 32.5% of the time (99.1% from the original, chance
 12.5%), and 52.1% of the time on model-written documents. The transfer split (90 documents, 130 indirect
