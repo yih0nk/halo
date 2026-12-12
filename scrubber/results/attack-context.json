@@ -1,0 +1,19 @@
+{
+  "attacker": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "candidates": 8,
+  "items": 762,
+  "accuracy": {
+    "floor, keep phrases blanked": {
+      "eval": 0.12790697674418605,
+      "all": 0.2900262467191601,
+      "eval-written": 0.4618055555555556,
+      "eval-transfer": 0.3384615384615385
+    },
+    "only sentences holding a placeholder": {
+      "eval": 0.12209302325581395,
+      "all": 0.2847769028871391,
+      "eval-written": 0.46875,
+      "eval-transfer": 0.3076923076923077
+    }
+  }
+}
