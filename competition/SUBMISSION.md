@@ -57,7 +57,7 @@ python -m scrubber.run_eval --model Qwen/Qwen3-4B-Instruct-2507
 ```
 
 One GPU, measured on an H100, 9 minutes. The same command with the trained model's address scores the trained
-model; the address is added to the manifest when the model is public. `--splits eval-human` and
+model: `yihanhon/halo-scrubber-4b` on Hugging Face, private until the final submission. `--splits eval-human` and
 `--splits eval-human-strict` give the court rows. Training is one Modal job, SFT with
 `scrubber/configs/sft-both.yaml`; the manifest holds the command.
 

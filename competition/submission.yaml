@@ -137,11 +137,11 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
+  checkpoint: "https://huggingface.co/yihanhon/halo-scrubber-4b"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
   recipe: "scrubber/configs/sft-both.yaml"            # path of the Halo config you trained with
   command: "modal run scrubber/modal_jobs.py::train --config sft-both.yaml --name sft-both"           # the training command you ran. Its seed goes in result.seed.
-  dataset: ""           # where your FULL training dataset is, on HuggingFace
+  dataset: "https://huggingface.co/datasets/yihanhon/halo-scrubber-data"           # where your FULL training dataset is, on HuggingFace
   dataset_code: "scrubber/generate.py"      # path of the code that generated it
   generated_with: ["Nebius Token Factory: deepseek-ai/DeepSeek-V4-Pro-0813", "Nebius Token Factory: MiniMaxAI/MiniMax-M3"]    # models that generated the data, each as "<service>: <model>"
   eval_command: "python -m scrubber.run_eval --model <Hub id or path>"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
@@ -193,8 +193,8 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
 artifacts: ["scrubber/results"]       # paths with logs, traces or profiles
 agents: [{name: "Claude Code", model: "claude-fable-5-2"}]          # coding agents used: - {name: "Claude Code", model: "..."}
 notes: >-
-  run.command scores the base model; the same command with the trained model's address gives result.value, and
-  that address goes in finetune.checkpoint once the model is public. The eval code does not exist at base_commit,
+  run.command scores the base model; the same command with the trained model's address, finetune.checkpoint,
+  gives result.value. The model and dataset repositories are private until the final submission. The eval code does not exist at base_commit,
   so the command runs on the submission only. Training is one Modal job in the public image: it writes the
   training rows with scrubber/generate.py, runs Halo's scripts/training/sft.py with the recipe and merges the
   adapter. The numbers in result were measured on Modal in halo:hopper-1.3.0 with no token; the reports are in
