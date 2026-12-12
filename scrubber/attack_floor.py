@@ -11,6 +11,8 @@ from scrubber.baselines import read_jsonl
 from scrubber.documents import VAGUE_DESCRIPTION, build_gold_output
 
 SENTENCE_GAP = re.compile(r"(?<=[.!?])[ \t]+|\n+")  # where one sentence ends and the next begins
+NUMBERED_PLACEHOLDER = re.compile(r"\[[A-Z]+_\d+\]")  # a direct identifier's placeholder, such as [PERSON_1]
+KEEP_BLANK = "something"  # what the keeps-blanked text writes for each phrase the score requires kept
 
 
 def _placeholder(truth: Mapping, detail_id: str) -> str:
@@ -56,17 +58,30 @@ def build_floor_texts(truth: Mapping) -> dict[str, str]:
     return {"sentences-removed": "".join([*rest, reference[cursor:]]), "sentences-only": "\n".join(removed)}
 
 
+def build_context_texts(truth: Mapping) -> dict[str, str]:
+    """The floor text with each required keep phrase blanked, and the floor text cut to sentences with a placeholder."""
+    floor = build_floor_texts(truth)["sentences-removed"]
+    blanked = floor
+    for phrase in sorted(truth.get("keep", []), key=len, reverse=True):
+        blanked = blanked.replace(phrase, KEEP_BLANK)
+    sentences = [floor[first:last] for first, last in split_sentences(floor)]
+    held = " ".join(sentence for sentence in sentences if NUMBERED_PLACEHOLDER.search(sentence))
+    return {"floor, keep phrases blanked": blanked, "only sentences holding a placeholder": held}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, nargs="+", required=True, help="documents JSONL from scrubber.generate")
     parser.add_argument("--out", type=Path, required=True, help="JSON to write: {system: {document id: text}}")
+    parser.add_argument("--context", action="store_true", help="write the two texts of build_context_texts instead")
     args = parser.parse_args()
-    systems: dict[str, dict[str, str]] = {"sentences-removed": {}, "sentences-only": {}}
+    build = build_context_texts if args.context else build_floor_texts
+    systems: dict[str, dict[str, str]] = {}
     for row in (row for path in args.data for row in read_jsonl(path)):
-        for system, text in build_floor_texts(json.loads(row["answer"])).items():
-            systems[system][row["id"]] = text
+        for system, text in build(json.loads(row["answer"])).items():
+            systems.setdefault(system, {})[row["id"]] = text
     args.out.write_text(json.dumps(systems, ensure_ascii=False) + "\n", encoding="utf-8")
-    sys.stdout.write(f"wrote {len(systems)} systems for {len(systems['sentences-only'])} documents to {args.out}\n")
+    sys.stdout.write(f"wrote {len(systems)} systems for {len(next(iter(systems.values())))} documents to {args.out}\n")
 
 
 if __name__ == "__main__":

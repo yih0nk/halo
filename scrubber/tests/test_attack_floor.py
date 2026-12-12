@@ -35,3 +35,22 @@ def test_floor_texts_split_the_reference_at_the_sentences_that_held_a_descriptio
         for sentence in held:  # the removed text is the reference with exactly these sentences cut, in order
             start = reference.index(sentence, start) + len(sentence)
     assert checked >= 60
+
+
+def test_context_texts_blank_every_keep_phrase_and_keep_only_the_sentences_with_a_placeholder():
+    checked = 0
+    for row in generate_written("eval", 0)[:60]:
+        truth = json.loads(row["answer"])
+        floor = attack_floor.build_floor_texts(truth)["sentences-removed"]
+        context = attack_floor.build_context_texts(truth)
+        blanked = context["floor, keep phrases blanked"]
+        held = context["only sentences holding a placeholder"]
+        present = [phrase for phrase in truth["keep"] if phrase in floor]
+        checked += bool(present)
+        assert all(phrase not in blanked for phrase in present)
+        assert blanked.count(attack_floor.KEEP_BLANK) >= floor.count(attack_floor.KEEP_BLANK) + len(present)
+        sentences = [floor[start:end] for start, end in attack_floor.split_sentences(floor)]
+        with_placeholder = [s for s in sentences if attack_floor.NUMBERED_PLACEHOLDER.search(s)]
+        assert held == " ".join(with_placeholder)
+        assert len(with_placeholder) < len(sentences) or not sentences
+    assert checked >= 20
