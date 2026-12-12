@@ -250,6 +250,8 @@ so there is no sampling. 762 identifiers over the three planted splits; chance i
 | Two-instruction model (submitted) | 12.2% | 52.1% | 43.1% | 32.5% |
 | That reference without the sentences that held a description | 11.9% | 46.9% | 35.4% | 29.1% |
 | Only those sentences, with "someone" in them | 10.2% | 33.3% | 33.8% | 23.0% |
+| The reference without those sentences, each phrase the score requires kept written as "something" | 12.8% | 46.2% | 33.8% | 29.0% |
+| The reference without those sentences, cut to the sentences that hold a placeholder | 12.2% | 46.9% | 30.8% | 28.5% |
 
 - The tuned models cut the attacker from 98% to 60%, and they sit at the level of the reference scrub: they do
   what the references teach.
@@ -267,6 +269,11 @@ so there is no sampling. 762 identifiers over the three planted splits; chance i
   the model's scrubs and far above chance. It reads the person off the subject of the document: the eight
   candidates come from eight settings, and the rest of the text still says which setting this is. No rewrite
   of a phrase or a sentence removes that, and deleting those sentences would cost text for five points.
+- The two rows after them ask where in that text the setting sits. A model-written document holds 1.5 phrases on
+  average that the score requires kept, and some name the setting, such as "after the last ferry on a Friday" in
+  a document about a ferry mechanic. Writing each as "something" leaves the attacker at 46.2%. Keeping only the
+  sentences that hold a placeholder, 63% of the words, leaves it at 46.9%. What it reads is in the sentences
+  that carry the identifiers, so a scrub that keeps those sentences cannot remove it.
 - The setting favours the attacker: eight candidates with very different jobs. The leak rate above is the
   share of identifiers left in their written form; this table is what a shortlist still gives away.
 
@@ -275,9 +282,10 @@ modal run scrubber/modal_jobs.py::attack --systems systems.json --out scrubber/r
 ```
 
 `systems.json` holds `{system: {document id: scrubbed text}}`; `python -m scrubber.attack_floor --data <eval
-files> --out systems.json` writes the two last rows' texts. Results are in `results/attack.json`,
-`results/attack-ablation.json`, `results/attack-vague.json`, `results/attack-combined.json`,
-`results/attack-sft-both.json` and `results/attack-floor.json`.
+files> --out systems.json` writes the texts of the two rows below the submitted model, and `--context` added
+writes the two after them. Results are in `results/attack.json`, `results/attack-ablation.json`,
+`results/attack-vague.json`, `results/attack-combined.json`, `results/attack-sft-both.json`,
+`results/attack-floor.json` and `results/attack-context.json`.
 
 ## Offline GRPO on the eval's reward
 
@@ -1050,7 +1058,9 @@ differ a little from the per-split tables above, which ran each split alone at b
   attack and Presidio jobs and their eval runs: $32.69 of metered use in all on Dec 9, all on credits. The
   two-instruction model added one SFT run (19 minutes), its eval runs, the attack on its scrubs and the
   attack-floor run: $3.44. The five CPU jobs that hosted the White Circle judge added $0.01 and two more court
-  seeds of the two-instruction model $0.36, which makes $36.50 in all, on credits.
+  seeds of the two-instruction model $0.36. Its run on the Wikipedia test passages stopped at a time cap before
+  it wrote its report, $0.62 with nothing back, and the attack on two more floor texts cost $0.08: $37.19 in all,
+  on credits.
 - Nebius Token Factory: the model-written documents. `deepseek-ai/DeepSeek-V4-Pro-0813` took 1,616 requests and
   returned 845 documents that passed the checks (216 for the eval, 629 for training; 176 and 454 were kept).
   `MiniMaxAI/MiniMax-M3` took 612 requests and returned 154 (90 kept, transfer eval only). Token counts were not
@@ -1092,8 +1102,9 @@ differ a little from the per-split tables above, which ran each split alone at b
 - A model with a shortlist of eight candidates still picks the right person from a third of the submitted
   model's scrubs, and from half of those of model-written documents, where the text around the description
   also gives the trade away. With every sentence that held a description deleted it is still right on 47% of
-  the model-written documents, so no rewrite of the description removes that. The exact-match leak rate does
-  not measure it.
+  the model-written documents, and on 46% with the phrases the score requires kept blanked as well or with only
+  the sentences that hold a placeholder left, so no scrub that keeps those sentences removes it. The exact-match
+  leak rate does not measure it.
 - The usefulness test asks only what the reference scrub can answer, with a hosted writer and a hosted reader,
   on seed-0 scrubs. The White Circle judge read 40 documents of each planted split and 40 court passages under
   the standard instruction, on seed 0. It misses descriptions the eval counts, and its four policies name only
