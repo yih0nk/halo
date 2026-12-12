@@ -57,8 +57,8 @@ python -m scrubber.run_eval --model Qwen/Qwen3-4B-Instruct-2507
 ```
 
 One GPU, measured on an H100, 9 minutes. The same command with the trained model's address scores the trained
-model; the address is added to the manifest when the model is public. `--splits eval-human --seeds 0` and
-`--splits eval-human-strict --seeds 0` give the court rows. Training is one Modal job, SFT with
+model; the address is added to the manifest when the model is public. `--splits eval-human` and
+`--splits eval-human-strict` give the court rows. Training is one Modal job, SFT with
 `scrubber/configs/sft-both.yaml`; the manifest holds the command.
 
 ## What it builds on
