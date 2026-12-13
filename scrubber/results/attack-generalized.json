@@ -1,0 +1,19 @@
+{
+  "attacker": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "candidates": 8,
+  "items": 762,
+  "accuracy": {
+    "reference, topic words generalized by DeepSeek-V4-Pro": {
+      "eval": 0.12209302325581395,
+      "all": 0.27296587926509186,
+      "eval-written": 0.3993055555555556,
+      "eval-transfer": 0.3923076923076923
+    },
+    "reference, topic words generalized by DeepSeek-V4.1-Flash": {
+      "eval": 0.12209302325581395,
+      "all": 0.2742782152230971,
+      "eval-written": 0.4166666666666667,
+      "eval-transfer": 0.36153846153846153
+    }
+  }
+}

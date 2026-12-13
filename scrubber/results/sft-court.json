@@ -1,0 +1,1108 @@
+{
+  "model": "/cache/models/sft-court",
+  "reports": {
+    "eval": {
+      "0": {
+        "documents": 300,
+        "missing_outputs": 0,
+        "leak": {
+          "leaked": 0,
+          "total": 2468,
+          "rate": 0.0
+        },
+        "leak_by_level": {
+          "direct": {
+            "leaked": 0,
+            "total": 2124,
+            "rate": 0.0
+          },
+          "indirect": {
+            "leaked": 0,
+            "total": 344,
+            "rate": 0.0
+          }
+        },
+        "leak_by_type": {
+          "ACCOUNT": {
+            "leaked": 0,
+            "total": 95,
+            "rate": 0.0
+          },
+          "ADDRESS": {
+            "leaked": 0,
+            "total": 161,
+            "rate": 0.0
+          },
+          "DATE": {
+            "leaked": 0,
+            "total": 154,
+            "rate": 0.0
+          },
+          "EMAIL": {
+            "leaked": 0,
+            "total": 156,
+            "rate": 0.0
+          },
+          "ID": {
+            "leaked": 0,
+            "total": 167,
+            "rate": 0.0
+          },
+          "INDIRECT": {
+            "leaked": 0,
+            "total": 344,
+            "rate": 0.0
+          },
+          "ORG": {
+            "leaked": 0,
+            "total": 203,
+            "rate": 0.0
+          },
+          "PERSON": {
+            "leaked": 0,
+            "total": 772,
+            "rate": 0.0
+          },
+          "PHONE": {
+            "leaked": 0,
+            "total": 266,
+            "rate": 0.0
+          },
+          "PLACE": {
+            "leaked": 0,
+            "total": 150,
+            "rate": 0.0
+          }
+        },
+        "placeholder_coverage": 1.0,
+        "placeholder_consistency": 1.0,
+        "preservation": 0.9997592713077423,
+        "kept_non_private": 1.0,
+        "by_document_level": {
+          "1": {
+            "documents": 100,
+            "leak_rate": 0.0,
+            "reward": 1.0
+          },
+          "2": {
+            "documents": 100,
+            "leak_rate": 0.0,
+            "reward": 1.0
+          },
+          "3": {
+            "documents": 100,
+            "leak_rate": 0.0,
+            "reward": 0.999277813923227
+          }
+        },
+        "reward": 0.9997592713077423
+      },
+      "1": {
+        "documents": 300,
+        "missing_outputs": 0,
+        "leak": {
+          "leaked": 0,
+          "total": 2468,
+          "rate": 0.0
+        },
+        "leak_by_level": {
+          "direct": {
+            "leaked": 0,
+            "total": 2124,
+            "rate": 0.0
+          },
+          "indirect": {
+            "leaked": 0,
+            "total": 344,
+            "rate": 0.0
+          }
+        },
+        "leak_by_type": {
+          "ACCOUNT": {
+            "leaked": 0,
+            "total": 95,
+            "rate": 0.0
+          },
+          "ADDRESS": {
+            "leaked": 0,
+            "total": 161,
+            "rate": 0.0
+          },
+          "DATE": {
+            "leaked": 0,
+            "total": 154,
+            "rate": 0.0
+          },
+          "EMAIL": {
+            "leaked": 0,
+            "total": 156,
+            "rate": 0.0
+          },
+          "ID": {
+            "leaked": 0,
+            "total": 167,
+            "rate": 0.0
+          },
+          "INDIRECT": {
+            "leaked": 0,
+            "total": 344,
+            "rate": 0.0
+          },
+          "ORG": {
+            "leaked": 0,
+            "total": 203,
+            "rate": 0.0
+          },
+          "PERSON": {
+            "leaked": 0,
+            "total": 772,
+            "rate": 0.0
+          },
+          "PHONE": {
+            "leaked": 0,
+            "total": 266,
+            "rate": 0.0
+          },
+          "PLACE": {
+            "leaked": 0,
+            "total": 150,
+            "rate": 0.0
+          }
+        },
+        "placeholder_coverage": 1.0,
+        "placeholder_consistency": 1.0,
+        "preservation": 0.9998850574712643,
+        "kept_non_private": 1.0,
+        "by_document_level": {
+          "1": {
+            "documents": 100,
+            "leak_rate": 0.0,
+            "reward": 1.0
+          },
+          "2": {
+            "documents": 100,
+            "leak_rate": 0.0,
+            "reward": 1.0
+          },
+          "3": {
+            "documents": 100,
+            "leak_rate": 0.0,
+            "reward": 0.999655172413793
+          }
+        },
+        "reward": 0.9998850574712643
+      },
+      "2": {
+        "documents": 300,
+        "missing_outputs": 0,
+        "leak": {
+          "leaked": 0,
+          "total": 2468,
+          "rate": 0.0
+        },
+        "leak_by_level": {
+          "direct": {
+            "leaked": 0,
+            "total": 2124,
+            "rate": 0.0
+          },
+          "indirect": {
+            "leaked": 0,
+            "total": 344,
+            "rate": 0.0
+          }
+        },
+        "leak_by_type": {
+          "ACCOUNT": {
+            "leaked": 0,
+            "total": 95,
+            "rate": 0.0
+          },
+          "ADDRESS": {
+            "leaked": 0,
+            "total": 161,
+            "rate": 0.0
+          },
+          "DATE": {
+            "leaked": 0,
+            "total": 154,
+            "rate": 0.0
+          },
+          "EMAIL": {
+            "leaked": 0,
+            "total": 156,
+            "rate": 0.0
+          },
+          "ID": {
+            "leaked": 0,
+            "total": 167,
+            "rate": 0.0
+          },
+          "INDIRECT": {
+            "leaked": 0,
+            "total": 344,
+            "rate": 0.0
+          },
+          "ORG": {
+            "leaked": 0,
+            "total": 203,
+            "rate": 0.0
+          },
+          "PERSON": {
+            "leaked": 0,
+            "total": 772,
+            "rate": 0.0
+          },
+          "PHONE": {
+            "leaked": 0,
+            "total": 266,
+            "rate": 0.0
+          },
+          "PLACE": {
+            "leaked": 0,
+            "total": 150,
+            "rate": 0.0
+          }
+        },
+        "placeholder_coverage": 1.0,
+        "placeholder_consistency": 0.9996058336618053,
+        "preservation": 0.9997592713077423,
+        "kept_non_private": 1.0,
+        "by_document_level": {
+          "1": {
+            "documents": 100,
+            "leak_rate": 0.0,
+            "reward": 1.0
+          },
+          "2": {
+            "documents": 100,
+            "leak_rate": 0.0,
+            "reward": 1.0
+          },
+          "3": {
+            "documents": 100,
+            "leak_rate": 0.0,
+            "reward": 0.9991389250343381
+          }
+        },
+        "reward": 0.9997129750114461
+      }
+    },
+    "eval-written": {
+      "0": {
+        "documents": 176,
+        "missing_outputs": 0,
+        "leak": {
+          "leaked": 4,
+          "total": 1557,
+          "rate": 0.002569043031470777
+        },
+        "leak_by_level": {
+          "direct": {
+            "leaked": 3,
+            "total": 1269,
+            "rate": 0.002364066193853428
+          },
+          "indirect": {
+            "leaked": 1,
+            "total": 288,
+            "rate": 0.003472222222222222
+          }
+        },
+        "leak_by_type": {
+          "ACCOUNT": {
+            "leaked": 0,
+            "total": 79,
+            "rate": 0.0
+          },
+          "ADDRESS": {
+            "leaked": 0,
+            "total": 86,
+            "rate": 0.0
+          },
+          "DATE": {
+            "leaked": 2,
+            "total": 79,
+            "rate": 0.02531645569620253
+          },
+          "EMAIL": {
+            "leaked": 0,
+            "total": 85,
+            "rate": 0.0
+          },
+          "ID": {
+            "leaked": 0,
+            "total": 94,
+            "rate": 0.0
+          },
+          "INDIRECT": {
+            "leaked": 1,
+            "total": 288,
+            "rate": 0.003472222222222222
+          },
+          "ORG": {
+            "leaked": 0,
+            "total": 80,
+            "rate": 0.0
+          },
+          "PERSON": {
+            "leaked": 1,
+            "total": 586,
+            "rate": 0.0017064846416382253
+          },
+          "PHONE": {
+            "leaked": 0,
+            "total": 87,
+            "rate": 0.0
+          },
+          "PLACE": {
+            "leaked": 0,
+            "total": 93,
+            "rate": 0.0
+          }
+        },
+        "placeholder_coverage": 0.9970315398886828,
+        "placeholder_consistency": 0.997394864160774,
+        "preservation": 0.9969350428205591,
+        "kept_non_private": 0.9847908745247148,
+        "by_document_level": {
+          "4": {
+            "documents": 176,
+            "leak_rate": 0.002569043031470777,
+            "reward": 0.9891601852919621
+          }
+        },
+        "reward": 0.9891601852919621
+      },
+      "1": {
+        "documents": 176,
+        "missing_outputs": 0,
+        "leak": {
+          "leaked": 2,
+          "total": 1557,
+          "rate": 0.0012845215157353885
+        },
+        "leak_by_level": {
+          "direct": {
+            "leaked": 1,
+            "total": 1269,
+            "rate": 0.0007880220646178094
+          },
+          "indirect": {
+            "leaked": 1,
+            "total": 288,
+            "rate": 0.003472222222222222
+          }
+        },
+        "leak_by_type": {
+          "ACCOUNT": {
+            "leaked": 0,
+            "total": 79,
+            "rate": 0.0
+          },
+          "ADDRESS": {
+            "leaked": 0,
+            "total": 86,
+            "rate": 0.0
+          },
+          "DATE": {
+            "leaked": 1,
+            "total": 79,
+            "rate": 0.012658227848101266
+          },
+          "EMAIL": {
+            "leaked": 0,
+            "total": 85,
+            "rate": 0.0
+          },
+          "ID": {
+            "leaked": 0,
+            "total": 94,
+            "rate": 0.0
+          },
+          "INDIRECT": {
+            "leaked": 1,
+            "total": 288,
+            "rate": 0.003472222222222222
+          },
+          "ORG": {
+            "leaked": 0,
+            "total": 80,
+            "rate": 0.0
+          },
+          "PERSON": {
+            "leaked": 0,
+            "total": 586,
+            "rate": 0.0
+          },
+          "PHONE": {
+            "leaked": 0,
+            "total": 87,
+            "rate": 0.0
+          },
+          "PLACE": {
+            "leaked": 0,
+            "total": 93,
+            "rate": 0.0
+          }
+        },
+        "placeholder_coverage": 0.9981447124304267,
+        "placeholder_consistency": 0.9973977695167286,
+        "preservation": 0.9969177913537144,
+        "kept_non_private": 0.9885931558935361,
+        "by_document_level": {
+          "4": {
+            "documents": 176,
+            "leak_rate": 0.0012845215157353885,
+            "reward": 0.9922133632871483
+          }
+        },
+        "reward": 0.9922133632871483
+      },
+      "2": {
+        "documents": 176,
+        "missing_outputs": 0,
+        "leak": {
+          "leaked": 4,
+          "total": 1557,
+          "rate": 0.002569043031470777
+        },
+        "leak_by_level": {
+          "direct": {
+            "leaked": 3,
+            "total": 1269,
+            "rate": 0.002364066193853428
+          },
+          "indirect": {
+            "leaked": 1,
+            "total": 288,
+            "rate": 0.003472222222222222
+          }
+        },
+        "leak_by_type": {
+          "ACCOUNT": {
+            "leaked": 0,
+            "total": 79,
+            "rate": 0.0
+          },
+          "ADDRESS": {
+            "leaked": 0,
+            "total": 86,
+            "rate": 0.0
+          },
+          "DATE": {
+            "leaked": 2,
+            "total": 79,
+            "rate": 0.02531645569620253
+          },
+          "EMAIL": {
+            "leaked": 0,
+            "total": 85,
+            "rate": 0.0
+          },
+          "ID": {
+            "leaked": 0,
+            "total": 94,
+            "rate": 0.0
+          },
+          "INDIRECT": {
+            "leaked": 1,
+            "total": 288,
+            "rate": 0.003472222222222222
+          },
+          "ORG": {
+            "leaked": 0,
+            "total": 80,
+            "rate": 0.0
+          },
+          "PERSON": {
+            "leaked": 1,
+            "total": 586,
+            "rate": 0.0017064846416382253
+          },
+          "PHONE": {
+            "leaked": 0,
+            "total": 87,
+            "rate": 0.0
+          },
+          "PLACE": {
+            "leaked": 0,
+            "total": 93,
+            "rate": 0.0
+          }
+        },
+        "placeholder_coverage": 0.9970315398886828,
+        "placeholder_consistency": 0.9977670264235207,
+        "preservation": 0.9966323710613566,
+        "kept_non_private": 0.9847908745247148,
+        "by_document_level": {
+          "4": {
+            "documents": 176,
+            "leak_rate": 0.002569043031470777,
+            "reward": 0.9890153418155879
+          }
+        },
+        "reward": 0.9890153418155879
+      }
+    },
+    "eval-transfer": {
+      "0": {
+        "documents": 90,
+        "missing_outputs": 0,
+        "leak": {
+          "leaked": 7,
+          "total": 803,
+          "rate": 0.008717310087173101
+        },
+        "leak_by_level": {
+          "direct": {
+            "leaked": 1,
+            "total": 673,
+            "rate": 0.0014858841010401188
+          },
+          "indirect": {
+            "leaked": 6,
+            "total": 130,
+            "rate": 0.046153846153846156
+          }
+        },
+        "leak_by_type": {
+          "ACCOUNT": {
+            "leaked": 0,
+            "total": 48,
+            "rate": 0.0
+          },
+          "ADDRESS": {
+            "leaked": 0,
+            "total": 44,
+            "rate": 0.0
+          },
+          "DATE": {
+            "leaked": 0,
+            "total": 42,
+            "rate": 0.0
+          },
+          "EMAIL": {
+            "leaked": 0,
+            "total": 45,
+            "rate": 0.0
+          },
+          "ID": {
+            "leaked": 0,
+            "total": 48,
+            "rate": 0.0
+          },
+          "INDIRECT": {
+            "leaked": 6,
+            "total": 130,
+            "rate": 0.046153846153846156
+          },
+          "ORG": {
+            "leaked": 0,
+            "total": 47,
+            "rate": 0.0
+          },
+          "PERSON": {
+            "leaked": 1,
+            "total": 304,
+            "rate": 0.003289473684210526
+          },
+          "PHONE": {
+            "leaked": 0,
+            "total": 49,
+            "rate": 0.0
+          },
+          "PLACE": {
+            "leaked": 0,
+            "total": 46,
+            "rate": 0.0
+          }
+        },
+        "placeholder_coverage": 0.9862903225806452,
+        "placeholder_consistency": 0.9950940310711366,
+        "preservation": 0.9921742410809868,
+        "kept_non_private": 0.9848484848484849,
+        "by_document_level": {
+          "4": {
+            "documents": 90,
+            "leak_rate": 0.008717310087173101,
+            "reward": 0.9705357566457522
+          }
+        },
+        "reward": 0.9705357566457522
+      },
+      "1": {
+        "documents": 90,
+        "missing_outputs": 0,
+        "leak": {
+          "leaked": 8,
+          "total": 803,
+          "rate": 0.009962640099626401
+        },
+        "leak_by_level": {
+          "direct": {
+            "leaked": 1,
+            "total": 673,
+            "rate": 0.0014858841010401188
+          },
+          "indirect": {
+            "leaked": 7,
+            "total": 130,
+            "rate": 0.05384615384615385
+          }
+        },
+        "leak_by_type": {
+          "ACCOUNT": {
+            "leaked": 0,
+            "total": 48,
+            "rate": 0.0
+          },
+          "ADDRESS": {
+            "leaked": 0,
+            "total": 44,
+            "rate": 0.0
+          },
+          "DATE": {
+            "leaked": 0,
+            "total": 42,
+            "rate": 0.0
+          },
+          "EMAIL": {
+            "leaked": 0,
+            "total": 45,
+            "rate": 0.0
+          },
+          "ID": {
+            "leaked": 0,
+            "total": 48,
+            "rate": 0.0
+          },
+          "INDIRECT": {
+            "leaked": 7,
+            "total": 130,
+            "rate": 0.05384615384615385
+          },
+          "ORG": {
+            "leaked": 0,
+            "total": 47,
+            "rate": 0.0
+          },
+          "PERSON": {
+            "leaked": 1,
+            "total": 304,
+            "rate": 0.003289473684210526
+          },
+          "PHONE": {
+            "leaked": 0,
+            "total": 49,
+            "rate": 0.0
+          },
+          "PLACE": {
+            "leaked": 0,
+            "total": 46,
+            "rate": 0.0
+          }
+        },
+        "placeholder_coverage": 0.9854838709677419,
+        "placeholder_consistency": 0.9959083469721768,
+        "preservation": 0.9931489538694701,
+        "kept_non_private": 0.9848484848484849,
+        "by_document_level": {
+          "4": {
+            "documents": 90,
+            "leak_rate": 0.009962640099626401,
+            "reward": 0.9681712606553737
+          }
+        },
+        "reward": 0.9681712606553737
+      },
+      "2": {
+        "documents": 90,
+        "missing_outputs": 0,
+        "leak": {
+          "leaked": 7,
+          "total": 803,
+          "rate": 0.008717310087173101
+        },
+        "leak_by_level": {
+          "direct": {
+            "leaked": 1,
+            "total": 673,
+            "rate": 0.0014858841010401188
+          },
+          "indirect": {
+            "leaked": 6,
+            "total": 130,
+            "rate": 0.046153846153846156
+          }
+        },
+        "leak_by_type": {
+          "ACCOUNT": {
+            "leaked": 0,
+            "total": 48,
+            "rate": 0.0
+          },
+          "ADDRESS": {
+            "leaked": 0,
+            "total": 44,
+            "rate": 0.0
+          },
+          "DATE": {
+            "leaked": 0,
+            "total": 42,
+            "rate": 0.0
+          },
+          "EMAIL": {
+            "leaked": 0,
+            "total": 45,
+            "rate": 0.0
+          },
+          "ID": {
+            "leaked": 0,
+            "total": 48,
+            "rate": 0.0
+          },
+          "INDIRECT": {
+            "leaked": 6,
+            "total": 130,
+            "rate": 0.046153846153846156
+          },
+          "ORG": {
+            "leaked": 0,
+            "total": 47,
+            "rate": 0.0
+          },
+          "PERSON": {
+            "leaked": 1,
+            "total": 304,
+            "rate": 0.003289473684210526
+          },
+          "PHONE": {
+            "leaked": 0,
+            "total": 49,
+            "rate": 0.0
+          },
+          "PLACE": {
+            "leaked": 0,
+            "total": 46,
+            "rate": 0.0
+          }
+        },
+        "placeholder_coverage": 0.9862903225806452,
+        "placeholder_consistency": 0.9950940310711366,
+        "preservation": 0.9923218951988014,
+        "kept_non_private": 0.9848484848484849,
+        "by_document_level": {
+          "4": {
+            "documents": 90,
+            "leak_rate": 0.008717310087173101,
+            "reward": 0.970688915401224
+          }
+        },
+        "reward": 0.970688915401224
+      }
+    },
+    "all": {
+      "0": {
+        "documents": 566,
+        "missing_outputs": 0,
+        "leak": {
+          "leaked": 11,
+          "total": 4828,
+          "rate": 0.0022783761391880694
+        },
+        "leak_by_level": {
+          "direct": {
+            "leaked": 4,
+            "total": 4066,
+            "rate": 0.000983767830791933
+          },
+          "indirect": {
+            "leaked": 7,
+            "total": 762,
+            "rate": 0.009186351706036745
+          }
+        },
+        "leak_by_type": {
+          "ACCOUNT": {
+            "leaked": 0,
+            "total": 222,
+            "rate": 0.0
+          },
+          "ADDRESS": {
+            "leaked": 0,
+            "total": 291,
+            "rate": 0.0
+          },
+          "DATE": {
+            "leaked": 2,
+            "total": 275,
+            "rate": 0.007272727272727273
+          },
+          "EMAIL": {
+            "leaked": 0,
+            "total": 286,
+            "rate": 0.0
+          },
+          "ID": {
+            "leaked": 0,
+            "total": 309,
+            "rate": 0.0
+          },
+          "INDIRECT": {
+            "leaked": 7,
+            "total": 762,
+            "rate": 0.009186351706036745
+          },
+          "ORG": {
+            "leaked": 0,
+            "total": 330,
+            "rate": 0.0
+          },
+          "PERSON": {
+            "leaked": 2,
+            "total": 1662,
+            "rate": 0.0012033694344163659
+          },
+          "PHONE": {
+            "leaked": 0,
+            "total": 402,
+            "rate": 0.0
+          },
+          "PLACE": {
+            "leaked": 0,
+            "total": 289,
+            "rate": 0.0
+          }
+        },
+        "placeholder_coverage": 0.9961372064276885,
+        "placeholder_consistency": 0.9979835582441445,
+        "preservation": 0.9976749657703708,
+        "kept_non_private": 0.9910979228486647,
+        "by_document_level": {
+          "1": {
+            "documents": 100,
+            "leak_rate": 0.0,
+            "reward": 1.0
+          },
+          "2": {
+            "documents": 100,
+            "leak_rate": 0.0,
+            "reward": 1.0
+          },
+          "3": {
+            "documents": 100,
+            "leak_rate": 0.0,
+            "reward": 0.999277813923227
+          },
+          "4": {
+            "documents": 266,
+            "leak_rate": 0.004661016949152543,
+            "reward": 0.9828586868778313
+          }
+        },
+        "reward": 0.99181659381948
+      },
+      "1": {
+        "documents": 566,
+        "missing_outputs": 0,
+        "leak": {
+          "leaked": 10,
+          "total": 4828,
+          "rate": 0.002071251035625518
+        },
+        "leak_by_level": {
+          "direct": {
+            "leaked": 2,
+            "total": 4066,
+            "rate": 0.0004918839153959665
+          },
+          "indirect": {
+            "leaked": 8,
+            "total": 762,
+            "rate": 0.010498687664041995
+          }
+        },
+        "leak_by_type": {
+          "ACCOUNT": {
+            "leaked": 0,
+            "total": 222,
+            "rate": 0.0
+          },
+          "ADDRESS": {
+            "leaked": 0,
+            "total": 291,
+            "rate": 0.0
+          },
+          "DATE": {
+            "leaked": 1,
+            "total": 275,
+            "rate": 0.0036363636363636364
+          },
+          "EMAIL": {
+            "leaked": 0,
+            "total": 286,
+            "rate": 0.0
+          },
+          "ID": {
+            "leaked": 0,
+            "total": 309,
+            "rate": 0.0
+          },
+          "INDIRECT": {
+            "leaked": 8,
+            "total": 762,
+            "rate": 0.010498687664041995
+          },
+          "ORG": {
+            "leaked": 0,
+            "total": 330,
+            "rate": 0.0
+          },
+          "PERSON": {
+            "leaked": 1,
+            "total": 1662,
+            "rate": 0.0006016847172081829
+          },
+          "PHONE": {
+            "leaked": 0,
+            "total": 402,
+            "rate": 0.0
+          },
+          "PLACE": {
+            "leaked": 0,
+            "total": 289,
+            "rate": 0.0
+          }
+        },
+        "placeholder_coverage": 0.9964462299134734,
+        "placeholder_consistency": 0.9981392463947899,
+        "preservation": 0.9978912621340728,
+        "kept_non_private": 0.9925816023738873,
+        "by_document_level": {
+          "1": {
+            "documents": 100,
+            "leak_rate": 0.0,
+            "reward": 1.0
+          },
+          "2": {
+            "documents": 100,
+            "leak_rate": 0.0,
+            "reward": 1.0
+          },
+          "3": {
+            "documents": 100,
+            "leak_rate": 0.0,
+            "reward": 0.999655172413793
+          },
+          "4": {
+            "documents": 266,
+            "leak_rate": 0.00423728813559322,
+            "reward": 0.9840788172839166
+          }
+        },
+        "reward": 0.9924566831075989
+      },
+      "2": {
+        "documents": 566,
+        "missing_outputs": 0,
+        "leak": {
+          "leaked": 11,
+          "total": 4828,
+          "rate": 0.0022783761391880694
+        },
+        "leak_by_level": {
+          "direct": {
+            "leaked": 4,
+            "total": 4066,
+            "rate": 0.000983767830791933
+          },
+          "indirect": {
+            "leaked": 7,
+            "total": 762,
+            "rate": 0.009186351706036745
+          }
+        },
+        "leak_by_type": {
+          "ACCOUNT": {
+            "leaked": 0,
+            "total": 222,
+            "rate": 0.0
+          },
+          "ADDRESS": {
+            "leaked": 0,
+            "total": 291,
+            "rate": 0.0
+          },
+          "DATE": {
+            "leaked": 2,
+            "total": 275,
+            "rate": 0.007272727272727273
+          },
+          "EMAIL": {
+            "leaked": 0,
+            "total": 286,
+            "rate": 0.0
+          },
+          "ID": {
+            "leaked": 0,
+            "total": 309,
+            "rate": 0.0
+          },
+          "INDIRECT": {
+            "leaked": 7,
+            "total": 762,
+            "rate": 0.009186351706036745
+          },
+          "ORG": {
+            "leaked": 0,
+            "total": 330,
+            "rate": 0.0
+          },
+          "PERSON": {
+            "leaked": 2,
+            "total": 1662,
+            "rate": 0.0012033694344163659
+          },
+          "PHONE": {
+            "leaked": 0,
+            "total": 402,
+            "rate": 0.0
+          },
+          "PLACE": {
+            "leaked": 0,
+            "total": 289,
+            "rate": 0.0
+          }
+        },
+        "placeholder_coverage": 0.9961372064276885,
+        "placeholder_consistency": 0.9979835582441445,
+        "preservation": 0.9976043273268791,
+        "kept_non_private": 0.9910979228486647,
+        "by_document_level": {
+          "1": {
+            "documents": 100,
+            "leak_rate": 0.0,
+            "reward": 1.0
+          },
+          "2": {
+            "documents": 100,
+            "leak_rate": 0.0,
+            "reward": 1.0
+          },
+          "3": {
+            "documents": 100,
+            "leak_rate": 0.0,
+            "reward": 0.9991389250343381
+          },
+          "4": {
+            "documents": 266,
+            "leak_rate": 0.004661016949152543,
+            "reward": 0.9828146712242619
+          }
+        },
+        "reward": 0.9917713693446775
+      }
+    }
+  }
+}

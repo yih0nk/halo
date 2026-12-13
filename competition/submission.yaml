@@ -31,7 +31,7 @@ track: "ft-hf"
 partner_tracks: []
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: "Privacy scrubber: Qwen3-4B rewrites text with consistent placeholders and leaks 0.20% of planted details"
+title: "Privacy scrubber: Qwen3-4B replaces private details with consistent placeholders, 0.708 to 0.895 on a new writer's documents and court text"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
 description: >-
@@ -39,17 +39,18 @@ description: >-
   consistent placeholders such as [PERSON_1], and indirect identifiers ("the only farrier in a village of 400")
   become "someone", while public bodies, amounts and deadlines stay. Everything is in scrubber/, next to Halo's
   code and without changes to it. The eval plants details whose every written form is known, so a leak is found by
-  exact matching, offline. It has three splits: template documents, documents written by a hosted model, and
-  documents by a second hosted model in kinds no training document has. Qwen3-4B-Instruct-2507 is trained in one
-  run of Halo's SFT script (LoRA, one H100, 19 minutes) on 2,000 template and 454 model-written documents with
-  their reference scrubs and on 3,564 human-written court passages of the Text Anonymization Benchmark, whose
-  references mask what the annotators masked and every other phrase they marked that is not common. Half of the
-  court passages carry the standard instruction and half a strict one that asks for the benchmark's wider
-  standard, so the model scrubs such text under either. The recipe holds 2% of the rows out for its evaluation
-  loss. The untuned model leaks 18.3% of planted details over the 566 eval documents and the submitted model
-  0.20%. On 251 court passages from the benchmark's test cases the untuned model leaves 22.5% of the marked
-  identifiers under the standard instruction and the submitted model 6.8%; under the strict instruction 8.4%
-  and 4.0%, means of three seeds.
+  exact matching, offline, and it adds human-written court passages of the Text Anonymization Benchmark, scored
+  against the annotators' masks. Qwen3-4B-Instruct-2507 is trained in one run of Halo's SFT script (LoRA, one H100,
+  about 20 minutes) on 2,000 template and 454 model-written documents with their reference scrubs and on 3,564
+  court passages of the benchmark's training cases. Half of the passages carry the standard instruction and half a
+  strict one that asks for the benchmark's wider standard, so the model scrubs such text under either. The strict
+  references mask what the annotators masked, every other phrase they marked that is not common, and the words
+  that describe a person (relatives, jobs, health, sentences) as DeepSeek-V4.1-Flash marked them. The recipe holds
+  2% of the rows out for its evaluation loss. The result is scored on the texts least like the training documents:
+  90 documents from a writer the training data never used and the 251 court test passages under each
+  instruction. There the untuned model scores 0.708 and leaves 16.6% of the details, the submitted model 0.895 and
+  4.1%, means of three seeds. On the 566 planted documents the untuned model leaks 18.3% of the details and the
+  submitted model 0.22%.
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -70,11 +71,11 @@ base_commit: "e4048dd7cbbfbc71dacf58281fa0f9063675af9f"
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: "python -m scrubber.run_eval --model Qwen/Qwen3-4B-Instruct-2507"       # ONE command that reproduces your result
-  config: "scrubber/configs/sft-both.yaml"        # path of the configuration it uses, if any
+  command: "python -m scrubber.run_eval --model Qwen/Qwen3-4B-Instruct-2507 --splits eval-transfer,eval-human,eval-human-strict"       # ONE command that reproduces your result
+  config: "scrubber/configs/sft-court.yaml"        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
   hardware: "H100"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: 9     # how long the command takes on that hardware
+  minutes: 13     # how long the command takes on that hardware
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -84,24 +85,39 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: "mean reward over the 566 eval documents: text kept x (1 - leak rate) x share of details and keep-phrases handled right"        # what you measured, for example "tokens per second per GPU" or "task success"
+  metric: "mean reward over 592 texts least like the training documents (90 by a writer the training data never used, 251 court test passages under each instruction): text kept x (1 - leak rate) x share of details and keep-phrases handled right"        # what you measured, for example "tokens per second per GPU" or "task success"
   unit: "reward, 0 to 1"
-  baseline: 0.6954    # headline number WITHOUT your change (base commit, or the base model)
-  value: 0.993       # the same WITH it
+  baseline: 0.7079    # headline number WITHOUT your change (base commit, or the base model)
+  value: 0.8946       # the same WITH it
   repeats: 3     # how many times you measured each side. At least 3.
   seed: 0
-  conditions: "one H100, public image halo:hopper-1.3.0, sampling seeds 0, 1, 2 (mean), temperature 0.7, top-p 0.8, 768 new tokens, batch 64, bf16, document seed 0; training seed 0; the run behind value is the command as written, on the 566 planted documents alone"    # anything else that fixes the measurement: batch size, context length, sampling settings
+  conditions: "one H100, public image halo:hopper-1.3.0, sampling seeds 0, 1, 2 (mean), temperature 0.7, top-p 0.8, 768 new tokens, batch 64, bf16, document seed 0; training seed 0; baseline and value are the command as written, each in one Modal job"    # anything else that fixes the measurement: batch size, context length, sampling settings
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
   points:        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
-    - {label: "submitted model, template documents (300)", baseline: 0.7791, value: 0.9994}
-    - {label: "submitted model, model-written documents (176)", baseline: 0.6076, value: 0.9949}
-    - {label: "submitted model, second writer, transfer (90)", baseline: 0.5879, value: 0.9675}
-    - {label: "submitted model, 251 court test passages, standard instruction (--splits eval-human)", baseline: 0.6453, value: 0.8646}
-    - {label: "submitted model, 251 court test passages, strict instruction (--splits eval-human-strict)", baseline: 0.8103, value: 0.8952}
-    - {label: "submitted model, 251 court development passages, strict instruction, seed 0", baseline: 0.8052, value: 0.8826}
+    - {label: "submitted model, second writer, transfer (90), in the result's run", baseline: 0.5894, value: 0.9686}
+    - {label: "submitted model, 251 court test passages, standard instruction, in the result's run", baseline: 0.6491, value: 0.8657}
+    - {label: "submitted model, 251 court test passages, strict instruction, in the result's run", baseline: 0.8092, value: 0.8968}
+    - {label: "submitted model, planted, all 566 documents (command without --splits)", baseline: 0.6954, value: 0.992}
+    - {label: "submitted model, planted, template documents (300)", baseline: 0.7791, value: 0.9998}
+    - {label: "submitted model, planted, model-written documents (176)", baseline: 0.6076, value: 0.9901}
+    - {label: "submitted model, planted, second writer, transfer (90)", baseline: 0.5879, value: 0.9698}
+    - {label: "submitted model, 251 court test passages, standard instruction, run alone", baseline: 0.6453, value: 0.8662}
+    - {label: "submitted model, 251 court test passages, strict instruction, run alone", baseline: 0.8103, value: 0.8952}
+    - {label: "submitted model, 251 court development passages, strict instruction, seed 0", baseline: 0.8052, value: 0.8914}
+    - {label: "earlier model, marked person words and swapped topic words, planted, all 566 documents", baseline: 0.6954, value: 0.9754}
+    - {label: "earlier model, marked person words and swapped topic words, 251 court test passages, standard instruction", baseline: 0.6453, value: 0.8617}
+    - {label: "earlier model, marked person words and swapped topic words, 251 court test passages, strict instruction", baseline: 0.8103, value: 0.8748}
+    - {label: "earlier model, marked person words and swapped topic words, 251 court development passages, strict instruction, seed 0", baseline: 0.8052, value: 0.863}
+    - {label: "two-instruction model (first submission), all 566 documents", baseline: 0.6954, value: 0.993}
+    - {label: "two-instruction model (first submission), template documents (300)", baseline: 0.7791, value: 0.9994}
+    - {label: "two-instruction model (first submission), model-written documents (176)", baseline: 0.6076, value: 0.9949}
+    - {label: "two-instruction model (first submission), second writer, transfer (90)", baseline: 0.5879, value: 0.9675}
+    - {label: "two-instruction model (first submission), 251 court test passages, standard instruction (--splits eval-human)", baseline: 0.6453, value: 0.8646}
+    - {label: "two-instruction model (first submission), 251 court test passages, strict instruction (--splits eval-human-strict)", baseline: 0.8103, value: 0.8952}
+    - {label: "two-instruction model (first submission), 251 court development passages, strict instruction, seed 0", baseline: 0.8052, value: 0.8826}
     - {label: "earlier model, SFT with one instruction per kind of text, all 566 documents", baseline: 0.6954, value: 0.9944}
     - {label: "earlier model, SFT with one instruction per kind of text, template documents (300)", baseline: 0.7791, value: 0.9996}
     - {label: "earlier model, SFT with one instruction per kind of text, model-written documents (176)", baseline: 0.6076, value: 0.995}
@@ -115,7 +131,6 @@ result:
     - {label: "earlier model, SFT with the annotators' own masks, 251 court test passages, strict instruction", baseline: 0.8103, value: 0.8004}
     - {label: "earlier model with one instruction per kind of text, then offline GRPO, first run, 251 court development passages, seed 0", baseline: 0.8052, value: 0.2572}
     - {label: "earlier model with one instruction per kind of text, then offline GRPO, second run, 251 court development passages, seed 0", baseline: 0.8052, value: 0.8846}
-
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
 # ------------------------------------------------------------------------------------------------------------
@@ -139,12 +154,12 @@ optimization:
 finetune:
   checkpoint: "https://huggingface.co/yihanhon/halo-scrubber-4b"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
-  recipe: "scrubber/configs/sft-both.yaml"            # path of the Halo config you trained with
-  command: "modal run scrubber/modal_jobs.py::train --config sft-both.yaml --name sft-both"           # the training command you ran. Its seed goes in result.seed.
+  recipe: "scrubber/configs/sft-court.yaml"            # path of the Halo config you trained with
+  command: "modal run scrubber/modal_jobs.py::train --config sft-court.yaml --name sft-court"           # the training command you ran. Its seed goes in result.seed.
   dataset: "https://huggingface.co/datasets/yihanhon/halo-scrubber-data"           # where your FULL training dataset is, on HuggingFace
   dataset_code: "scrubber/generate.py"      # path of the code that generated it
-  generated_with: ["Nebius Token Factory: deepseek-ai/DeepSeek-V4-Pro-0813", "Nebius Token Factory: MiniMaxAI/MiniMax-M3"]    # models that generated the data, each as "<service>: <model>"
-  eval_command: "python -m scrubber.run_eval --model <Hub id or path>"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
+  generated_with: ["Nebius Token Factory: deepseek-ai/DeepSeek-V4-Pro-0813", "Nebius Token Factory: MiniMaxAI/MiniMax-M3", "Nebius Token Factory: deepseek-ai/DeepSeek-V4.1-Flash-1017"]    # models that generated the data, each as "<service>: <model>"
+  eval_command: "python -m scrubber.run_eval --model <Hub id or path> --splits eval-transfer,eval-human,eval-human-strict"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
   eval_data: "in the repository: scrubber/data/written-eval.jsonl, scrubber/data/written-transfer.jsonl and the templates and pools in scrubber/, built by scrubber/generate.py; scrubber/data/tab-eval.jsonl for the court splits"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
@@ -191,63 +206,59 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
 artifacts: ["scrubber/results"]       # paths with logs, traces or profiles
-agents: [{name: "Claude Code", model: "claude-fable-5-2"}]          # coding agents used: - {name: "Claude Code", model: "..."}
+agents: [{name: "Claude Code", model: "claude-fable-5-2"}, {name: "Claude Code", model: "claude-opus-5-5"}]          # coding agents used: - {name: "Claude Code", model: "..."}
 notes: >-
   run.command scores the base model; the same command with the trained model's address, finetune.checkpoint,
-  gives result.value. The model and dataset repositories are private until the final submission. The eval code does not exist at base_commit,
+  gives result.value. Without --splits it scores the 566 planted documents, the points marked "planted". The model
+  and dataset repositories are private until the final submission. The eval code does not exist at base_commit,
   so the command runs on the submission only. Training is one Modal job in the public image: it writes the
   training rows with scrubber/generate.py, runs Halo's scripts/training/sft.py with the recipe and merges the
-  adapter. The numbers in result were measured on Modal in halo:hopper-1.3.0 with no token; the reports are in
-  scrubber/results (base.json for the baseline, sft-both.json for the submitted model, sft-both-court.json for
-  its court splits, human-base.json and human-strict-base.json for the court baselines). The local command that
-  started the job of run.command on the submitted model was stopped by its ten-minute limit after the job had
-  saved every scrub and before its report came back, so sft-both.json was rebuilt from those scrubs with the call
-  the command makes; the same rebuild of the earlier model's scrubs equals its saved report. That run took
-  between ten and thirteen minutes with the container start and its exact time was not recorded; run.minutes is
-  the base model's run. Every court test point is the mean of sampling seeds 0, 1 and 2, as the planted ones
-  are. On the 251 court development passages
-  under the standard instruction the submitted model scores 0.8521; no other model was run on that split. Court
-  passages come from the Text Anonymization Benchmark (MIT licence, scrubber/data/TAB-LICENSE.txt): 3,564
-  passages of its training cases are training data, its development cases chose between models and its test cases
-  give the court points. DeepSeek-V4-Pro wrote the model-written training and eval documents; MiniMax-M3 wrote
-  only the transfer eval. The points also hold the earlier models and two offline GRPO runs on court passages
-  that did not help. scrubber/README.md also reports a re-identification attack, a second human annotator as a
-  reference point, a usefulness test through OpenRouter (anthropic/claude-haiku-5.5 writes questions, meta-
-  llama/llama-4-maverick answers them) and White Circle's policy check of 760 texts as a second judge
-  (scrubber/results/whitecircle-judge.json).
+  adapter. The numbers in result were measured on Modal in halo:hopper-1.3.0 with no token. The reports are in
+  scrubber/results: headline-base.json and headline-sft-court.json for result, base.json and sft-court.json for
+  the planted documents, sft-court-court.json for the court splits run alone, dev-court.json for the development
+  passages. The command took 9 minutes on the base model and 13 on the trained one, each with the container
+  start. Every point is the mean of sampling seeds 0, 1 and 2 unless it names a seed. The submitted model is the
+  two-instruction recipe of the first submission with one change in its data: the strict court references also
+  mask the words that describe a person, which DeepSeek-V4.1-Flash marked in each training passage
+  (scrubber/reference_edits.py, scrubber/data/court-marks-train.jsonl). A mark loses pronouns and court roles at
+  its ends, and a mark that overlaps or repeats a mask the annotators made is dropped. A first version of the
+  marks, trained together with topic words swapped in the model-written references, is the "earlier model" with
+  marked person words: it cut court leaks further and lost 0.018 on the planted documents. Court passages come
+  from the Text Anonymization Benchmark (MIT licence, scrubber/data/TAB-LICENSE.txt): 3,564 passages of its
+  training cases are training data, its development cases chose between models and its test cases give the court
+  points. DeepSeek-V4-Pro wrote the model-written training and eval documents; MiniMax-M3 wrote only the transfer
+  eval. The points also hold the earlier models and two offline GRPO runs on court passages that did not help.
+  scrubber/README.md also reports a re-identification attack, a second human annotator as a reference point, a
+  usefulness test through OpenRouter (anthropic/claude-haiku-5.5 writes questions, meta-llama/llama-4-maverick
+  answers them) and White Circle's policy check of 760 texts as a second judge
+  (scrubber/results/whitecircle-judge.json); the last three ran on the two-instruction model.
 # free form: anything else the judges should know free form: anything else the judges should know
 limitations: >-
-  In the three splits behind the result every private detail is planted from fixed pools into a template or a
-  model-written text with slots, and names or formats outside the pools are not tested. The court passages are a
-  fourth and fifth split, outside the result. There the submitted model leaves 6.8% of the identifiers the
-  annotators marked under the standard instruction and 4.0% under the strict one, and of the marked bodies,
-  places, nationalities and quantities still 25.0% and 16.4%. A second human annotator scored the same way
-  leaves 10.6% on the 207 passages both marked, where the submitted model leaves 7.5% and 4.4%. A third of the
-  court test passages
-  share half of their five-word sequences with a training passage of another case; on the 92 passages that share
-  less than 20% the submitted model leaves 12.7% under the standard instruction and 6.6% under the strict one.
-  The submitted model scores 0.0014 less on the planted documents than the earlier model trained with one
-  instruction per kind of text, and 0.0084 less on the transfer split, from one training run of each. Under the
-  standard instruction it masks the dates of a case in court text although that instruction names only a date of
-  birth; other text with many dates was not tested. The human-written text is one kind, judgments of one court,
-  and the references mask more than the annotators did by a rule fitted to this benchmark. A 30B model given
-  eight candidate descriptions still picks the right person from the submitted model's scrub 32.5% of the time
-  (99.1% from the original text, chance 12.5%), and 52.1% of the time on model-written documents; with every
-  sentence that held a description deleted it is still right on 46.9% of those, so the rest of the text gives the
-  person away; it stays at 46.2% with the phrases the score requires kept blanked as well, and at 46.9% with only
-  the sentences that hold a placeholder left. The template and model-written evals share their makers with the training data; the transfer
-  split (90 documents, 130 indirect identifiers) is the only planted one from a writer the model never saw, and
-  it follows the same instructions. Offline GRPO did not help on court passages: its first run broke the model
-  and its second changed nothing. Leaks are found by matching known forms, so a paraphrase that still identifies
-  someone can pass. The usefulness test (99.8% of 1,692 questions still answered from the scrubs of the planted
-  documents, 95.6% of 746 on court passages) asks only what the reference scrub can answer. A second judge that
-  does not know what was planted, four White Circle policies checked through Halo's WhiteCircleScorer on the
-  first 40 documents of each planted split and the first 40 court test passages under the standard instruction,
-  with seed-0 scrubs, flags 1 of the submitted model's 120 planted scrubs and none of its 40 court scrubs
-  (reference scrubs 3 and 3, the untuned model 70 of 120, Presidio 112 and 7, the unchanged texts 120 and 25).
-  It flags none of the four planted scrubs in which the eval finds a description left, and none of the seven
-  court scrubs in which the eval finds something left: ages, occupations, amounts, a date and other marked
-  phrases, none of them a person's name, a contact detail or an identity number. English only.
+  In the 566 planted documents every private detail is planted from fixed pools into a template or a
+  model-written text with slots, and names or formats outside the pools are not tested. The result's 592 texts are
+  the ones least like training, and they are still narrow: the 90 documents of the second writer follow the same
+  instructions and slot layout as the training ones, and the court passages are one kind of human-written text,
+  judgments of one court. There the submitted model leaves 6.6% of the identifiers the annotators marked under the
+  standard instruction and 2.9% under the strict one, and of the marked bodies, places, nationalities, quantities
+  and descriptions of a person still 24.3% and 11.5%. A third of the court test passages share half of their
+  five-word sequences with a training passage of another case; on the 92 passages that share less than 20% the
+  submitted model leaves 11.9% under the standard instruction and 4.4% under the strict one. Under the strict
+  instruction it keeps 94.6% of the text, against 95.9% for the two-instruction model: some words it learned to
+  mask, such as a relative or a job, are ones the annotators left. It scores 0.001 less on the planted documents
+  than the two-instruction model, from one training run of each. Under the standard instruction it masks the dates
+  of a case in court text although that instruction names only a date of birth; other text with many dates was
+  not tested. The court references mask more than the annotators did, by a frequency rule fitted to this
+  benchmark and a hosted model's marks. A 30B model given eight candidate descriptions still picks the right
+  person from the submitted model's scrub 33.2% of the time (99.1% from the original text, chance 12.5%), and
+  52.8% of the time on model-written documents; with every sentence that held a description deleted from the
+  reference it is still right on 46.9% of those, so the rest of the text gives the person away. Offline GRPO did
+  not help on court passages: its first run broke the model and its second changed nothing. Leaks are found by
+  matching known forms, so a paraphrase that still identifies someone can pass. Three checks ran on the
+  two-instruction model, not the submitted one: a second human annotator scored the same way leaves 10.6% on the
+  207 passages both marked, where that model leaves 7.5% and 4.4%; its scrubs still answer 99.8% of 1,692
+  questions on the planted documents and 95.6% of 746 on court passages; and White Circle's policy check flags 1
+  of its 120 planted scrubs and none of its 40 court scrubs (reference scrubs 3 and 3, the untuned model 70 of
+  120, Presidio 112 and 7). English only.
 # free form: where it does not help free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.

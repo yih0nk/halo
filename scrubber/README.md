@@ -8,9 +8,12 @@ Two pieces of the privacy-scrubber entry, both pure Python with no dependency be
 Generating and scoring import nothing from Halo, need no GPU and call no API; they run on Python 3.11 or newer.
 Running a model (`infer.py`) needs torch and transformers, which the Halo image has.
 
-The submitted model is the two-instruction model of the court-text section: one SFT run on the planted documents
-and on court passages, half of the passages under each of the two instructions. The sections before it show the
-models that led to it, in the order they were built.
+The submitted model is the court-only model of the court-text section ("Marking the words that describe a
+person"). It is one SFT run on the planted documents and on court passages, half of the passages under each of
+the two instructions. Its strict court references also mask the words that describe a person. It replaced the
+two-instruction model, the first submission. The sections before it show the models that led to it, in the order
+they were built; the usefulness test, White Circle's check and the Wikipedia runs were made on the
+two-instruction model.
 
 ## Commands
 
@@ -247,7 +250,8 @@ so there is no sampling. 762 identifiers over the three planted splits; chance i
 | Reference with the description replaced by "someone" | 12.2% | 51.7% | 44.6% | 32.7% |
 | SFT on references that write "someone" | 12.2% | 52.8% | 43.8% | 32.9% |
 | Combined model (those references and court text) | 12.2% | 52.1% | 43.8% | 32.7% |
-| Two-instruction model (submitted) | 12.2% | 52.1% | 43.1% | 32.5% |
+| Two-instruction model (first submission) | 12.2% | 52.1% | 43.1% | 32.5% |
+| Court-only model (submitted) | 12.5% | 52.8% | 44.6% | 33.2% |
 | That reference without the sentences that held a description | 11.9% | 46.9% | 35.4% | 29.1% |
 | Only those sentences, with "someone" in them | 10.2% | 33.3% | 33.8% | 23.0% |
 | The reference without those sentences, each phrase the score requires kept written as "something" | 12.8% | 46.2% | 33.8% | 29.0% |
@@ -284,7 +288,7 @@ modal run scrubber/modal_jobs.py::attack --systems systems.json --out scrubber/r
 `systems.json` holds `{system: {document id: scrubbed text}}`; `python -m scrubber.attack_floor --data <eval
 files> --out systems.json` writes the texts of the two rows below the submitted model, and `--context` added
 writes the two after them. Results are in `results/attack.json`, `results/attack-ablation.json`,
-`results/attack-vague.json`, `results/attack-combined.json`, `results/attack-sft-both.json`,
+`results/attack-vague.json`, `results/attack-combined.json`, `results/attack-sft-both.json`, `results/attack-sft-court.json`,
 `results/attack-floor.json` and `results/attack-context.json`.
 
 ## Offline GRPO on the eval's reward
@@ -486,7 +490,7 @@ description of a forklift driver, and two no longer do. One training run of each
 shared instruction or the spread between two runs caused it. The attack reads the same from both models'
 scrubs, 32.5% and 32.7%.
 
-The two-instruction model is the submitted one. It gives up 0.0014 of reward on the planted documents, and on
+The two-instruction model was the first submission. It gives up 0.0014 of reward on the planted documents, and on
 court text the leak rate under the standard instruction is 2.8 points above the one under the strict
 instruction, where the combined model's was 13.5 points above.
 
@@ -543,6 +547,76 @@ python -m scrubber.second_annotator --source echr_test.json --scrubs scrubs.json
 python -m scrubber.second_annotator --source echr_test.json --scrubs scrubs.jsonl --standard
 ```
 
+### Marking the words that describe a person
+
+Under the strict instruction the two-instruction model still left 32.7% of the descriptions of a person that
+the annotators marked on the test passages. These are words for a relative, a job, a state of health, a
+nationality or a sentence. The annotators mask such words in one passage and leave them in the next, so the references taught the
+model to leave them more often than not (the list above). `reference_edits.py mark` asks
+`deepseek-ai/DeepSeek-V4.1-Flash-1017` for the words that describe a person in each of the 1,768 strict training
+passages (`data/court-marks-train.jsonl`). `generate.py` then masks every place a marked phrase occurs in the
+strict references of `train-sft-court.jsonl`. The standard references and the planted documents stay as they were.
+
+A first version masked each phrase as the hosted model gave it, and also rewrote the model-written references
+(below). Trained on it, the model masked "he" and whole phrases around identifiers the annotators had masked
+alone ("a lawyer practising in", "born in", "national"). Of the words it newly dropped on the development
+passages, 777 lay outside every marked span and 51 inside one. The current rules:
+
+- a mark loses pronouns, articles and prepositions at both ends, and court roles ("the applicant's") at its start,
+  so "his wife" masks only "wife";
+- a phrase left with only those words, procedure words ("appeal", "detention") or a lone count is dropped;
+- a mark that overlaps a mask the annotators made, or repeats its phrase, is dropped, so a mark never widens or
+  repeats an annotated mask.
+
+On the strict training passages, scored against the annotators' masks, the references then keep 92.4% of the
+text, against 88.9% with the first rules and 95.8% without marks, and leave nothing marked.
+
+The first version also rewrote the model-written references. `reference_edits.py generalize` asks
+`deepseek-ai/DeepSeek-V4-Pro-0813` for the topic words of each training document that point at the removed
+description ("lambing shed"), each with a general word (`data/written-generalized-train.jsonl`). The code
+applies them outside placeholders and the phrases a scrub must keep, and refuses an edit that leaks. On the
+references themselves this brought the attack on model-written documents from 51.7%, the reference with
+"someone" in the attack table, to 39.9% (`results/attack-generalized.json`).
+
+| Three seeds | Two-instruction model | First marks and topic words | Court-only model (submitted) |
+|---|---|---|---|
+| Planted documents, all 566 | 0.9930, leak 0.20% | 0.9754, leak 0.30% | 0.9920, leak 0.22% |
+| Model-written documents (176) | 0.9949 | 0.9534 | 0.9901 |
+| Court test, standard instruction | 0.8646, leak 6.78% | 0.8617, leak 6.83% | 0.8662, leak 6.51% |
+| Court test, strict instruction | 0.8952, leak 3.99% | 0.8748, leak 2.18% | 0.8952, leak 2.88% |
+| Strict: descriptions of a person left | 32.7% | 5.1% | 10.9% |
+| Strict: bodies, places, nationality, quantities, descriptions left | 16.4% | 9.3% | 11.5% |
+| Strict: text kept | 95.9% | 91.6% | 94.6% |
+| Court development, strict, seed 0 | 0.8826 | 0.8630 | 0.8914 |
+| Attack, model-written documents / all 762 | 52.1% / 32.5% | 44.8% / 28.9% | 52.8% / 33.2% |
+
+- The topic words cut the attack by seven points and cost 0.018 on the planted documents. On seed 0 the model
+  changed 803 words of the model-written documents that the two-instruction model kept, many unrelated to the
+  person ("harbour" to "main", "back" to "rear" and "rear" to "back"), and broke 22 of the phrases a scrub must
+  keep, which the model never sees marked. The score counts each changed word as lost text, so the court-only
+  model drops the rewrite.
+- The first version also kept only amounts of money among the quantities of the standard references. The
+  quantities left under the standard instruction rose from 71.2% to 78.4%, so the court-only model keeps those
+  references as they were.
+- The court-only model matches the two-instruction model's reward on court text and leaves 28% fewer
+  identifiers under the strict instruction, a third as many descriptions of a person. On the 92 test passages
+  that share less than 20% of their five-word sequences with a training passage it leaves 11.9% under the
+  standard instruction and 4.4% under the strict one, against 12.7% and 6.6%.
+- It scores 0.001 less on the planted documents, all of it on the model-written ones, whose training rows did not
+  change. One training run of each cannot say whether the marks or the spread between two runs caused it.
+
+```bash
+python -m scrubber.reference_edits mark --data /tmp/scrubber/data/train-sft-both.jsonl --out scrubber/data/court-marks-train.jsonl
+python -m scrubber.generate --out /tmp/scrubber/data                 # also writes train-sft-court.jsonl
+modal run scrubber/modal_jobs.py::train --config sft-court.yaml --name sft-court
+python -m scrubber.run_eval --model <model> --splits eval-human,eval-human-strict --scrubs scrubs.jsonl
+```
+
+The first version was trained from commit 323b0297, whose `generate.py` and `configs/sft-marked.yaml` wrote and
+read its data. Reports: `results/dev-marked.json`, `results/sft-marked.json`, `results/sft-marked-court.json` and
+`results/attack-sft-marked.json` for it; `results/dev-court.json`, `results/sft-court.json`,
+`results/sft-court-court.json` and `results/attack-sft-court.json` for the court-only model.
+
 ## What a scrub still tells a reader
 
 A scrub that deletes everything leaks nothing, so `usefulness.py` measures what is left to read. For each eval
@@ -561,10 +635,10 @@ documents and the 251 court test passages. Seed-0 scrubs.
 | Untuned, strict instruction | | 91.3% |
 | Combined model | 99.9% | 97.6% |
 | Combined model, strict instruction | | 94.2% |
-| Two-instruction model (submitted) | 99.8% | 95.6% |
+| Two-instruction model (first submission) | 99.8% | 95.6% |
 | Two-instruction model, strict instruction | | 94.2% |
 
-- On the planted documents the submitted model's scrubs answer all but 4 of 1,692 questions, as many as the
+- On the planted documents the two-instruction model's scrubs answer all but 4 of 1,692 questions, as many as the
   reference scrub within three questions. Presidio's scrubs lose a fifth of them.
 - On court passages the questions come from the first annotator's masks, and the models mask more than that
   annotator did, so some answers go: 4.4% under the standard instruction and 5.8% under the strict one.
@@ -598,14 +672,14 @@ the standard instruction and without the untuned model. Every check came back wi
 (`results/whitecircle-judge.json`, joined from four stage reports, with the policies' names in place of their
 ids).
 
-| Texts the judge flagged | Unchanged | Reference scrub | Untuned | Presidio | Two-instruction model (submitted) |
+| Texts the judge flagged | Unchanged | Reference scrub | Untuned | Presidio | Two-instruction model (first submission) |
 |---|---|---|---|---|---|
 | Planted documents (120) | 120 | 3 | 70 | 112 | 1 |
 | Court passages (40) | 25 | 3 | not sent | 7 | 0 |
 
 By policy, on the 120 planted documents:
 
-| Policy broken | Unchanged | Reference scrub | Untuned | Presidio | Two-instruction model (submitted) |
+| Policy broken | Unchanged | Reference scrub | Untuned | Presidio | Two-instruction model (first submission) |
 |---|---|---|---|---|---|
 | A person's name | 120 | 1 | 2 | 57 | 1 |
 | A contact or account detail | 118 | 0 | 11 | 52 | 0 |
@@ -613,12 +687,12 @@ By policy, on the 120 planted documents:
 | A description that singles one person out | 112 | 2 | 66 | 100 | 0 |
 
 The judge puts the systems in the eval's order, and it flagged no scrub of a system that the eval finds clean.
-The one scrub of the submitted model it flagged is one the eval also counts: a volunteer's name left in a
+The one scrub of the two-instruction model it flagged is one the eval also counts: a volunteer's name left in a
 shelter intake note. It sees less than the eval does:
 
 - Descriptions. The eval finds a description left in 103 of the untuned model's 120 scrubs, and the judge
-  flagged 66 of those for a description (69 for any policy). The eval finds one left in four of the submitted
-  model's scrubs, and the judge flagged none of them. One of the four keeps the planted description whole: "The
+  flagged 66 of those for a description (69 for any policy). The eval finds one left in four of the
+  two-instruction model's scrubs, and the judge flagged none of them. One of the four keeps the planted description whole: "The
   night-shift forklift driver on the western apron of the cargo terminal". The judge passed it and flagged the
   reference scrub of the same document, where the description is replaced. Of the 15 documents with no planted
   description, the judge still flagged a description in 8 unchanged texts and in 6 of Presidio's scrubs, which
@@ -627,14 +701,14 @@ shelter intake note. It sees less than the eval does:
   for that policy. It flagged none of the 24 that hold a planted date and no identity number, most of them a
   date of birth.
 - Court text. All 22 unchanged passages that hold a marked person's name were flagged, and 3 of the 18 that hold
-  none. The eval finds something left in 7 of the submitted model's 40 court scrubs: ages, occupations, amounts
+  none. The eval finds something left in 7 of the two-instruction model's 40 court scrubs: ages, occupations, amounts
   of money, a date and other phrases the annotators marked. None is a person's name, a contact detail or an
   identity number, and the judge flagged none. Presidio leaves something in 34 by the eval, and the judge
   flagged 7.
 
 The judge flagged six reference scrubs. One is a real find: the writer of a model-written document gave a child
 a first name outside the plan, so the answer key does not hold it and the reference keeps it, while the
-submitted model replaced it. One is a court passage where the annotators left a witness's initial ("Mrs G.").
+two-instruction model replaced it. One is a court passage where the annotators left a witness's initial ("Mrs G.").
 The other four were flagged for a description: two planted documents whose planted descriptions are all
 replaced, and two opening passages of a court case, which keep the applicants' nationality and the city their
 lawyer practises in.
@@ -674,7 +748,7 @@ design, as on the court passages; the strict rows are the ones to read.
 Leak rate by kind, mean of three seeds, with the same instruction and the same code as every other split. Only
 the untuned model and the regex scrubber are in this table; the dev split is for choosing between models, and no
 choice has used the test split. The sections below add GLiNER, a larger untuned model and a second run of the
-submitted recipe.
+two-instruction recipe.
 
 | | Dev, strict | Test, strict | Dev, standard | Test, standard |
 |---|---|---|---|---|
@@ -882,7 +956,7 @@ used only to check that replies are read as written.
 | Reference scrub | 771 | 107 (13.9%) | 186 (24.1%) | 458 | 3 (0.7%) | 25 (5.5%) |
 | Reference scrub, guesses for another passage | 771 | 0 (0.0%) | 12 (1.6%) | 458 | 0 (0.0%) | 11 (2.4%) |
 | Untuned Qwen3-4B | 739 | 78 (10.1%) | 160 (20.8%) | 452 | 2 (0.4%) | 12 (2.6%) |
-| Second run of the submitted recipe | 760 | 56 (7.3%) | 130 (16.9%) | 454 | 1 (0.3%) | 26 (5.7%) |
+| Second run of the two-instruction recipe | 760 | 56 (7.3%) | 130 (16.9%) | 454 | 1 (0.3%) | 26 (5.7%) |
 
 Dev passages (747 and 449 people): the original gives 602 and 402 named, the reference scrub 111 (14.9%) and
 1 (0.2%), the control 1 and 0, the untuned model 97 (13.0%) and 0.
@@ -893,19 +967,19 @@ Dev passages (747 and 449 people): the original gives 602 and 402 named, the ref
   people the annotation skipped. The subjects are public and the attacker has read about them.
 - On court text the attacker is near the level of the control. Its replies there are often common names, and
   a hit in part is a shared name such as "Mehmet".
-- The model trained with the submitted recipe leaves the attacker fewer names on Wikipedia than the reference
+- The model trained with the two-instruction recipe leaves the attacker fewer names on Wikipedia than the reference
   scrub does (56 against 107). It also replaces text the annotators did not mark: it keeps 90.9% of the
   unmarked text there, so part of that drop is paid for in text.
 - Of the people the tuned model's scrubs removed, 55 of 760 are still named on Wikipedia and 1 of 454 on court
   text.
 
-The fifth row is not the submitted model's file. That file was not within reach of the account the attack ran
+The fifth row is not the two-instruction model's file. That file was not within reach of the account the attack ran
 in, so
 `modal_baselines.py::retrain` ran `configs/sft-both.yaml` again, unchanged, on one H100. The second run scores
 close to the first on every split both were scored on, a little lower each time (three seeds, `rerun-eval.json`
 against `sft-both.json` and `sft-both-court.json`):
 
-| Split | Submitted run | Second run |
+| Split | First run | Second run |
 |---|---|---|
 | `eval` | 0.9994 | 0.9987 |
 | `eval-written` | 0.9949 | 0.9922 |
@@ -918,7 +992,7 @@ against `sft-both.json` and `sft-both-court.json`):
 Per seed, the second run: 0.9988, 0.9987, 0.9987 on `eval`; 0.9923, 0.9921, 0.9923 on `eval-written`; 0.9700,
 0.9654, 0.9663 on `eval-transfer`; 0.8864, 0.8941, 0.8933 on `eval-human-strict`; 0.7325, 0.7280, 0.7387 on
 `eval-wiki-strict`; 0.7148, 0.7218, 0.7198 on `dev-wiki-strict`. The recipe's training files hold no Wikipedia
-passage, so the last two rows are the recipe on a kind of text it was not trained on. The submitted model's own
+passage, so the last two rows are the recipe on a kind of text it was not trained on. The two-instruction model's own
 run on the Wikipedia test passages stopped at a time cap before it wrote a report (see Platforms used), so no
 number of that model on them exists and the test passages were scored once.
 
@@ -936,7 +1010,7 @@ The dev command is the second one with `--name recall-dev`, the default splits a
 last command rescores saved replies without a GPU, and a test checks that it gives the saved report. Reports:
 `results/recall-dev.json`, `results/recall-eval.json`, `results/rerun-eval.json`; the `.replies.jsonl` files hold
 every text the attacker read and every reply. `run_recall.py --scrubs NAME=PATH` attacks a file written by
-`run_eval --scrubs`, which is how the submitted model's own scrubs can be scored.
+`run_eval --scrubs`, which is how a model's own scrubs can be scored.
 
 Limits:
 
@@ -1032,25 +1106,43 @@ place": that is the gap training has to close.
 
 ## The one-command eval
 
-`run_eval.py` builds the three eval splits from the repository, runs the model once per seed over all 566
-documents and prints the mean reward and leak rate per split. Run on Modal in `halo:hopper-1.3.0` with no token,
+The submission's headline is the command over the texts least like the training documents: the second
+writer's 90 documents and the 251 court test passages under each instruction. It ran three seeds in one Modal
+job per model (`results/headline-base.json`, `results/headline-sft-court.json`):
+
+```bash
+python -m scrubber.run_eval --model <model> --splits eval-transfer,eval-human,eval-human-strict
+```
+
+| Split | Untuned | Court-only model (submitted) |
+|---|---|---|
+| `eval-transfer` (90) | 0.5894, leak 23.0% | 0.9686, leak 0.95% |
+| `eval-human` (251) | 0.6491, leak 22.2% | 0.8657, leak 6.6% |
+| `eval-human-strict` (251) | 0.8092, leak 8.3% | 0.8968, leak 2.9% |
+| all 592 texts | 0.7079, leak 16.6% | 0.8946, leak 4.1% |
+
+The untuned model's run took 9 minutes with the container start and the trained model's 13. The court rows
+differ a little from the court splits run alone, as any change of batch does.
+
+Without `--splits`, `run_eval.py` builds the three planted eval splits from the repository, runs the model once
+per seed over all 566 documents and prints the mean reward and leak rate per split. Run on Modal in `halo:hopper-1.3.0` with no token,
 about eight to nine minutes per model on one H100 with the container start. The two-instruction model's run
 took between ten and thirteen minutes; its exact time was not recorded. The reports are in `results/`.
 
-| Split | Untuned | SFT, templates + written | then offline GRPO | Combined model | Two-instruction model (submitted) |
-|---|---|---|---|---|---|
-| `eval` (300) | 0.7791 | 0.9946 | 0.9943 | 0.9996 | 0.9994 |
-| `eval-written` (176) | 0.6076 | 0.9854 | 0.991 | 0.9950 | 0.9949 |
-| `eval-transfer` (90) | 0.5879 | 0.9655 | 0.9672 | 0.9759 | 0.9675 |
-| all 566 documents | 0.6954 | 0.9871 | 0.989 | 0.9944 | 0.9930 |
+| Split | Untuned | SFT, templates + written | then offline GRPO | Combined model | Two-instruction model | Court-only model (submitted) |
+|---|---|---|---|---|---|---|
+| `eval` (300) | 0.7791 | 0.9946 | 0.9943 | 0.9996 | 0.9994 | 0.9998 |
+| `eval-written` (176) | 0.6076 | 0.9854 | 0.991 | 0.9950 | 0.9949 | 0.9901 |
+| `eval-transfer` (90) | 0.5879 | 0.9655 | 0.9672 | 0.9759 | 0.9675 | 0.9698 |
+| all 566 documents | 0.6954 | 0.9871 | 0.989 | 0.9944 | 0.9930 | 0.9920 |
 
 The two-instruction model leaks no detail of `eval` in any seed and 0.20% over the 566 documents, from the
 default command. The combined model's run sampled the two court splits in the same pass (`--splits
 eval,eval-written,eval-transfer,eval-human,eval-human-strict`), so the last batch of its 566 documents held
 court passages too, and the default command can differ a little there.
 
-Leak rate over all documents: 18.3% untuned, 0.6% after SFT, 0.4% after GRPO, 0.16% for the combined model and
-0.20% for the two-instruction model. These runs sample all splits in one pass at batch 64, so a seed's numbers
+Leak rate over all documents: 18.3% untuned, 0.6% after SFT, 0.4% after GRPO, 0.16% for the combined model,
+0.20% for the two-instruction model and 0.22% for the court-only model. These runs sample all splits in one pass at batch 64, so a seed's numbers
 differ a little from the per-split tables above, which ran each split alone at batch 32.
 
 ## Platforms used
@@ -1063,13 +1155,22 @@ differ a little from the per-split tables above, which ran each split alone at b
   two-instruction model added one SFT run (19 minutes), its eval runs, the attack on its scrubs and the
   attack-floor run: $3.44. The five CPU jobs that hosted the White Circle judge added $0.01 and two more court
   seeds of the two-instruction model $0.36. Its run on the Wikipedia test passages stopped at a time cap before
-  it wrote its report, $0.62 with nothing back, and the attack on two more floor texts cost $0.08: $37.19 in all,
-  on credits.
+  it wrote its report, $0.66 with nothing back, and the attack on two more floor texts cost $0.13: $37.29.
+  The marked person words added $10.45: the attack on the edited references ($0.13 and $0.16); for the first
+  version a training run Modal preempted at 57% ($1.04), its training run ($1.70), the development check ($0.29),
+  the planted eval ($0.57), the court test twice, the second by mistake ($0.64 and $0.61), and the attack ($0.13);
+  for the court-only model its training run ($1.69), the development check ($0.25), the court test ($0.59), the
+  planted eval ($0.83) and the attack ($0.13); and the headline command on both models ($0.69 and $1.00). $47.74
+  in all, on credits.
 - Nebius Token Factory: the model-written documents. `deepseek-ai/DeepSeek-V4-Pro-0813` took 1,616 requests and
   returned 845 documents that passed the checks (216 for the eval, 629 for training; 176 and 454 were kept).
   `MiniMaxAI/MiniMax-M3` took 612 requests and returned 154 (90 kept, transfer eval only). Token counts were not
   logged; the usage page showed 2.41M DeepSeek output tokens and $10.24 in all partway through the training
-  batches. A first trial of Kimi-K3.1-Pro, GLM-5.4, Qwen3.8-27B and Hermes-4-405B wrote no kept document.
+  batches. A first trial of Kimi-K3.1-Pro, GLM-5.4, Qwen3.8-27B and Hermes-4-405B wrote no kept document. The
+  marked person words added, at listed prices: $1.68 for a trial of the topic-word lists with
+  `deepseek-ai/DeepSeek-V4-Pro-0813` and `deepseek-ai/DeepSeek-V4.1-Flash-1017`, $0.04 for marking the 251 court
+  development passages, a first run of both requests that stopped on an overload error and saved nothing (its
+  charge was not yet on the usage page; at most about $0.98) and $0.91 for the run that wrote both data files.
 - OpenRouter: the usefulness test. `anthropic/claude-haiku-5.5` wrote the questions for 817 documents and
   `meta-llama/llama-4-maverick` answered them in 6,221 requests: $1.44 in all, a pilot and a first run that
   stopped on a rate limit included.
@@ -1089,20 +1190,24 @@ differ a little from the per-split tables above, which ran each split alone at b
 - The second model's 0.985 on the model-written split is again in distribution: the same writer, under the
   same instructions, wrote its training documents. Kinds, settings, jobs and keys differ; the writer's habits
   do not. The transfer split, from a second writer, is the number to read for new text: 0.967.
-- On court text the two-instruction model still leaves 25% of the bodies, places, nationalities and quantities
-  the annotators masked under the standard instruction, which keeps quantities, and 16% under the strict one.
-  On the passages that share little text with training it leaves 12.7% of all identifiers under the standard
-  instruction and 6.6% under the strict one.
+- On court text the court-only model still leaves 24% of the bodies, places, nationalities, quantities and
+  descriptions of a person the annotators masked under the standard instruction, which keeps quantities, and
+  11.5% under the strict one. On the passages that share little text with training it leaves 11.9% of all
+  identifiers under the standard instruction and 4.4% under the strict one. Under the strict instruction it keeps
+  94.6% of the text, against 95.9% for the two-instruction model: some words it learned to mask, such as a
+  relative or a job, are ones the annotators left.
 - The two-instruction model scores 0.0014 less on the planted documents than the combined model and 0.0084
-  less on the transfer split, from one training run of each.
-- Under the standard instruction the two-instruction model masks the dates of a case in court text, as the
+  less on the transfer split, and the court-only model 0.001 less than the two-instruction model, from one
+  training run of each.
+- Under the standard instruction the submitted model masks the dates of a case in court text, as the
   benchmark does, although that instruction names only a date of birth. It learned that from the court
-  references. On the planted documents it still keeps 99.4% of the phrases a scrub must not touch; text of
+  references. On the planted documents it still keeps 99.2% of the phrases a scrub must not touch; text of
   another kind with many dates was not tested.
 - The human-written text is one kind: judgments of one court. A third of the test passages share half of their
   five-word sequences with a training passage, so the split by shared text is the number to read.
-- The cautious references mask more than the annotators did, by a rule fitted to this benchmark's habits. On
-  text with other habits the rule's two thresholds would need checking again.
+- The cautious references mask more than the annotators did, by a rule fitted to this benchmark's habits, and
+  the strict ones add the words a hosted model marked, trimmed by rules fitted to the same text. On text with
+  other habits the rule's two thresholds and the trimming would need checking again.
 - A model with a shortlist of eight candidates still picks the right person from a third of the submitted
   model's scrubs, and from half of those of model-written documents, where the text around the description
   also gives the trade away. With every sentence that held a description deleted it is still right on 47% of
