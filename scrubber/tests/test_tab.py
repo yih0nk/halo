@@ -109,3 +109,24 @@ def test_overlap_is_the_share_of_word_sequences_the_closest_training_text_holds(
     half = shared + " and then nine entirely different closing words follow right here now"
     overlap = closest_overlap({"same": shared, "half": half, "new": "a b c d e f g h"}, training)
     assert overlap["same"] == 1.0 and overlap["new"] == 0.0 and 0.4 < overlap["half"] < 0.6
+
+
+def test_marked_references_mask_the_marked_words_and_keep_only_money_under_the_standard_prompt():
+    both = {row["id"]: row for row in generate_human_train(both=True)}
+    strict_id = next(
+        row_id for row_id in both if not is_standard_passage(row_id) and "his wife" in both[row_id]["gold"]
+    )
+    marks = {strict_id: ["his wife", "the applicant"]}
+    marked = {row["id"]: row for row in generate_human_train(both=True, marks=marks)}
+    assert "his wife" not in marked[strict_id]["gold"]
+    assert marked[strict_id]["gold"].count("the applicant") == both[strict_id]["gold"].count("the applicant")
+    for row_id, row in marked.items():
+        assert row["answer"] == both[row_id]["answer"] and row["prompt"] == both[row_id]["prompt"]
+        leaks = {key for key, leaked in find_leaks(row["answer"], row["gold"]).items() if leaked}
+        if is_standard_passage(row_id):
+            assert leaks <= {key for key, leaked in find_leaks(row["answer"], both[row_id]["gold"]).items() if leaked}
+        else:
+            assert not leaks
+    standard = marked["tab-001-91552-979"]["gold"]
+    assert "460,000 Polish zlotys (PLN)" in standard and "300 valuable paintings" not in standard
+    assert "300 valuable paintings" in both["tab-001-91552-979"]["gold"]

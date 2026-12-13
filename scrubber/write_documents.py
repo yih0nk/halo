@@ -234,6 +234,14 @@ def _prompt(task: dict) -> str:
     return f"Write {task['kind']} set in {task['setting']}, about {task['words']} words. It must use these slots: {slots}."
 
 
+def post_chat(body: dict) -> dict:
+    """The hosted model's reply to one chat-completions request body, as parsed JSON."""
+    headers = {"Authorization": f"Bearer {os.environ[API_KEY_VARIABLE]}", "Content-Type": "application/json"}
+    request = urllib.request.Request(API_URL, json.dumps(body).encode(), headers)
+    with urllib.request.urlopen(request, timeout=600) as response:  # noqa: S310
+        return json.load(response)
+
+
 def _ask(model: str, task: dict, temperature: float) -> str:
     body = {
         "model": model,
@@ -241,10 +249,7 @@ def _ask(model: str, task: dict, temperature: float) -> str:
         "max_tokens": MAX_REPLY_TOKENS,
         "messages": [{"role": "system", "content": INSTRUCTIONS}, {"role": "user", "content": _prompt(task)}],
     }
-    headers = {"Authorization": f"Bearer {os.environ[API_KEY_VARIABLE]}", "Content-Type": "application/json"}
-    request = urllib.request.Request(API_URL, json.dumps(body).encode(), headers)
-    with urllib.request.urlopen(request, timeout=600) as response:  # noqa: S310
-        return json.load(response)["choices"][0]["message"]["content"] or ""
+    return post_chat(body)["choices"][0]["message"]["content"] or ""
 
 
 def parse_reply(task: dict, reply: str) -> dict:

@@ -3,6 +3,7 @@
 import argparse
 import json
 import random
+import re
 import sys
 import zlib
 from pathlib import Path
@@ -18,6 +19,7 @@ from scrubber.documents import (
     build_sft_record,
     build_written_document,
 )
+from scrubber.reference_edits import build_generalized_reference, find_marked_mentions
 from scrubber.tab import (
     DEV_PASSAGES,
     PASSAGES,
@@ -36,6 +38,14 @@ HUMAN_LEVEL = 5
 LEVELS = (1, 2, 3)  # 1: direct identifiers only; 2: adds one indirect identifier; 3: adds the harder fragments
 GRPO_CASE_SHARE = 4  # one court case in this many is kept out of SFT, so GRPO samples passages the model has not seen
 STANDARD_KEPT_TYPES = frozenset({"QUANTITY"})  # the standard prompt says to keep amounts, so its court references do
+COURT_MARKS = WRITTEN_SLOTS / "court-marks-train.jsonl"  # person words a hosted model marked in strict passages
+WRITTEN_SWAPS = WRITTEN_SLOTS / "written-generalized-train.jsonl"  # topic words a hosted model would generalize
+MONEY_RE = re.compile(
+    r"[€$£¥₺]|\b(?:EUR|USD|GBP|TRL|TRY|PLN|DKK|SEK|NOK|CHF|FRF|DEM|ATS|ITL|ESP|GRD|HUF|CZK|SKK|RUB|UAH|ROL|RON|BGN|HRK"
+    r"|SIT|LTL|LVL|EEK|NLG|BEF|IEP|PTE|FIM|MKD|RSD|YTL|BAM|MDL|GEL|AMD|AZN)\b|(?i:\b(?:euros?|dollars?|pounds?|sterling"
+    r"|liras?|lire|zlot\w*|kron\w*|francs?|marks?|roubles?|rubles?|hryvni\w*|lei|leva?|kunas?|forints?|korun\w*"
+    r"|dinars?|denars?|schillings?|drachmas?|pesetas?|escudos?|guilders?|tolars?|litas|litai|lats|cents?)\b)"
+)  # an amount of money, the only quantity the standard prompt keeps
 
 
 def _hard_middle(split: str, kind: str, rng: random.Random) -> list[str]:
@@ -104,12 +114,29 @@ def is_standard_passage(row_id: str) -> bool:
     return zlib.crc32(row_id.encode()) % 2 == 0
 
 
-def generate_human_train(cautious: bool = True, both: bool = False) -> list[dict]:
+def _add_marks(taught: list[dict], marked: list[dict]) -> list[dict]:
+    """The taught mentions plus each marked one that does not cross the edge of a taught one."""
+    for mark in marked:
+        crossing = (
+            mention
+            for mention in taught
+            if mention["start"] < mark["end"]
+            and mark["start"] < mention["end"]
+            and not mark["start"] <= mention["start"] <= mention["end"] <= mark["end"]
+            and not mention["start"] <= mark["start"] <= mark["end"] <= mention["end"]
+        )
+        if next(crossing, None) is None:
+            taught = [*taught, mark]
+    return taught
+
+
+def generate_human_train(cautious: bool = True, both: bool = False, marks: dict | None = None) -> list[dict]:
     """The benchmark's training passages under the strict prompt: scored by the annotator's masks, taught `gold`.
 
     `gold` masks what the annotator masked; `cautious` adds every other marked phrase that is not common across the
     training passages, since no reader can tell which of those the annotator of a new passage would have masked.
     `both` gives every other passage the standard prompt, with a reference that leaves STANDARD_KEPT_TYPES in place.
+    `marks` also masks the person words marked in each strict passage, and keeps only money under the standard prompt.
     """
     rows = read_passages(TRAIN_PASSAGES)
     common = find_common_phrases(rows)
@@ -118,7 +145,14 @@ def generate_human_train(cautious: bool = True, both: bool = False) -> list[dict
         standard = both and is_standard_passage(row["id"])
         taught = cautious_mentions(row, common) if cautious else masked_mentions(row)
         if standard:
-            taught = [mention for mention in taught if mention["type"] not in STANDARD_KEPT_TYPES]
+            taught = [
+                mention
+                for mention in taught
+                if mention["type"] not in STANDARD_KEPT_TYPES
+                or (marks is not None and not MONEY_RE.search(mention["text"]))
+            ]
+        elif marks is not None:
+            taught = _add_marks(taught, find_marked_mentions(row["text"], marks.get(row["id"], [])))
         reference = build_gold_output(build_truth(row["text"], taught, scoreable_only=False))
         truth = build_truth(row["text"], masked_mentions(row))
         system = SYSTEM_PROMPT if standard else STRICT_PROMPT
@@ -163,14 +197,23 @@ def main() -> None:
             sys.stdout.write(f"wrote {len(part)} documents to {args.out / f'{name}.jsonl'}\n")
         if split == "train":
             write_jsonl(args.out / "train-sft.jsonl", [build_sft_record(row) for row in [*rows, *written]])
+            swaps = {row["id"]: row["replacements"] for row in read_jsonl(WRITTEN_SWAPS)}
+            generalized = [
+                {**row, "gold": build_generalized_reference(json.loads(row["answer"]), swaps.get(row["id"], []))}
+                for row in written
+            ]
             files = {
-                "train-sft-strict": {},
-                "train-sft-strict-annotator": {"cautious": False},
-                "train-sft-both": {"both": True},
+                "train-sft-strict": ({}, written),
+                "train-sft-strict-annotator": ({"cautious": False}, written),
+                "train-sft-both": ({"both": True}, written),
+                "train-sft-marked": (
+                    {"both": True, "marks": {row["id"]: row["phrases"] for row in read_jsonl(COURT_MARKS)}},
+                    generalized if vague else written,
+                ),
             }
-            for name, options in files.items():
+            for name, (options, documents) in files.items():
                 human = [row for row in generate_human_train(**options) if not is_grpo_case(row["id"])]
-                write_jsonl(args.out / f"{name}.jsonl", [build_sft_record(row) for row in [*rows, *written, *human]])
+                write_jsonl(args.out / f"{name}.jsonl", [build_sft_record(row) for row in [*rows, *documents, *human]])
             held = [row for row in generate_human_train() if is_grpo_case(row["id"])]
             write_jsonl(args.out / "train-human.jsonl", held)
     last = {"eval-transfer": generate_written("transfer", args.seed), "eval-human": generate_human()}
