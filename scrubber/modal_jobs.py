@@ -2,6 +2,7 @@
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -139,6 +140,9 @@ def train_model(script: str, config: str, name: str, overrides: list[str], data_
     """Train with a Halo training script, merge the adapter and return the merged model's path on the volume."""
     _generate_data(data_seed)
     run_dir, merged = Path(f"/cache/runs/{name}"), Path(f"{MODELS_DIR}/{name}")
+    shutil.rmtree(
+        run_dir, ignore_errors=True
+    )  # a preempted attempt leaves its checkpoints; Modal's restart starts over
     command = [sys.executable, f"scripts/training/{script}", f"{PROJECT_DIR}/scrubber/configs/{config}"]
     subprocess.run([*command, f"--output_dir={run_dir}", *overrides], check=True, cwd=HALO_DIR)
     checkpoints = sorted(run_dir.glob("checkpoint-*"), key=lambda path: int(path.name.rsplit("-", 1)[1]))
