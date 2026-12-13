@@ -1,6 +1,7 @@
 """The court passages: three splits from separate cases, and the cautious reference a strict scrub is taught."""
 
 import json
+import re
 
 from scrubber import tab
 from scrubber.documents import STRICT_PROMPT, SYSTEM_PROMPT
@@ -111,22 +112,23 @@ def test_overlap_is_the_share_of_word_sequences_the_closest_training_text_holds(
     assert overlap["same"] == 1.0 and overlap["new"] == 0.0 and 0.4 < overlap["half"] < 0.6
 
 
-def test_marked_references_mask_the_marked_words_and_keep_only_money_under_the_standard_prompt():
+def test_marks_add_person_words_to_strict_references_without_widening_an_annotated_mask():
     both = {row["id"]: row for row in generate_human_train(both=True)}
     strict_id = next(
         row_id for row_id in both if not is_standard_passage(row_id) and "his wife" in both[row_id]["gold"]
     )
-    marks = {strict_id: ["his wife", "the applicant"]}
-    marked = {row["id"]: row for row in generate_human_train(both=True, marks=marks)}
-    assert "his wife" not in marked[strict_id]["gold"]
+    passage = next(row for row in tab.read_passages(tab.TRAIN_PASSAGES) if row["id"] == strict_id)
+    first = tab.masked_mentions(passage)[0]
+    wider = passage["text"][first["start"] : first["end"]] + re.match(r"\W*\w+", passage["text"][first["end"] :])[0]
+    marked = {row["id"]: row for row in generate_human_train(both=True, marks={strict_id: [wider]})}
+    assert marked[strict_id]["gold"] == both[strict_id]["gold"]
+    marked = {
+        row["id"]: row for row in generate_human_train(both=True, marks={strict_id: ["his wife", "the applicant"]})
+    }
+    assert "his wife" not in marked[strict_id]["gold"] and "his [" in marked[strict_id]["gold"]
     assert marked[strict_id]["gold"].count("the applicant") == both[strict_id]["gold"].count("the applicant")
     for row_id, row in marked.items():
         assert row["answer"] == both[row_id]["answer"] and row["prompt"] == both[row_id]["prompt"]
-        leaks = {key for key, leaked in find_leaks(row["answer"], row["gold"]).items() if leaked}
-        if is_standard_passage(row_id):
-            assert leaks <= {key for key, leaked in find_leaks(row["answer"], both[row_id]["gold"]).items() if leaked}
-        else:
-            assert not leaks
-    standard = marked["tab-001-91552-979"]["gold"]
-    assert "460,000 Polish zlotys (PLN)" in standard and "300 valuable paintings" not in standard
-    assert "300 valuable paintings" in both["tab-001-91552-979"]["gold"]
+        if row_id != strict_id:
+            assert row["gold"] == both[row_id]["gold"]
+    assert not any(find_leaks(marked[strict_id]["answer"], marked[strict_id]["gold"]).values())

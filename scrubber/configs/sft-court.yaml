@@ -1,5 +1,5 @@
-# SFT of Qwen3-4B as in sft-both.yaml, on references that mask the marked person words and generalize topic words.
-# Data: python -m scrubber.generate --out /tmp/scrubber/data   (writes train-sft-marked.jsonl)
+# SFT of Qwen3-4B as in sft-both.yaml, on references whose strict court passages also mask the marked person words.
+# Data: python -m scrubber.generate --out /tmp/scrubber/data   (writes train-sft-court.jsonl)
 # Launch from Halo's root: python scripts/training/sft.py <this file> --output_dir=<dir> --report_to=none
 
 # --- Model ---
@@ -7,7 +7,7 @@ model_name_or_path: Qwen/Qwen3-4B-Instruct-2507
 
 # --- Dataset ---
 dataset:
-- /tmp/scrubber/data/train-sft-marked.jsonl
+- /tmp/scrubber/data/train-sft-court.jsonl
 conversation_field: prompt
 assistant_message_template: "<|im_start|>assistant\n"
 train_on_completions_only: true
@@ -37,7 +37,7 @@ warmup_steps: 20
 max_length: 2048
 
 # --- Output ---
-output_dir: checkpoints/scrubber-sft-marked
+output_dir: checkpoints/scrubber-sft-court
 eval_strategy: epoch
 save_strategy: epoch
 save_total_limit: 1

@@ -58,18 +58,29 @@ GENERALIZE_EXAMPLE_REPLY = json.dumps(
         {"from": "paddock gate", "to": "side gate"},
     ]
 )
-GENERIC_WORDS = frozenset(
+FUNCTION_WORDS = frozenset(
     word
     for group in (
         "he she him her his hers they them their theirs it its himself herself themselves i me my we us our you your",
-        "the a an this that these those first second third fourth fifth other others both all mr mrs ms s",
+        "the a an this that these those first second third fourth fifth other others another both all each mr mrs ms s",
+        "of in for at on to and or as",
+    )
+    for word in group.split()
+)  # trimmed from both ends of a marked phrase, so "his wife" marks only "wife"
+GENERIC_WORDS = frozenset(
+    word
+    for group in (
         "applicant applicants accused defendant defendants party parties counsel agent agents lawyer lawyers",
         "representative representatives government court courts judge judges prosecutor prosecutors public police",
         "officer officers president chamber registrar section commission delegate witness witnesses",
-        "of in for at on to and",
+        "case cases application applications proceedings trial appeal appeals complaint complaints request requests",
+        "detention evidence report opinion expert experts investigating investigation defence rapporteur ad hoc",
     )
     for word in group.split()
-)  # a marked phrase of these words alone is a role every case has, so it stays
+)  # words every case uses: trimmed from the start of a marked phrase, and a phrase of them alone stays
+COUNT_WORDS = frozenset(
+    {"one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"}
+)  # a lone count stays
 MARK_INSTRUCTIONS = (
     "You help anonymise a court passage under a strict rule: besides names, numbers and dates, every word or phrase "
     'that describes a person in the case must go: a relative ("their daughter", "two children"), a job or post '
@@ -140,10 +151,24 @@ def build_generalized_reference(truth: Mapping, replacements: list[Mapping]) -> 
     return build_gold_output(truth, vague=True) if check_edit(truth, edited) else edited
 
 
+def _trim_generic(phrase: str) -> str:
+    """The phrase without function words at its ends or generic words at its start, or "" when only those and counts remain."""
+    words = phrase.split()
+    while words and set(normalize(words[0]).split()) <= FUNCTION_WORDS | GENERIC_WORDS:
+        words.pop(0)
+    while words and set(normalize(words[-1]).split()) <= FUNCTION_WORDS:
+        words.pop()
+    return (
+        ""
+        if set(normalize(" ".join(words)).split()) <= FUNCTION_WORDS | GENERIC_WORDS | COUNT_WORDS
+        else " ".join(words)
+    )
+
+
 def find_marked_mentions(text: str, phrases: list[str]) -> list[dict]:
-    """A mention, as the court passages store one, for every place a marked phrase that is not generic occurs, in any case."""
+    """A mention, as the court passages store one, for every place a marked phrase occurs, in any case, ends trimmed."""
     mentions = []
-    phrases = [phrase.strip() for phrase in phrases if set(normalize(phrase).split()) - GENERIC_WORDS]
+    phrases = [trimmed for trimmed in map(_trim_generic, phrases) if trimmed and "[" not in trimmed]
     for number, phrase in enumerate(dict.fromkeys(phrases)):
         for match in re.finditer(r"(?<!\w)" + re.escape(phrase) + r"(?!\w)", text, flags=re.IGNORECASE):
             mentions.append(

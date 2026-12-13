@@ -40,11 +40,13 @@ def test_an_edit_that_leaks_or_drops_a_placeholder_is_refused():
     assert check_edit(truth, reference.replace("[PERSON_1]", "him", 1)) == "placeholders changed"
 
 
-def test_a_marked_phrase_becomes_a_mention_at_every_place_it_occurs():
-    text = "Their daughter, a school-teacher, met their daughter's teacher."
-    mentions = find_marked_mentions(text, ["their daughter", "school-teacher", " "])
+def test_a_marked_phrase_loses_its_generic_ends_and_becomes_a_mention_at_every_place_it_occurs():
+    text = "Their daughter, a school-teacher, met their daughter's teacher and the applicant's mother."
+    phrases = ["their daughter", "school-teacher", " ", "the applicant’s mother", "the applicant's", "two", "he"]
+    mentions = find_marked_mentions(text, phrases)
     assert [(text[m["start"] : m["end"]], m["text"], m["entity"]) for m in mentions] == [
-        ("Their daughter", "Their daughter", "marked-0"),
-        ("their daughter", "their daughter", "marked-0"),
+        ("daughter", "daughter", "marked-0"),
+        ("daughter", "daughter", "marked-0"),
         ("school-teacher", "school-teacher", "marked-1"),
+        ("mother", "mother", "marked-2"),
     ]
