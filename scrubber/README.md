@@ -672,8 +672,9 @@ not. Under the standard instruction, which keeps public bodies and times, most o
 design, as on the court passages; the strict rows are the ones to read.
 
 Leak rate by kind, mean of three seeds, with the same instruction and the same code as every other split. Only
-the untuned model and the regex scrubber have run; the dev split is for choosing between models, and no choice
-has used the test split.
+the untuned model and the regex scrubber are in this table; the dev split is for choosing between models, and no
+choice has used the test split. The sections below add GLiNER, a larger untuned model and a second run of the
+submitted recipe.
 
 | | Dev, strict | Test, strict | Dev, standard | Test, standard |
 |---|---|---|---|---|
@@ -898,7 +899,8 @@ Dev passages (747 and 449 people): the original gives 602 and 402 named, the ref
 - Of the people the tuned model's scrubs removed, 55 of 760 are still named on Wikipedia and 1 of 454 on court
   text.
 
-The fifth row is not the submitted model's file. The submitted model is in another account, so
+The fifth row is not the submitted model's file. That file was not within reach of the account the attack ran
+in, so
 `modal_baselines.py::retrain` ran `configs/sft-both.yaml` again, unchanged, on one H100. The second run scores
 close to the first on every split both were scored on, a little lower each time (three seeds, `rerun-eval.json`
 against `sft-both.json` and `sft-both-court.json`):
@@ -910,13 +912,15 @@ against `sft-both.json` and `sft-both-court.json`):
 | `eval-transfer` | 0.9675 | 0.9672 |
 | The 566 planted documents | 0.9930, leak 0.20% | 0.9917, leak 0.25% |
 | `eval-human-strict` | 0.8952, leak 3.99% | 0.8913, leak 4.17% |
-| `eval-wiki-strict` | not run | 0.7331, leak 8.56% (untuned 0.5949, 19.01%) |
+| `eval-wiki-strict` | no report | 0.7331, leak 8.56% (untuned 0.5949, 19.01%) |
 | `dev-wiki-strict` | not run | 0.7188, leak 9.65% (untuned 0.5860, 20.03%) |
 
 Per seed, the second run: 0.9988, 0.9987, 0.9987 on `eval`; 0.9923, 0.9921, 0.9923 on `eval-written`; 0.9700,
 0.9654, 0.9663 on `eval-transfer`; 0.8864, 0.8941, 0.8933 on `eval-human-strict`; 0.7325, 0.7280, 0.7387 on
 `eval-wiki-strict`; 0.7148, 0.7218, 0.7198 on `dev-wiki-strict`. The recipe's training files hold no Wikipedia
-passage, so the last two rows are the recipe on a kind of text it was not trained on.
+passage, so the last two rows are the recipe on a kind of text it was not trained on. The submitted model's own
+run on the Wikipedia test passages stopped at a time cap before it wrote a report (see Platforms used), so no
+number of that model on them exists and the test passages were scored once.
 
 ```bash
 modal run --detach scrubber/modal_baselines.py::retrain    # keeps models/sft-both-rerun on the volume
