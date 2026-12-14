@@ -161,7 +161,7 @@ finetune:
   generated_with: ["Nebius Token Factory: deepseek-ai/DeepSeek-V4-Pro-0813", "Nebius Token Factory: MiniMaxAI/MiniMax-M3", "Nebius Token Factory: deepseek-ai/DeepSeek-V4.1-Flash-1017"]    # models that generated the data, each as "<service>: <model>"
   eval_command: "python -m scrubber.run_eval --model <Hub id or path> --splits eval-transfer,eval-human,eval-human-strict"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
   eval_data: "in the repository: scrubber/data/written-eval.jsonl, scrubber/data/written-transfer.jsonl and the templates and pools in scrubber/, built by scrubber/generate.py; scrubber/data/tab-eval.jsonl for the court splits"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
-  post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
+  post: "https://x.com/yihanhon/status/2132369827331465397"              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
 # ------------------------------------------------------------------------------------------------------------
@@ -171,8 +171,8 @@ finetune:
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
   used: "Modal: every training, eval and attack job, one H100 each in the public Halo image. Nebius Token Factory: writing the model-written training and eval documents and marking the words that describe a person in the court passages. OpenRouter: a hosted writer and reader for the usefulness test. White Circle: four policies made with Halo's create-whitecircle-policies tool and checks through Halo's WhiteCircleScorer, used as a second judge of what a scrub leaves."          # which partner platforms you used, and for what
-  url: ""           # where to look at what you built, for example a demo
-  video: ""
+  url: "https://yihanhon-halo-scrubber.static.hf.space"           # where to look at what you built, for example a demo
+  video: "https://x.com/yihanhon/status/2132369827331465397"
 
 # ------------------------------------------------------------------------------------------------------------
 # 7. Which submission is judged, and the rest                                                   (every track)
@@ -200,7 +200,7 @@ final_review: false
 #      for example trajectories.tar.gz.
 trajectories: []
 builds_on: ["Text Anonymization Benchmark, https://github.com/NorskRegnesentral/text-anonymization-benchmark, MIT licence: court passages for training, development and test"]       # anyone else's published work you reused. You only get credit for what you add on top.
-writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
+writeup: "https://yihanhon-halo-scrubber.static.hf.space"         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
